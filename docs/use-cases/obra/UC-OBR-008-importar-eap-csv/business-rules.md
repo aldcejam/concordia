@@ -4,7 +4,7 @@
 
 - **Classificação:** `Invariante de Domínio`
 - **Consumidores (Casos de Uso):** [UC-OBR-008](./README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/infrastructure/obra/csv/ObraCsvParser.java` (`ObraCsvParser.ler()`, `ObraCsvParser.validarCabecalho()`, `ObraCsvParser.converter()`), `api/src/main/java/br/com/concordia/domain/obra/ImportacaoObraService.java` (`ImportacaoObraService.importar()`, `ImportacaoObraService.criarItemEap()`), `api/src/test/java/br/com/concordia/infrastructure/obra/csv/ObraCsvParserTest.java`, `api/src/test/java/br/com/concordia/domain/obra/ImportacaoObraServiceTest.java`
+- **Referências:** `api/src/main/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParser.java` (`ObraCsvParser.ler()`, `ObraCsvParser.validarCabecalho()`, `ObraCsvParser.converter()`), `api/src/main/java/br/com/concordia/obra/domain/obra/ImportacaoObraService.java` (`ImportacaoObraService.importar()`, `ImportacaoObraService.criarItemEap()`), `api/src/test/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParserTest.java`, `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java`
 
 ### Enunciado
 Na importação de estrutura da EAP via arquivo CSV (`POST /api/obras/{id}/importar`), o sistema exige que:

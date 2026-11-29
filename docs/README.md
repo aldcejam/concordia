@@ -5,7 +5,7 @@
 - **Propósito do Sistema:** O Concordia transforma o gerenciamento de cronogramas e orçamentos de obras da construção civil (baseados em planilhas analíticas e sintéticas SINAPI/próprias) em uma trilha interativa e gamificada de acompanhamento físico-financeiro, combinada a um grafo de dependências construtivas (`FI`, `II`, `FF`) e a um motor de recomendação inteligente (via modelo de linguagem com fallback determinístico local) que analisa atrasos e sugere quais etapas independentes podem ser adiantadas para mitigar impactos no prazo.
 - **Domínio de Aplicação:** Engenharia civil, orçamento de obras (EAP / SINAPI) e planejamento e controle físico-financeiro de empreendimentos.
 - **Atores e Sistemas Iniciadores:**
-  - `Engenheiro / Gestor de Obras`: Importa planilhas orçamentárias (`.xlsx`, `.xls`, `.csv`), gerencia o cadastro de obras, empresas, insumos e composições, configura vínculos de precedência na EAP, analisa atrasos e aplica reprogramações na trilha.
+  - `Engenheiro / Gestor de Obras`: Importa planilhas orçamentárias (`.xlsx`, `.xls`, `.csv`), gerencia o cadastro de obras e empresas, configura vínculos de precedência na EAP, analisa atrasos e aplica reprogramações na trilha.
   - `Mestre de Obras / Fiscal de Campo`: Consulta a trilha gamificada da obra, acompanha o estado de liberação ou bloqueio das etapas e registra medições de avanço físico e apontamentos de atraso/impedimento.
   - `Operador / Script CLI`: Executa a sincronização em lote de composições de planilhas analíticas via script utilitário (`api/scripts/importar-orcamento-xlsx.py`).
   - `Provedor de IA (OpenRouter / OpenAI API)`: Sistema externo acionado sob demanda pelo backend (`OpenAiReprogramacaoClient`) para avaliar viabilidade técnica de adiantamento de etapas diante de atrasos.
@@ -46,7 +46,7 @@ Consulte o arquivo [`AGENTS.md`](../AGENTS.md) na raiz do repositório para as c
 | Sigla | Área / Domínio | Escopo e Responsabilidade | Pasta de Casos de Uso | Regras de Domínio |
 | --- | --- | --- | --- | --- |
 | `OBR` | Gestão de Obras, EAP e Cronograma | Cadastro de obras e etapas, ingestão de planilhas orçamentárias Excel (`.xlsx`/`.xls`) e CSV, visualização da trilha gamificada, medição física, grafo de dependências (`FI`, `II`, `FF`), análise de atraso com IA/fallback e reordenação de etapas | [`docs/use-cases/obra/`](./use-cases/obra/) | [`docs/domain/obra/rules.md`](./domain/obra/rules.md) |
-| `CAT` | Catálogo Orçamentário (Insumos e Composições) | Cadastro e manutenção de insumos e composições de custos unitários em estrutura hierárquica composta (*Composite Pattern*) | [`docs/use-cases/catalogo/`](./use-cases/catalogo/) | [`docs/domain/catalogo/rules.md`](./domain/catalogo/rules.md) |
+| `CAT` | Catálogo Orçamentário (retirada) | Área retirada com a remoção do catálogo legado de insumos e composições. Os IDs ficam reservados. | — | [`docs/domain/catalogo/rules.md`](./domain/catalogo/rules.md) (IDs retirados) |
 | `EMP` | Cadastro de Empresas | Gestão cadastral de empresas contratadas vinculadas às obras (nome fantasia, CNPJ e razão social) | [`docs/use-cases/empresa/`](./use-cases/empresa/) | [`docs/domain/empresa/rules.md`](./domain/empresa/rules.md) |
 
 ## 4. Entradas de Navegação
@@ -55,7 +55,7 @@ Consulte o arquivo [`AGENTS.md`](../AGENTS.md) na raiz do repositório para as c
 | --- | --- |
 | Encontrar fluxos implementados e documentados | [Catálogo de Casos de Uso](./use-cases/README.md) |
 | Consultar conceitos e termos do negócio | [Vocabulário do Domínio (Ubiquitous Language)](./domain/ubiquitous-language.md) |
-| Consultar regras compartilhadas de domínio | [Regras de Obras (`OBR`)](./domain/obra/rules.md) · [Regras de Catálogo (`CAT`)](./domain/catalogo/rules.md) · [Regras de Empresas (`EMP`)](./domain/empresa/rules.md) |
+| Consultar regras compartilhadas de domínio | [Regras de Obras (`OBR`)](./domain/obra/rules.md) · [Regras de Empresas (`EMP`)](./domain/empresa/rules.md) |
 | Entender a organização modular, C4 e garantias técnicas | [Arquitetura do Sistema](./technical/architecture/README.md) |
 | Consultar decisões arquiteturais aplicadas | [Índice de ADRs](./technical/adr/README.md) |
 | Consultar contratos de API e integrações | [Contrato REST Concordia API](./technical/api/concordia-rest-api.md) · [Contrato de Integração IA (OpenRouter/OpenAI)](./technical/api/openrouter-ia-integration.md) |

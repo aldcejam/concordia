@@ -61,8 +61,8 @@
 
 ## Rastreabilidade no Código
 
-- **Porta de Domínio:** `api/src/main/java/br/com/concordia/domain/obra/ports/IaReprogramacaoClient.java`
-- **Adaptador de Infraestrutura:** `api/src/main/java/br/com/concordia/infrastructure/ia/client/OpenAiReprogramacaoClient.java`
-- **Configuração e Propriedades:** `api/src/main/java/br/com/concordia/infrastructure/ia/config/IaConfig.java`, `api/src/main/java/br/com/concordia/infrastructure/ia/config/ConcordiaIaProperties.java` e `api/src/main/resources/application.yaml`
-- **Serviço Consumidor:** `api/src/main/java/br/com/concordia/domain/obra/SugestaoAdiantamentoService.java`
-- **Testes Automatizados:** `api/src/test/java/br/com/concordia/infrastructure/ia/client/OpenAiReprogramacaoClientTest.java` e `api/src/test/java/br/com/concordia/domain/obra/SugestaoAdiantamentoServiceTest.java`
+- **Porta de Domínio:** `api/src/main/java/br/com/concordia/obra/domain/obra/ports/IaReprogramacaoClient.java`
+- **Adaptador de Infraestrutura:** `api/src/main/java/br/com/concordia/obra/infra/ia/client/OpenAiReprogramacaoClient.java`
+- **Configuração e Propriedades:** `api/src/main/java/br/com/concordia/obra/infra/ia/config/IaConfig.java`, `api/src/main/java/br/com/concordia/obra/infra/ia/config/ConcordiaIaProperties.java` e `api/src/main/resources/application.yaml`
+- **Serviço Consumidor:** `api/src/main/java/br/com/concordia/obra/domain/obra/SugestaoAdiantamentoService.java`
+- **Testes Automatizados:** `api/src/test/java/br/com/concordia/obra/infra/ia/client/OpenAiReprogramacaoClientTest.java` e `api/src/test/java/br/com/concordia/obra/domain/obra/SugestaoAdiantamentoServiceTest.java`

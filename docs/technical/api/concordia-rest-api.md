@@ -45,17 +45,7 @@
 | `PATCH` | `/api/obras/{id}/dependencias/{dependenciaId}` | [UC-OBR-006](../../use-cases/obra/UC-OBR-006-configurar-dependencias-construtivas/README.md) | `200 OK` | Atualiza parcialmente tipo, desfasamento em dias ou obrigatoriedade. |
 | `DELETE` | `/api/obras/{id}/dependencias/{dependenciaId}` | [UC-OBR-006](../../use-cases/obra/UC-OBR-006-configurar-dependencias-construtivas/README.md) | `204 No Content` | Remove um vínculo de dependência da obra. |
 
-### 4. Catálogo de Insumos e Composições (`/api/insumos` e `/api/composicoes`)
-
-| Método | Rota | Caso de Uso | Status Sucesso | Descrição Resumida |
-| --- | --- | --- | --- | --- |
-| `POST / GET` | `/api/insumos` | [UC-CAT-001](../../use-cases/catalogo/UC-CAT-001-gerenciar-insumos/README.md) | `201 / 200` | Cria insumo ou lista insumos cadastrados. |
-| `GET / PUT / PATCH / DELETE` | `/api/insumos/{id}` | [UC-CAT-001](../../use-cases/catalogo/UC-CAT-001-gerenciar-insumos/README.md) | `200 / 204` | Consulta, atualiza ou remove um insumo por ID. |
-| `POST / GET` | `/api/composicoes` | [UC-CAT-002](../../use-cases/catalogo/UC-CAT-002-gerenciar-composicoes/README.md) | `201 / 200` | Cria composição ou lista composições cadastradas. |
-| `GET / PUT / PATCH / DELETE` | `/api/composicoes/{id}` | [UC-CAT-002](../../use-cases/catalogo/UC-CAT-002-gerenciar-composicoes/README.md) | `200 / 204` | Consulta, atualiza ou remove uma composição por ID. |
-| `POST / DELETE` | `/api/composicoes/{idComposicao}/itens` | [UC-CAT-002](../../use-cases/catalogo/UC-CAT-002-gerenciar-composicoes/README.md) | `200 / 204` | Vincula ou desvincula item filho (`idItem`) em uma composição. |
-
-### 5. Empresas (`/api/empresas`)
+### 4. Empresas (`/api/empresas`)
 
 | Método | Rota | Caso de Uso | Status Sucesso | Descrição Resumida |
 | --- | --- | --- | --- | --- |
@@ -91,5 +81,5 @@ Todas as falhas tratadas por `GlobalExceptionHandler` retornam `ProblemDetail` (
 ## Rastreabilidade no Código
 
 - **Especificação OpenAPI:** `api/openapi.yaml`
-- **Handler Global de Exceções:** `api/src/main/java/br/com/concordia/infrastructure/common/interceptors/GlobalExceptionHandler.java`
+- **Handler Global de Exceções:** `api/src/main/java/br/com/concordia/obra/infra/common/interceptors/GlobalExceptionHandler.java`
 - **Cliente HTTP Frontend:** `web/src/api/generated/` e `web/src/services/apiProblem.ts`

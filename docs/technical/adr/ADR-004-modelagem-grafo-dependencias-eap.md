@@ -52,8 +52,8 @@ Escolhemos a **Opção 1**:
 - **Casos de Uso afetados:** [UC-OBR-002](../../use-cases/obra/UC-OBR-002-visualizar-trilha-obra/README.md), [UC-OBR-003](../../use-cases/obra/UC-OBR-003-registrar-medicao-etapa/README.md), [UC-OBR-004](../../use-cases/obra/UC-OBR-004-analisar-atraso-sugerir-adiantamento/README.md), [UC-OBR-005](../../use-cases/obra/UC-OBR-005-reordenar-etapa-adiantada/README.md), [UC-OBR-006](../../use-cases/obra/UC-OBR-006-configurar-dependencias-construtivas/README.md)
 - **Regras de Negócio:** [RN-OBR-002](../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia), [RN-OBR-004](../../domain/obra/rules.md#rn-obr-004--integridade-aciclica-e-unicidade-do-grafo-de-dependencias), [RN-OBR-005](../../domain/obra/rules.md#rn-obr-005--posicionamento-fracionario-na-reordenacao-da-trilha)
 - **Módulos / Caminhos de código:**
-  - `api/src/main/java/br/com/concordia/domain/obra/dependencia/GrafoDependencias.java`
-  - `api/src/main/java/br/com/concordia/domain/obra/dependencia/RegraLiberacao.java`
-  - `api/src/main/java/br/com/concordia/domain/obra/dependencia/DependenciaEtapaService.java`
-  - `api/src/main/java/br/com/concordia/domain/obra/entities/ItemEap.java`
+  - `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/GrafoDependencias.java`
+  - `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/RegraLiberacao.java`
+  - `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaService.java`
+  - `api/src/main/java/br/com/concordia/obra/domain/obra/entities/ItemEap.java`
   - `api/src/main/resources/db/migration/V3__dependencias_etapa.sql`

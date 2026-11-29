@@ -25,13 +25,6 @@ Em `docs/use-cases/<area>/UC-<AREA>-<NNN>-<slug>/README.md`, `<area>` é o nome 
 | [UC-OBR-007](./obra/UC-OBR-007-gerenciar-obras-etapas/README.md) | Gerenciar Cadastro de Obras e Etapas da EAP | Engenheiro / Gestor de Obras ou Script CLI | Cria, consulta, lista, atualiza e remove obras, além de criar etapas individualmente e atualizar seus dados orçamentários |
 | [UC-OBR-008](./obra/UC-OBR-008-importar-eap-csv/README.md) | Importar Estrutura da EAP via Arquivo CSV | Engenheiro / Gestor de Obras | Lê arquivo CSV separado por ponto e vírgula e popula a árvore de itens da EAP em uma obra existente ainda sem EAP |
 
-### Catálogo Orçamentário (`CAT`)
-
-| Código | Título | Iniciador Principal | Resultado Observável |
-| --- | --- | --- | --- |
-| [UC-CAT-001](./catalogo/UC-CAT-001-gerenciar-insumos/README.md) | Gerenciar Catálogo de Insumos | Engenheiro / Orçamentista | Cria, consulta, lista, atualiza (integral ou parcialmente) e remove insumos básicos com validação de código único |
-| [UC-CAT-002](./catalogo/UC-CAT-002-gerenciar-composicoes/README.md) | Gerenciar Composições de Custos e Seus Itens | Engenheiro / Orçamentista | Cria, consulta, lista, atualiza e remove composições unitárias, além de vincular ou desvincular insumos e subcomposições |
-
 ### Cadastro de Empresas (`EMP`)
 
 | Código | Título | Iniciador Principal | Resultado Observável |
@@ -40,4 +33,7 @@ Em `docs/use-cases/<area>/UC-<AREA>-<NNN>-<slug>/README.md`, `<area>` é o nome 
 
 ## IDs Retirados
 
-Nenhum ID de caso de uso foi retirado até o momento.
+| Código | Título | Motivo | Substituto |
+| --- | --- | --- | --- |
+| UC-CAT-001 | Gerenciar Catálogo de Insumos | Retirado: catálogo orçamentário legado removido em 2026-11-28; o item concreto do orçamento passou a ser a `AtividadeObra` do cronograma, que guarda banco, código, tipo e valores vindos da planilha. | Nenhum |
+| UC-CAT-002 | Gerenciar Composições de Custos e Seus Itens | Retirado: catálogo orçamentário legado removido em 2026-11-28; o item concreto do orçamento passou a ser a `AtividadeObra` do cronograma, que guarda banco, código, tipo e valores vindos da planilha. | Nenhum |

@@ -55,7 +55,7 @@ Escolhemos a **Opção 1**, implementada em `SugestaoAdiantamentoService` e `Ope
 - **Casos de Uso afetados:** [UC-OBR-004](../../use-cases/obra/UC-OBR-004-analisar-atraso-sugerir-adiantamento/README.md)
 - **Regras de Negócio:** [RN-OBR-002](../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia), [RN-OBR-003](../../domain/obra/rules.md#rn-obr-003--elegibilidade-e-priorizacao-de-etapas-para-adiantamento)
 - **Módulos / Caminhos de código:**
-  - `api/src/main/java/br/com/concordia/domain/obra/SugestaoAdiantamentoService.java`
-  - `api/src/main/java/br/com/concordia/domain/obra/ports/IaReprogramacaoClient.java`
-  - `api/src/main/java/br/com/concordia/infrastructure/ia/client/OpenAiReprogramacaoClient.java`
+  - `api/src/main/java/br/com/concordia/obra/domain/obra/SugestaoAdiantamentoService.java`
+  - `api/src/main/java/br/com/concordia/obra/domain/obra/ports/IaReprogramacaoClient.java`
+  - `api/src/main/java/br/com/concordia/obra/infra/ia/client/OpenAiReprogramacaoClient.java`
   - `web/src/components/molecules/SugestaoAtrasoModal/SugestaoAtrasoModal.tsx`

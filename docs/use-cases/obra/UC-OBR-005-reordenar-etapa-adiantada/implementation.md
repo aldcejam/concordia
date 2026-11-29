@@ -6,9 +6,9 @@
 | --- | --- | --- | --- |
 | Entrada UI (Página e Modal) | `web/src/pages/TimelinePage.tsx`, `web/src/components/molecules/SugestaoAtrasoModal/SugestaoAtrasoModal.tsx` | `TimelinePage.handleEscolherEtapa()`, `SugestaoAtrasoModal` | Dispara a mutação de reordenação, registra o vínculo de adiantamento no estado da página, fecha o modal e recarrega a query de etapas |
 | Cliente HTTP Gerado | `web/src/api/generated/obras/obras.ts` | `reordenarEtapa()`, `useReordenarEtapa()` | Envia `POST /api/obras/{id}/reordenar-etapa` |
-| Entrada REST (Controller) | `api/src/main/java/br/com/concordia/infrastructure/obra/ObraController.java` | `ObraController.reordenarEtapa()` | Recebe `POST /api/obras/{id}/reordenar-etapa` com `@Valid ReordenarEtapaRequest` e retorna `List<EtapaResponse>` |
-| DTO REST | `api/src/main/java/br/com/concordia/infrastructure/obra/dtos/ReordenarEtapaRequest.java` | `ReordenarEtapaRequest` | Record com `@NotNull UUID etapaAtrasadaId` e `@NotNull UUID etapaAdiantadaId` |
-| Aplicação / Domínio | `api/src/main/java/br/com/concordia/domain/obra/ObraService.java`, `api/src/main/java/br/com/concordia/domain/obra/entities/ItemEap.java` | `ObraService.reordenarEtapaLogoApos()`, `ItemEap.moverParaLogoApos()` | Calcula a nova posição fracionária `(posAtrasado + proximaPosicao) / 2.0`, realinha `pai` e `macroetapa` em `ItemEap` e salva a obra |
+| Entrada REST (Controller) | `api/src/main/java/br/com/concordia/obra/infra/obra/ObraController.java` | `ObraController.reordenarEtapa()` | Recebe `POST /api/obras/{id}/reordenar-etapa` com `@Valid ReordenarEtapaRequest` e retorna `List<EtapaResponse>` |
+| DTO REST | `api/src/main/java/br/com/concordia/obra/infra/controllers/obra/http/ReordenarEtapaRequest.java` | `ReordenarEtapaRequest` | Record com `@NotNull UUID etapaAtrasadaId` e `@NotNull UUID etapaAdiantadaId` |
+| Aplicação / Domínio | `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/entities/ItemEap.java` | `ObraService.reordenarEtapaLogoApos()`, `ItemEap.moverParaLogoApos()` | Calcula a nova posição fracionária `(posAtrasado + proximaPosicao) / 2.0`, realinha `pai` e `macroetapa` em `ItemEap` e salva a obra |
 
 ## 2. Percurso Técnico, Transações e Eventos
 
@@ -51,6 +51,6 @@ sequenceDiagram
 
 | Cenário / Regra | Tipo de Teste | Arquivo de Teste | Nome do Teste / Método |
 | --- | --- | --- | --- |
-| `UC-OBR-005-C01`, `RN-OBR-005` | Unitário (Backend) | `api/src/test/java/br/com/concordia/domain/obra/ObraServiceReordenacaoTest.java` | `deveReordenarEtapaParaFicarLogoAposEtapaAtrasada` |
+| `UC-OBR-005-C01`, `RN-OBR-005` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/ObraServiceReordenacaoTest.java` | `deveReordenarEtapaParaFicarLogoAposEtapaAtrasada` |
 | `UC-OBR-005-C01`, `RN-OBR-005` | Componente (Frontend) | `web/src/tests/SugestaoAtrasoModal.component.test.tsx` | `ao clicar em "Adiantar esta Etapa" em uma sugestão aciona o callback onEscolherEtapa` |
 | `UC-OBR-005-C01`, `RN-OBR-005` | E2E (Playwright) | `web/tests/e2e/timeline.spec.ts` | `ao escolher etapa sugerida pela IA posiciona logo apos a etapa atrasada` |

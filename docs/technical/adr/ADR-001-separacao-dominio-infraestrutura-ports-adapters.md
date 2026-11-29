@@ -24,19 +24,19 @@ Precisávamos definir uma organização de pacotes que mantivesse os serviços e
 
 ## Opções Consideradas
 
-1. **Opção 1 — Separação entre `br.com.concordia.domain` (entidades, serviços, contratos de repositório e portas de saída) e `br.com.concordia.infrastructure` (controllers, DTOs HTTP, parsers POI/CSV, implementações Spring Data JPA e cliente HTTP de IA)**
+1. **Opção 1 — Separação entre `br.com.concordia.obra.domain` (entidades, serviços, contratos de repositório e portas de saída) e `br.com.concordia.obra.infra` (controllers, DTOs HTTP, parsers POI/CSV, implementações Spring Data JPA e cliente HTTP de IA)**
 2. **Opção 2 — Arquitetura em camadas acoplando serviços diretamente a `JpaRepository`, `MultipartFile`, `Workbook` (Apache POI) e `RestClient`**
 
 ## Decisão
 
 Escolhemos a **Opção 1**:
 
-- `br.com.concordia.domain.<modulo>`:
+- `br.com.concordia.obra.domain.<modulo>`:
   - `entities` / `valueobjects` / `enums`: Entidades ricas (`Obra`, `ItemEap`, `EtapaObra`, `MedicaoEtapa`, `DependenciaEtapa`, `ItemOrcamento`, `Composicao`, `ItemComposicao`, `Insumo`, `Empresa`).
   - Interfaces de repositório de domínio (`ObraRepository`, `DependenciaEtapaRepository`, `EmpresaRepository`, `ComposicaoRepository`, `InsumoRepository`) desacopladas de `JpaRepository`.
   - `ports`: Interfaces de saída para serviços externos (`IaReprogramacaoClient`).
   - Serviços e algoritmos puros de domínio (`ObraService`, `DependenciaEtapaService`, `GrafoDependencias`, `RegraLiberacao`, `ImportacaoPlanilhaService`, `ImportacaoObraService`, `SugestaoAdiantamentoService`).
-- `br.com.concordia.infrastructure.<modulo>`:
+- `br.com.concordia.obra.infra.<modulo>`:
   - Controllers REST (`ObraController`, `ImportacaoOrcamentoController`, `DependenciaEtapaController`, `InsumoController`, `ComposicaoController`, `EmpresaController`) e DTOs de entrada/saída.
   - `repositories`: Adaptadores `*RepositoryImpl` delegando às interfaces `SpringData*Repository`.
   - `planilha` / `csv`: Adaptadores de leitura de arquivos (`OrcamentoPlanilhaParser`, `ObraCsvParser`).
@@ -58,5 +58,5 @@ Escolhemos a **Opção 1**:
 
 - **Casos de Uso afetados:** Todos (`UC-OBR-001` a `UC-OBR-008`, `UC-CAT-001`, `UC-CAT-002`, `UC-EMP-001`)
 - **Módulos / Caminhos de código:**
-  - `api/src/main/java/br/com/concordia/domain/`
-  - `api/src/main/java/br/com/concordia/infrastructure/`
+  - `api/src/main/java/br/com/concordia/obra/domain/`
+  - `api/src/main/java/br/com/concordia/obra/infra/`

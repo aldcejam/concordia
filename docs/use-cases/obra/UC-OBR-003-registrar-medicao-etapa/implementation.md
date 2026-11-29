@@ -4,10 +4,10 @@
 
 | Camada / Papel | Caminho do Arquivo | Símbolo Principal | Responsabilidade no Fluxo |
 | --- | --- | --- | --- |
-| Entrada REST (Controller) | `api/src/main/java/br/com/concordia/infrastructure/obra/ObraController.java` | `ObraController.registrarMedicao()` | Recebe `POST /api/obras/{id}/etapas/{etapaId}/medicoes`, valida `@Valid MedicaoRequest` e delega ao serviço |
-| DTO de Entrada | `api/src/main/java/br/com/concordia/infrastructure/obra/dtos/MedicaoRequest.java` | `MedicaoRequest` | Valida limites de `percentualExecutado` (`0`..`100`), `quantidadeExecutada` (`>= 0`), tamanhos de `observacao` (1000) e `motivoAtraso` (500) e `diasAtraso` (`>= 0`) |
-| Aplicação / Orquestração | `api/src/main/java/br/com/concordia/domain/obra/ObraService.java` | `ObraService.registrarMedicao()`, `ObraService.ContextoEtapas.predecessorasPendentes()` | Verifica bloqueio por predecessoras (`RN-OBR-002`), comanda o registro na entidade e persiste o agregado `Obra` |
-| Domínio | `api/src/main/java/br/com/concordia/domain/obra/entities/EtapaObra.java`, `api/src/main/java/br/com/concordia/domain/obra/entities/MedicaoEtapa.java`, `api/src/main/java/br/com/concordia/domain/obra/dependencia/RegraLiberacao.java` | `EtapaObra.registrarMedicao()`, `EtapaObra.percentualAtual()`, `MedicaoEtapa`, `RegraLiberacao.satisfeita()` | Cria instância de `MedicaoEtapa` com `OffsetDateTime.now()`, adiciona à coleção ordenada `medicoes` e expõe o percentual corrente |
+| Entrada REST (Controller) | `api/src/main/java/br/com/concordia/obra/infra/obra/ObraController.java` | `ObraController.registrarMedicao()` | Recebe `POST /api/obras/{id}/etapas/{etapaId}/medicoes`, valida `@Valid MedicaoRequest` e delega ao serviço |
+| DTO de Entrada | `api/src/main/java/br/com/concordia/obra/infra/controllers/obra/http/MedicaoRequest.java` | `MedicaoRequest` | Valida limites de `percentualExecutado` (`0`..`100`), `quantidadeExecutada` (`>= 0`), tamanhos de `observacao` (1000) e `motivoAtraso` (500) e `diasAtraso` (`>= 0`) |
+| Aplicação / Orquestração | `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java` | `ObraService.registrarMedicao()`, `ObraService.ContextoEtapas.predecessorasPendentes()` | Verifica bloqueio por predecessoras (`RN-OBR-002`), comanda o registro na entidade e persiste o agregado `Obra` |
+| Domínio | `api/src/main/java/br/com/concordia/obra/domain/obra/entities/EtapaObra.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/entities/MedicaoEtapa.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/RegraLiberacao.java` | `EtapaObra.registrarMedicao()`, `EtapaObra.percentualAtual()`, `MedicaoEtapa`, `RegraLiberacao.satisfeita()` | Cria instância de `MedicaoEtapa` com `OffsetDateTime.now()`, adiciona à coleção ordenada `medicoes` e expõe o percentual corrente |
 | Componente UI (Design System) | `web/src/components/organisms/StageDetailsDrawer/StageDetailsDrawer.tsx` | `StageDetailsDrawer` | Gaveta lateral para ajuste de percentual via slider/botões rápidos e reporte de impedimento com callbacks `onSaveMeasurement` e `onReportImpediment` |
 | Cliente HTTP Gerado | `web/src/api/generated/obras/obras.ts` | `registrarMedicao()`, `useRegistrarMedicao()` | Funções e hooks gerados pelo Orval para `POST /api/obras/{id}/etapas/{etapaId}/medicoes` |
 
@@ -67,8 +67,8 @@ sequenceDiagram
 
 | Cenário / Regra | Tipo de Teste | Arquivo de Teste | Nome do Teste / Método |
 | --- | --- | --- | --- |
-| `UC-OBR-003-C01`, `RN-OBR-002` | Unitário (Backend) | `api/src/test/java/br/com/concordia/domain/obra/dependencia/DependenciaEtapaServiceTest.java` | `bloqueiaSucessoraAteAPredecessoraConcluir`, `inicioInicioLiberaQuandoAPredecessoraComeca` |
-| `UC-OBR-003-C03`, `RN-OBR-002` | Unitário (Backend) | `api/src/test/java/br/com/concordia/domain/obra/dependencia/DependenciaEtapaServiceTest.java` | `recusaMedicaoDeEtapaBloqueada` |
+| `UC-OBR-003-C01`, `RN-OBR-002` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaServiceTest.java` | `bloqueiaSucessoraAteAPredecessoraConcluir`, `inicioInicioLiberaQuandoAPredecessoraComeca` |
+| `UC-OBR-003-C03`, `RN-OBR-002` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaServiceTest.java` | `recusaMedicaoDeEtapaBloqueada` |
 | `UC-OBR-003-C01`, `UC-OBR-003-C02` | Componente (Frontend) | `web/src/tests/StageDetailsDrawer.component.test.tsx`, `web/src/tests/m2_drawer_stress.test.tsx`, `web/src/tests/m2_empirical_challenge.test.tsx` | `changing slider range updates progress and live executed quantity`, `clicking "Salvar Medição" invokes callbacks with calculated quantity and displays success message`, `expands impediment form, validates input, and submits with onReportImpediment callback` |
 
 Não há teste automatizado de integração HTTP (MockMvc) cobrindo `UC-OBR-003-C04` (validação Bean Validation de `MedicaoRequest`) e `UC-OBR-003-C05` (etapa inexistente).

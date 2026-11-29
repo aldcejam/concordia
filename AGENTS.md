@@ -25,8 +25,8 @@ registrar estas instruções. Eles são fontes de contexto do projeto.
 | Telas, componentes e desenvolvimento frontend | `.agents/rules/frontend.md`, `.agents/skills/frontend-development/SKILL.md`, `web/src/` | `web/package.json`, `web/src/styles.css` |
 | Design System e organização Atomic Design | `.agents/skills/atomic-design/SKILL.md` | `web/src/components/` (`atoms/`, `molecules/`, `organisms/`, `templates/`) |
 | Contrato da API e cliente HTTP | `api/openapi.yaml`, `web/src/services/api.ts` | Endpoints em `api/src/main/java/br/com/concordia/`, Swagger em `http://localhost:8080/swagger` |
-| Ingestão e parsing de planilhas SINAPI/EAP | `docs/diagramas_atividades.md`, `docs/orcamento_analitico.xlsx` | `api/src/main/java/br/com/concordia/domain/obra/` |
-| Entidades de domínio e arquitetura | `docs/diagramas_estruturais.md`, `api/docs/entidades.mmd` | Pacotes em `api/src/main/java/br/com/concordia/domain/` |
+| Ingestão e parsing de planilhas SINAPI/EAP | `docs/diagramas_atividades.md`, `docs/orcamento_analitico.xlsx` | `api/src/main/java/br/com/concordia/obra/domain/obra/` |
+| Entidades de domínio e arquitetura | `docs/diagramas_estruturais.md`, `api/docs/entidades.mmd` | Pacotes em `api/chronos-framework/`, `api/app-concordia/` e `api/app-devflow/` |
 | Backend Java / Spring Boot | `api/pom.xml`, `compose.yaml` | `api/src/main/java/br/com/concordia/` |
 | Testes E2E, componentes e visual regression | `.agents/skills/bp-playwright/SKILL.md` | Execução de testes em `web/` |
 
@@ -52,8 +52,14 @@ As skills especializadas estão configuradas em `.agents/skills/`:
   - Implemente o conceito visual da trilha gamificada de acompanhamento físico-financeiro da obra (estilo Duolingo tátil e blueprint grid), conforme detalhado em `docs/ux_duolingo_style.md`.
   - Trate explicitamente estados de carregamento (loading), erro (error feedback) e vazio (empty state).
 - **Backend (`api`)**:
-  - Java 25, Spring Boot 3+, Spring Data JPA, Spring Security, PostgreSQL.
-  - Preserve a separação rigorosa entre domínio (`domain`) e infraestrutura (`infrastructure`).
+  - Java 25, Spring Boot 4+, Spring Data JPA, Spring Security, PostgreSQL.
+  - Projeto Maven multi-módulo organizado em 4 módulos físicos:
+    - `api/chronos-framework` (`br.com.chronos`): framework organizado em `entities/` (por agregado, com `valueobjects/`), `services/frozen/<pilar>/` e `services/hot/<pilar>/` (com `dtos/`), `port/`, `exceptions/` e `infra/`. Interfaces levam o prefixo `I`. Nunca depende das aplicações.
+    - `api/app-concordia` (`br.com.concordia.apps.concordia`): aplicação de obras civis, no mesmo padrão do framework: `entities/`, `services/hot/<pilar>/` com as implementações dos hot spots, `services/<contexto>/` com os serviços de domínio e seus `dtos/`, `port/`, `exceptions/` e `infra/` (`configs/`, incluindo `ConcordiaChronosConfig`, `controllers/`, `repositories/`, `parsers/` e `clients/`).
+    - `api/app-devflow` (`br.com.concordia.apps.devflow`): aplicação de sprints ágeis, no mesmo padrão: `entities/`, `services/hot/<pilar>/`, `services/projeto/` com `dtos/`, `port/` e `infra/` (incluindo `DevFlowChronosConfig`).
+    - `api/api-runtime` (`br.com.concordia`): runtime Spring Boot, configurações compartilhadas (`shared/`) e migrations (`resources/db/migration/`).
+  - O runtime sobe **uma** aplicação por vez, escolhida pela variável `CHRONOS_APLICACAO` (`concordia`, padrão, ou `devflow`). Cada aplicação entra por uma configuração condicional (`ConcordiaAplicacaoConfig` / `DevFlowAplicacaoConfig`) que escaneia só o próprio pacote; nada da outra é instanciado nem entra no modelo JPA. Validado por `SelecaoAplicacaoChronosTest` (Testcontainers).
+  - Isolamento garantido por dependência Maven e validado por `ChronosFrameworkTest`, `ArquiteturaAplicacoesTest` e `ArquiteturaDtosTest`. As classes concretas da hierarquia do cronograma (subclasses de `Projeto`, `Agrupamento` e `Atividade`) existem só nas aplicações.
   - Mantenha os contratos de endpoints sincronizados em `api/openapi.yaml`.
 - **Segurança**: Nunca versione chaves de acesso, credenciais, arquivos `.env` ou dumps com dados confidenciais.
 

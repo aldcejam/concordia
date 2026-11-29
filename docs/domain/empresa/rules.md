@@ -4,7 +4,7 @@
 
 - **Classificação:** `Invariante de Domínio`
 - **Consumidores (Casos de Uso):** [UC-EMP-001](../../use-cases/empresa/UC-EMP-001-gerenciar-empresas/README.md), [UC-OBR-001](../../use-cases/obra/UC-OBR-001-importar-planilha-orcamentaria/README.md), [UC-OBR-007](../../use-cases/obra/UC-OBR-007-gerenciar-obras-etapas/README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/domain/empresa/entities/Empresa.java`, `api/src/main/java/br/com/concordia/domain/empresa/EmpresaService.java`, `api/src/main/java/br/com/concordia/infrastructure/empresa/dtos/EmpresaRequest.java`, `api/src/main/java/br/com/concordia/infrastructure/empresa/dtos/EmpresaParcialRequest.java`
+- **Referências:** `api/src/main/java/br/com/concordia/obra/domain/empresa/entities/Empresa.java`, `api/src/main/java/br/com/concordia/obra/domain/empresa/EmpresaService.java`, `api/src/main/java/br/com/concordia/obra/infra/controllers/empresa/http/EmpresaRequest.java`, `api/src/main/java/br/com/concordia/obra/infra/controllers/empresa/http/EmpresaParcialRequest.java`
 
 ### Enunciado
 Quando uma empresa é criada ou atualizada, o sistema valida que `nome`, `cnpj` e `razaoSocial` não estejam em branco (na criação e atualização integral) e que o `cnpj` seja um número de Cadastro Nacional da Pessoa Jurídica válido segundo o dígito verificador (`@CNPJ`), mantendo unicidade na coluna `empresa.cnpj`.

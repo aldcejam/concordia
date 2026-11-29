@@ -21,7 +21,7 @@ O **Concordia** é uma plataforma de gestão de obras, orçamentos analíticos/s
 | --- | --- |
 | **Stack Backend** | Java 25, Spring Boot 4.1.1, Spring Data JPA / Hibernate, Spring Security, Bean Validation, MapStruct 1.6.3, Apache POI (`poi-ooxml` 5.4.1) e PostgreSQL 17 (`postgres:17-alpine`). |
 | **Stack Frontend** | React 18.3, TypeScript 5.7, Vite 6.0, Tailwind CSS puro (sem Radix/shadcn), Lucide React, React Router v6, TanStack Query v5, Orval 8.2 e Storybook 10.6. |
-| **Isolamento de Pacotes** | Separação explícita entre `br.com.concordia.domain.*` (entidades, serviços de domínio, portas de saída, interfaces de repositório e objetos de valor) e `br.com.concordia.infrastructure.*` (controllers REST, DTOs, mappers de infraestrutura, parsers POI/CSV, implementações de repositório Spring Data e adaptadores HTTP externos). |
+| **Isolamento de Pacotes** | Separação explícita entre o núcleo reutilizável `br.com.chronos.*` (Composite de hierarquia, grafo de precedências, Template Methods, Strategy interfaces, Factory e Builder Director), o domínio específico `br.com.concordia.obra.domain.*` (instanciação `Obra`, `ItemObraSinapi`, estratégias `RegraFinanceiraObra` e `RecomendacaoCanteiroObra`, builders SINAPI/CSV e serviços de catálogo) e `br.com.concordia.obra.infra.*` (controllers REST, configuração `ConcordiaChronosConfig`, parsers POI/CSV, adaptadores Spring Data e cliente de IA). |
 
 ---
 
@@ -50,11 +50,11 @@ flowchart TD
     end
 
     subgraph Backend["Aplicação Backend (Java 25 / Spring Boot)"]
-        Controllers["Camada HTTP / Controllers + GlobalExceptionHandler\nbr.com.concordia.infrastructure.*"]
-        Parsers["Parsers de Planilha (OrcamentoPlanilhaParser / ObraCsvParser)\nbr.com.concordia.infrastructure.obra.{planilha,csv}"]
-        Domain["Núcleo de Domínio (Obra, GrafoDependencias, RegraLiberacao, Services)\nbr.com.concordia.domain.*"]
-        Repos["Adaptadores de Persistência (*RepositoryImpl + SpringData*Repository)\nbr.com.concordia.infrastructure.*.repositories"]
-        IaAdapter["Adaptador HTTP de IA (OpenAiReprogramacaoClient)\nbr.com.concordia.infrastructure.ia.client"]
+        Controllers["Camada HTTP / Controllers + GlobalExceptionHandler\nbr.com.concordia.obra.infra.*"]
+        Parsers["Parsers de Planilha (OrcamentoPlanilhaParser / ObraCsvParser)\nbr.com.concordia.obra.infra.obra.{planilha,csv}"]
+        Domain["Núcleo de Domínio (Obra, GrafoDependencias, RegraLiberacao, Services)\nbr.com.concordia.obra.domain.*"]
+        Repos["Adaptadores de Persistência (*RepositoryImpl + SpringData*Repository)\nbr.com.concordia.obra.infra.*.repositories"]
+        IaAdapter["Adaptador HTTP de IA (OpenAiReprogramacaoClient)\nbr.com.concordia.obra.infra.ia.client"]
     end
 
     subgraph Data["Persistência Local"]
@@ -78,15 +78,16 @@ flowchart TD
 | --- | --- | --- |
 | **SPA Frontend (`web`)** | `web/src/pages/` | Renderiza a página de importação (`ImportarObraPage.tsx`), a trilha gamificada (`TimelinePage.tsx`) e a configuração de dependências (`DependenciasPage.tsx`), gerenciando cache assíncrono com TanStack Query. |
 | **Design System (`web`)** | `web/src/components/` e `web/src/system-design/` | Biblioteca de componentes reutilizáveis (`atoms/`, `molecules/`, `organisms/`, `templates/`) documentada e testada no Storybook (`SystemDesignOverview.stories.tsx`). |
-| **Infraestrutura HTTP & Parsers (`api`)** | `api/src/main/java/br/com/concordia/infrastructure/` | Recebe requisições REST, valida DTOs, converte planilhas `.xlsx`/`.xls`/`.csv`, padroniza erros em `ProblemDetail` (`GlobalExceptionHandler`) e implementa portas de repositório e de IA (`OpenAiReprogramacaoClient`). |
-| **Domínio (`api`)** | `api/src/main/java/br/com/concordia/domain/` | Concentra as entidades (`Obra`, `ItemEap`, `EtapaObra`, `MedicaoEtapa`, `DependenciaEtapa`, `ItemOrcamento`, `Composicao`, `ItemComposicao`, `Insumo`, `Empresa`), algoritmos de grafo (`GrafoDependencias`, `RegraLiberacao`) e serviços transacionais. |
+| **Infraestrutura HTTP & Parsers (`api`)** | `api/src/main/java/br/com/concordia/obra/infra/` | Recebe requisições REST, valida DTOs, instancia os singletons do ChronosFramework em `ConcordiaChronosConfig`, converte planilhas `.xlsx`/`.xls`/`.csv`, padroniza erros em `ProblemDetail` (`GlobalExceptionHandler`) e implementa portas de repositório e de IA (`OpenAiReprogramacaoClient`). |
+| **Núcleo ChronosFramework (`api`)** | `api/chronos-framework/src/main/java/br/com/chronos/` | Núcleo frozen independente de domínio: hierarquia Composite (`Projeto`, `ComponenteCronograma`, `GrupoEtapas`, `RecursoEtapa`, `MedicaoEtapa`), grafo de dependências (`DependenciaEtapa`, `GrafoDependencias`, `RegraLiberacao`), fluxos Template Method (`GerenciadorMedicoes`, `VerificadorAtrasosERecomendacao`), Director de importação (`ImportadorCronogramaDirector`), `GerenciadorCronograma` e hot spots (`RegraCalculoProgresso`, `RegraRecomendacaoAdiantamento`, `FabricaCronograma`). |
+| **Domínio (`api`)** | `api/src/main/java/br/com/concordia/obra/domain/` | Instancia os pontos flexíveis do Concordia (`Obra`, `ItemObraSinapi`, `RegraFinanceiraObra`, `RecomendacaoCanteiroObra`, `PlanilhaSinapiBuilder`, `EapCsvBuilder`, `FabricaCronogramaObra`) e mantém os contextos de `Composicao`, `Insumo` e `Empresa`. |
 | **Banco Relacional (`postgres`)** | `compose.yaml` e `api/src/main/resources/db/migration/` | Armazena entidades transacionais do catálogo, empresas, obras, árvore da EAP, etapas, medições e grafo de dependências. |
 
 ---
 
 ## 5. Modelo Estrutural de Entidades do Domínio
 
-O diagrama abaixo reflete o modelo implementado em `api/src/main/java/br/com/concordia/domain/` (alinhado com `api/docs/entidades.mmd`):
+O diagrama abaixo reflete o modelo implementado em `api/src/main/java/br/com/concordia/obra/domain/` (alinhado com `api/docs/entidades.mmd`):
 
 ```mermaid
 classDiagram
@@ -97,31 +98,44 @@ classDiagram
         +String razaoSocial
     }
 
-    class Obra {
+    class Projeto {
+        <<abstract>>
         +UUID id
         +String descricao
+        +StatusProjeto status
+        +Integer nivelMaximoFilhos
+    }
+
+    class Obra {
         +UnidadeFederativa uf
         +ZoneId fusoHorario
-        +StatusObra status
     }
 
-    class ItemEap {
+    class ComponenteCronograma {
+        <<abstract>>
         +UUID id
         +String nome
-        +Double posicao
         +String codigoEap
-        +String macroetapa
-        +BigDecimal quantidadeOrcada
-        +BigDecimal valorTotalOrcado
+        +Double posicao
     }
 
-    class EtapaObra {
-        +UUID id
+    class GrupoEtapas {
+        +BigDecimal progressoConsolidado
+    }
+
+    class RecursoEtapa {
+        <<abstract>>
         +String descricao
-        +LocalDate inicio
-        +LocalDate fim
+        +OffsetDateTime inicio
+        +OffsetDateTime fim
         +Integer prazoEsperadoDias
         +percentualAtual() BigDecimal
+    }
+
+    class ItemObraSinapi {
+        +String codigoComposicao
+        +BigDecimal quantidadeOrcada
+        +BigDecimal valorTotalOrcado
     }
 
     class MedicaoEtapa {
@@ -136,34 +150,22 @@ classDiagram
     class DependenciaEtapa {
         +UUID id
         +TipoDependencia tipo
-        + int desfasamentoDias
+        +int desfasamentoDias
         +boolean obrigatoria
     }
 
-    class ItemComposicao {
-        <<abstract>>
-        +UUID id
-        +String codigo
-        +String descricao
-        +UnidadeMedida unidade
-        +BigDecimal preco
-    }
 
-    class Insumo
-    class Composicao
-
+    Projeto <|-- Obra
+    Projeto "1" *-- "*" ComponenteCronograma : componentes
+    ComponenteCronograma <|-- GrupoEtapas
+    ComponenteCronograma <|-- RecursoEtapa
+    GrupoEtapas "0..1" *-- "*" ComponenteCronograma : filhos
+    RecursoEtapa <|-- ItemObraSinapi
     Empresa "0..1" <-- "*" Obra : empresaContratada
-    Obra "1" *-- "*" ItemEap : eap
-    ItemEap "0..1" <-- "*" ItemEap : pai / filhos
-    ItemEap "0..1" --> "0..1" EtapaObra : etapa
-    Obra "1" *-- "*" EtapaObra : etapas
-    EtapaObra "1" *-- "*" MedicaoEtapa : medicoes
-    Obra "1" *-- "*" DependenciaEtapa : dependencias
-    DependenciaEtapa "*" --> "1" EtapaObra : predecessora
-    DependenciaEtapa "*" --> "1" EtapaObra : sucessora
-    ItemComposicao <|-- Insumo
-    ItemComposicao <|-- Composicao
-    Composicao "0..1" <-- "*" ItemComposicao : composicaoPai / itens
+    RecursoEtapa "1" *-- "*" MedicaoEtapa : medicoes
+    Projeto "1" *-- "*" DependenciaEtapa : dependencias
+    DependenciaEtapa "*" --> "1" RecursoEtapa : predecessora
+    DependenciaEtapa "*" --> "1" RecursoEtapa : sucessora
 ```
 
 ---
@@ -171,7 +173,7 @@ classDiagram
 ## 6. Conceitos Transversais (Cross-Cutting Concerns)
 
 1. **Tratamento Padronizado de Erros (RFC 7807 Problem Details):**
-   - `GlobalExceptionHandler` (`api/src/main/java/br/com/concordia/infrastructure/common/interceptors/GlobalExceptionHandler.java`) intercepta exceções de domínio e validação e produz respostas JSON `ProblemDetail`:
+   - `GlobalExceptionHandler` (`api/src/main/java/br/com/concordia/obra/infra/common/interceptors/GlobalExceptionHandler.java`) intercepta exceções de domínio e validação e produz respostas JSON `ProblemDetail`:
      - `MethodArgumentNotValidException` → `400 Bad Request` (`title: "Erro de Validação de Dados"`, propriedade `invalidFields`).
      - `IllegalArgumentException` → `400 Bad Request` (`title: "Requisição Inválida"`).
      - `EntityNotFoundException` → `404 Not Found` (`title: "Recurso Não Encontrado"`).
@@ -180,7 +182,7 @@ classDiagram
      - `MaxUploadSizeExceededException` → `413 Content Too Large` (`title: "Arquivo Muito Grande"`).
    - No frontend, `ensureOk` e `problemMessage` (`web/src/services/apiProblem.ts`) decodificam `ProblemDetail` em `ApiProblemError` para exibição estruturada nos componentes de UI.
 2. **Segurança e CORS:**
-   - `SecurityConfig` (`api/src/main/java/br/com/concordia/infrastructure/common/configs/SecurityConfig.java`) desabilita CSRF para a API stateless e libera `permitAll()` nas rotas REST na configuração atual.
+   - `SecurityConfig` (`api/src/main/java/br/com/concordia/obra/infra/common/configs/SecurityConfig.java`) desabilita CSRF para a API stateless e libera `permitAll()` nas rotas REST na configuração atual.
 3. **Documentação Viva da API e de Componentes:**
    - Especificação OpenAPI 3.1 gerada e sincronizada em `api/openapi.yaml` (Swagger UI em `/swagger` no perfil `dev`).
    - Catálogo de componentes Atomic Design mantido no Storybook (`web/src/system-design/SystemDesignOverview.stories.tsx`) com suporte ao servidor MCP em `http://localhost:6006/mcp`.
