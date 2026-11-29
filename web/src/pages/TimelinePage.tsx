@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useListar, useListarEtapas } from '@/api/generated/obras/obras';
-import type { BrComConcordiaInfrastructureObraDtosEtapaResponse } from '@/api/generated/models';
+import type { BrComConcordiaAppsConcordiaInfraControllersObraDtosEtapaResponse as EtapaResponse } from '@/api/generated/models';
 import {
   ChevronDown,
   HardHat,
@@ -23,7 +23,7 @@ import { api } from '@/services/api';
 
 const PROJECT_DESCRIPTION =
   'COMPLEMENTAÇÃO DA OBRA DA ESCOLA MULTICAMPI DE CIÊNCIAS MÉDICAS (EMCM) - INFRAESTRUTURA E URBANIZAÇÃO - COM DESCONTO LINEAR';
-const EMPTY_STAGES: BrComConcordiaInfrastructureObraDtosEtapaResponse[] = [];
+const EMPTY_STAGES: EtapaResponse[] = [];
 const money = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const quantity = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 2 });
 
@@ -83,7 +83,7 @@ export const TimelinePage: React.FC = () => {
   const etapasQuery = useListarEtapas(obra?.id ?? '', { query: { enabled: Boolean(obra?.id) } });
   const stages = etapasQuery.data?.data ?? EMPTY_STAGES;
 
-  const [customStages, setCustomStages] = useState<BrComConcordiaInfrastructureObraDtosEtapaResponse[] | null>(null);
+  const [customStages, setCustomStages] = useState<EtapaResponse[] | null>(null);
   const [adiantadas, setAdiantadas] = useState<Record<string, { porEtapaId: string; justificativa?: string }>>({});
   const [selectedStageForDelay, setSelectedStageForDelay] = useState<{
     id: string;

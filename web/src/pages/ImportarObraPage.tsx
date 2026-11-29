@@ -5,7 +5,7 @@ import { ArrowRight, FileUp, GitBranch, Map, RotateCcw, Sparkles } from 'lucide-
 import { importarPlanilha, preVisualizarPlanilha } from '@/api/generated/importação-de-orçamento/importação-de-orçamento';
 import { getListarQueryKey } from '@/api/generated/obras/obras';
 import { ImportarPlanilhaUf } from '@/api/generated/models';
-import type { BrComConcordiaInfrastructureObraDtosImportacaoPlanilhaResponse as ImportacaoResultado } from '@/api/generated/models';
+import type { BrComConcordiaAppsConcordiaInfraControllersObraDtosImportacaoPlanilhaResponse as ImportacaoResultado } from '@/api/generated/models';
 import { InlineAlert } from '@/components/atoms/InlineAlert/InlineAlert';
 import { SelectInput } from '@/components/atoms/SelectInput/SelectInput';
 import { TactileButton } from '@/components/atoms/TactileButton/TactileButton';
