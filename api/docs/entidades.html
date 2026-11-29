@@ -3,43 +3,89 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Concordia — Diagrama de Entidades</title>
-  
+  <title>Concordia — Diagrama de Classes da Aplicação</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  
-  <script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --font-sans: 'Manrope', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      --font-mono: 'IBM Plex Mono', monospace;
+      --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-      /* Dark / Blueprint (Padrão) */
-      --bg-canvas: #090e17;
-      --bg-panel: rgba(15, 23, 42, 0.85);
-      --border-panel: #1e293b;
-      --border-btn: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-hover: #0284c7;
-      --grid-line: rgba(56, 189, 248, 0.04);
-      --grid-dot: rgba(56, 189, 248, 0.1);
+      /* Dark Blueprint Theme (Default) */
+      --bg-base: #070b14;
+      --bg-surface: #0f172a;
+      --bg-surface-elevated: #131e36;
+      --bg-card: rgba(15, 23, 42, 0.94);
+      --bg-card-header: rgba(30, 41, 59, 0.75);
+      --bg-glass: rgba(15, 23, 42, 0.85);
+      --border-subtle: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #64748b;
+      --grid-line: rgba(56, 189, 248, 0.045);
+      --grid-dot: rgba(56, 189, 248, 0.14);
+      --shadow-card: 0 12px 32px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.03);
+      --shadow-hover: 0 20px 40px -10px rgba(0, 0, 0, 0.75), 0 0 24px -4px rgba(56, 189, 248, 0.22);
+
+      /* Stereotype Colors */
+      --c-entity: #38bdf8;
+      --c-entity-bg: rgba(56, 189, 248, 0.12);
+      --c-abstract: #a855f7;
+      --c-abstract-bg: rgba(168, 85, 247, 0.13);
+      --c-vo: #10b981;
+      --c-vo-bg: rgba(16, 185, 129, 0.12);
+      --c-enum: #f59e0b;
+      --c-enum-bg: rgba(245, 158, 11, 0.12);
+      --c-service: #f43f5e;
+      --c-service-bg: rgba(244, 63, 94, 0.12);
+      --c-port: #ec4899;
+      --c-port-bg: rgba(236, 72, 153, 0.12);
+
+      /* Connector Colors */
+      --line-composition: #38bdf8;
+      --line-inheritance: #a855f7;
+      --line-association: #94a3b8;
+      --line-dependency: #10b981;
+      --badge-bg: #0f172a;
     }
 
     [data-theme="light"] {
-      --bg-canvas: #f8fafc;
-      --bg-panel: rgba(255, 255, 255, 0.9);
-      --border-panel: #e2e8f0;
-      --border-btn: #cbd5e1;
-      --text-main: #0f172a;
+      --bg-base: #f8fafc;
+      --bg-surface: #ffffff;
+      --bg-surface-elevated: #f1f5f9;
+      --bg-card: rgba(255, 255, 255, 0.97);
+      --bg-card-header: rgba(241, 245, 249, 0.9);
+      --bg-glass: rgba(255, 255, 255, 0.88);
+      --border-subtle: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
       --text-muted: #64748b;
-      --accent: #0284c7;
-      --accent-hover: #0369a1;
-      --grid-line: rgba(2, 132, 199, 0.04);
-      --grid-dot: rgba(2, 132, 199, 0.08);
+      --grid-line: rgba(15, 23, 42, 0.045);
+      --grid-dot: rgba(2, 132, 199, 0.16);
+      --shadow-card: 0 10px 25px -6px rgba(15, 23, 42, 0.08), 0 4px 10px -4px rgba(15, 23, 42, 0.04);
+      --shadow-hover: 0 20px 32px -8px rgba(2, 132, 199, 0.16), 0 0 0 2px rgba(2, 132, 199, 0.25);
+
+      --c-entity: #0284c7;
+      --c-entity-bg: rgba(2, 132, 199, 0.1);
+      --c-abstract: #7e22ce;
+      --c-abstract-bg: rgba(126, 34, 206, 0.09);
+      --c-vo: #059669;
+      --c-vo-bg: rgba(5, 150, 105, 0.1);
+      --c-enum: #d97706;
+      --c-enum-bg: rgba(217, 119, 6, 0.1);
+      --c-service: #e11d48;
+      --c-service-bg: rgba(225, 29, 72, 0.09);
+      --c-port: #db2777;
+      --c-port-bg: rgba(219, 39, 119, 0.09);
+
+      --line-composition: #0284c7;
+      --line-inheritance: #7e22ce;
+      --line-association: #64748b;
+      --line-dependency: #059669;
+      --badge-bg: #ffffff;
     }
 
     * {
@@ -49,22 +95,21 @@
     }
 
     html, body {
-      width: 100vw;
-      height: 100vh;
-      overflow: hidden;
+      width: 100%;
+      height: 100%;
       font-family: var(--font-sans);
-      background-color: var(--bg-canvas);
-      color: var(--text-main);
+      background-color: var(--bg-base);
+      color: var(--text-primary);
       -webkit-font-smoothing: antialiased;
-      user-select: none;
+      overflow: hidden;
     }
 
-    /* Grid de Fundo Técnico */
+    /* Blueprint Background */
     .blueprint-bg {
-      position: absolute;
+      position: fixed;
       inset: 0;
       pointer-events: none;
-      background-image: 
+      background-image:
         linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
         linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
         radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
@@ -72,235 +117,1633 @@
       z-index: 0;
     }
 
-    /* Viewport Fullscreen */
-    #viewport {
-      width: 100vw;
-      height: 100vh;
+    /* Top Header Navigation */
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 40;
+      gap: 16px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--c-entity), var(--c-abstract));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.5px;
+      box-shadow: 0 4px 12px rgba(56, 189, 248, 0.3);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .brand-text p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      white-space: nowrap;
+    }
+
+    /* Segmented View Switcher */
+    .view-tabs {
+      display: flex;
+      background: var(--bg-surface-elevated);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+      gap: 4px;
+    }
+
+    .view-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .view-tab:hover {
+      color: var(--text-primary);
+    }
+
+    .view-tab.active {
+      background: var(--bg-surface);
+      color: var(--c-entity);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Right Toolbar Actions */
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .search-box {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-box input {
+      width: 210px;
+      height: 34px;
+      padding: 0 28px 0 30px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      outline: none;
+      transition: all 0.15s ease;
+    }
+
+    .search-box input:focus {
+      border-color: var(--c-entity);
+      box-shadow: 0 0 0 3px var(--c-entity-bg);
+      width: 250px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 10px;
+      color: var(--text-muted);
+      font-size: 13px;
+      pointer-events: none;
+    }
+
+    .btn {
+      height: 34px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      border-color: var(--c-entity);
+      color: var(--c-entity);
+    }
+
+    .btn.active-toggle {
+      background: var(--c-entity-bg);
+      border-color: var(--c-entity);
+      color: var(--c-entity);
+    }
+
+    /* Filter Bar (Sub-header) */
+    .filter-bar {
+      position: fixed;
+      top: 64px;
+      left: 0;
+      right: 0;
+      height: 44px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      z-index: 35;
+      overflow-x: auto;
+    }
+
+    .filter-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .filter-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin-right: 4px;
+    }
+
+    .chip {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      color: var(--text-secondary);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .chip:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .chip.active {
+      background: var(--c-entity-bg);
+      border-color: var(--c-entity);
+      color: var(--c-entity);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .legend-inline {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    /* Main Workspace Container */
+    .workspace {
+      position: fixed;
+      top: 108px;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 1;
+      overflow: hidden;
+    }
+
+    .view-pane {
+      width: 100%;
+      height: 100%;
+      display: none;
+    }
+
+    .view-pane.active {
+      display: block;
+    }
+
+    /* ==========================================
+       VIEW 1: INTERACTIVE UML CANVAS
+       ========================================== */
+    #canvasViewport {
+      width: 100%;
+      height: 100%;
       position: relative;
       overflow: hidden;
       cursor: grab;
-      z-index: 1;
+      user-select: none;
     }
 
-    #viewport.grabbing {
+    #canvasViewport.grabbing {
       cursor: grabbing;
     }
 
-    #transformWrapper {
+    #canvasStage {
       position: absolute;
       top: 0;
       left: 0;
+      width: 2800px;
+      height: 1950px;
       transform-origin: 0 0;
       will-change: transform;
     }
 
-    #diagramContainer {
-      display: inline-block;
-    }
-
-    #diagramContainer svg {
-      display: block;
-      max-width: none !important;
-      filter: drop-shadow(0 15px 35px rgba(0, 0, 0, 0.45));
-    }
-
-    /* Controles Flutuantes Minimalistas */
-    .floating-controls {
-      position: fixed;
-      bottom: 24px;
-      right: 24px;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      padding: 6px 10px;
-      background: var(--bg-panel);
-      backdrop-filter: blur(14px);
-      border: 1px solid var(--border-panel);
-      border-radius: 10px;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
-      z-index: 20;
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 6px;
-      font-family: var(--font-sans);
-      font-size: 13px;
-      font-weight: 600;
-      cursor: pointer;
-      border: 1px solid var(--border-btn);
-      background: rgba(255, 255, 255, 0.05);
-      color: var(--text-main);
-      transition: all 0.15s ease;
-    }
-
-    .btn:hover {
-      background: var(--accent);
-      border-color: var(--accent);
-      color: #ffffff;
-    }
-
-    .btn-icon {
-      width: 34px;
-      padding: 0;
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1;
-    }
-
-    .zoom-level-text {
-      font-family: var(--font-mono);
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--accent);
-      min-width: 58px;
-      text-align: center;
-    }
-
-    .separator {
-      width: 1px;
-      height: 20px;
-      background: var(--border-btn);
-      margin: 0 4px;
-    }
-
-    /* Dica Minimalista no Topo */
-    .hint-badge {
-      position: fixed;
-      top: 16px;
-      left: 20px;
-      padding: 8px 14px;
-      background: var(--bg-panel);
-      backdrop-filter: blur(12px);
-      border: 1px solid var(--border-panel);
-      border-radius: 8px;
-      font-size: 12px;
-      color: var(--text-muted);
-      font-family: var(--font-mono);
+    /* Architectural Domain Zones on Canvas */
+    .domain-zone {
+      position: absolute;
+      border-radius: 18px;
+      border: 1.5px dashed var(--border-strong);
+      background: rgba(15, 23, 42, 0.16);
       pointer-events: none;
-      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+
+    [data-theme="light"] .domain-zone {
+      background: rgba(241, 245, 249, 0.45);
+    }
+
+    .domain-zone-label {
+      position: absolute;
+      top: 14px;
+      left: 18px;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    .hint-badge strong {
-      color: var(--text-main);
+    /* SVG Connectors Layer */
+    #connectionsSvg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 2800px;
+      height: 1950px;
+      pointer-events: none;
+      z-index: 2;
+      overflow: visible;
     }
 
-    /* Loader */
-    #loader {
-      position: fixed;
-      inset: 0;
+    .rel-path {
+      fill: none;
+      stroke-width: 2px;
+      transition: opacity 0.2s ease, stroke-width 0.2s ease;
+    }
+
+    .rel-path.highlighted {
+      stroke-width: 3.2px;
+      filter: drop-shadow(0 0 6px currentColor);
+    }
+
+    .rel-path.dimmed {
+      opacity: 0.12;
+    }
+
+    .rel-label-group {
+      transition: opacity 0.2s ease;
+    }
+
+    .rel-label-group.dimmed {
+      opacity: 0.12;
+    }
+
+    .rel-label-bg {
+      fill: var(--badge-bg);
+      stroke: var(--border-strong);
+      stroke-width: 1px;
+      rx: 5px;
+      ry: 5px;
+    }
+
+    .rel-label-text {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      fill: var(--text-secondary);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    .rel-mult-bg {
+      fill: var(--bg-surface-elevated);
+      stroke: var(--border-strong);
+      stroke-width: 1px;
+      rx: 4px;
+    }
+
+    .rel-mult-text {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      fill: var(--c-entity);
+      text-anchor: middle;
+      dominant-baseline: central;
+    }
+
+    /* UML Class Card */
+    .uml-card {
+      position: absolute;
+      width: 310px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      z-index: 5;
+      cursor: pointer;
+      transition: box-shadow 0.2s ease, border-color 0.2s ease, opacity 0.2s ease, transform 0.15s ease;
+      overflow: hidden;
+    }
+
+    .uml-card:hover,
+    .uml-card.selected {
+      box-shadow: var(--shadow-hover);
+      z-index: 15;
+    }
+
+    .uml-card.dimmed {
+      opacity: 0.2;
+      filter: grayscale(40%);
+    }
+
+    .uml-card[data-kind="entity"] { border-top: 4px solid var(--c-entity); }
+    .uml-card[data-kind="abstract"] { border-top: 4px solid var(--c-abstract); }
+    .uml-card[data-kind="vo"] { border-top: 4px solid var(--c-vo); }
+    .uml-card[data-kind="enum"] { border-top: 4px solid var(--c-enum); }
+    .uml-card[data-kind="service"] { border-top: 4px solid var(--c-service); }
+    .uml-card[data-kind="port"] { border-top: 4px solid var(--c-port); }
+
+    .uml-card.selected[data-kind="entity"] { border-color: var(--c-entity); }
+    .uml-card.selected[data-kind="abstract"] { border-color: var(--c-abstract); }
+    .uml-card.selected[data-kind="vo"] { border-color: var(--c-vo); }
+    .uml-card.selected[data-kind="enum"] { border-color: var(--c-enum); }
+    .uml-card.selected[data-kind="service"] { border-color: var(--c-service); }
+    .uml-card.selected[data-kind="port"] { border-color: var(--c-port); }
+
+    .uml-header {
+      padding: 10px 14px;
+      background: var(--bg-card-header);
+      border-bottom: 1px solid var(--border-subtle);
       display: flex;
       flex-direction: column;
+      gap: 3px;
+    }
+
+    .uml-header-top {
+      display: flex;
       align-items: center;
-      justify-content: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .stereotype-badge {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 5px;
+      letter-spacing: 0.02em;
+    }
+
+    [data-kind="entity"] .stereotype-badge { background: var(--c-entity-bg); color: var(--c-entity); }
+    [data-kind="abstract"] .stereotype-badge { background: var(--c-abstract-bg); color: var(--c-abstract); }
+    [data-kind="vo"] .stereotype-badge { background: var(--c-vo-bg); color: var(--c-vo); }
+    [data-kind="enum"] .stereotype-badge { background: var(--c-enum-bg); color: var(--c-enum); }
+    [data-kind="service"] .stereotype-badge { background: var(--c-service-bg); color: var(--c-service); }
+    [data-kind="port"] .stereotype-badge { background: var(--c-port-bg); color: var(--c-port); }
+
+    .pkg-tag {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .uml-title {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    [data-kind="abstract"] .uml-title span {
+      font-style: italic;
+    }
+
+    .table-pill {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 500;
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      padding: 1px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--border-subtle);
+      font-style: normal !important;
+    }
+
+    .uml-section {
+      padding: 8px 12px;
+      font-family: var(--font-mono);
+      font-size: 11.2px;
+      line-height: 1.55;
+    }
+
+    .uml-section + .uml-section {
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .uml-member {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .vis-sym {
+      color: var(--text-muted);
+      font-weight: 600;
+      width: 10px;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .member-name {
+      color: var(--text-primary);
+      font-weight: 500;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .member-type {
+      color: var(--c-entity);
+      font-size: 10.5px;
+      flex-shrink: 0;
+    }
+
+    .member-method {
+      color: var(--text-secondary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .enum-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      padding-top: 2px;
+    }
+
+    .enum-chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 1.5px 6px;
+      border-radius: 4px;
+      background: var(--bg-surface-elevated);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-subtle);
+    }
+
+    /* Floating Canvas Controls */
+    .canvas-controls {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      box-shadow: var(--shadow-card);
+      z-index: 30;
+    }
+
+    .zoom-readout {
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--c-entity);
+      min-width: 52px;
+      text-align: center;
+    }
+
+    .canvas-hint {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      padding: 8px 14px;
+      background: var(--bg-glass);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      font-size: 12px;
+      color: var(--text-secondary);
+      z-index: 25;
+      pointer-events: none;
+    }
+
+    /* ==========================================
+       VIEW 2: STRUCTURED READING CATALOG (GRID)
+       ========================================== */
+    #readingView {
+      overflow-y: auto;
+      padding: 28px 32px 80px;
+    }
+
+    .reading-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 36px;
+    }
+
+    .summary-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+    }
+
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--c-entity);
+    }
+
+    .stat-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .stat-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .domain-section {
+      display: flex;
+      flex-direction: column;
       gap: 16px;
-      background: var(--bg-canvas);
-      z-index: 50;
-      transition: opacity 0.3s ease;
     }
 
-    .spinner {
-      width: 46px;
-      height: 46px;
-      border: 3px solid rgba(56, 189, 248, 0.2);
-      border-top-color: var(--accent);
-      border-radius: 50%;
-      animation: spin 0.7s linear infinite;
+    .domain-section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border-strong);
+      padding-bottom: 10px;
     }
 
-    @keyframes spin {
-      to { transform: rotate(360deg); }
+    .domain-section-header h2 {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .domain-section-header p {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+      gap: 18px;
+      align-items: start;
+    }
+
+    .reading-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 12px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: transform 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .reading-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--c-entity);
+    }
+
+    .reading-card-desc {
+      padding: 10px 14px;
+      font-size: 12.5px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      background: var(--bg-surface-elevated);
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .reading-rels {
+      padding: 8px 14px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .rel-pill {
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================
+       VIEW 3: MERMAID SOURCE & EXPORT
+       ========================================== */
+    #mermaidView {
+      overflow-y: auto;
+      padding: 28px 32px 80px;
+    }
+
+    .mermaid-panel {
+      max-width: 1180px;
+      margin: 0 auto;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: 14px;
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .mermaid-panel-header {
+      padding: 14px 20px;
+      background: var(--bg-card-header);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .code-pre {
+      padding: 20px;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    /* ==========================================
+       SIDE INSPECTOR DRAWER
+       ========================================== */
+    .inspector-drawer {
+      position: fixed;
+      top: 108px;
+      right: 0;
+      bottom: 0;
+      width: 420px;
+      max-width: 92vw;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border-strong);
+      box-shadow: -12px 0 36px rgba(0, 0, 0, 0.45);
+      z-index: 45;
+      transform: translateX(100%);
+      transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .inspector-drawer.open {
+      transform: translateX(0);
+    }
+
+    .inspector-header {
+      padding: 18px 20px;
+      background: var(--bg-card-header);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .inspector-body {
+      padding: 20px;
+      overflow-y: auto;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .inspector-block h4 {
+      font-size: 11px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .inspector-desc {
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-secondary);
+    }
+
+    .inspector-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .inspector-item {
+      padding: 8px 10px;
+      border-radius: 8px;
+      background: var(--bg-surface-elevated);
+      border: 1px solid var(--border-subtle);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .inspector-rel-btn {
+      text-align: left;
+      cursor: pointer;
+      transition: border-color 0.15s ease;
+    }
+
+    .inspector-rel-btn:hover {
+      border-color: var(--c-entity);
+    }
+
+    @media (max-width: 960px) {
+      .legend-inline { display: none; }
+      .brand-text p { display: none; }
     }
   </style>
 </head>
 <body>
   <div class="blueprint-bg"></div>
 
-  <!-- Loader -->
-  <div id="loader">
-    <div class="spinner"></div>
-    <div style="font-family: var(--font-mono); font-size: 13px; color: var(--text-muted);">
-      Renderizando diagrama de entidades...
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-logo">C</div>
+      <div class="brand-text">
+        <h1>Concordia — Arquitetura &amp; Diagrama de Classes</h1>
+        <p>br.com.concordia.obra.domain • Java 25 / Spring Boot 4 / JPA</p>
+      </div>
+    </div>
+
+    <nav class="view-tabs" role="tablist" aria-label="Modo de visualização">
+      <button class="view-tab active" data-view="canvas" role="tab">
+        <span>📐</span> Canvas UML Interativo
+      </button>
+      <button class="view-tab" data-view="reading" role="tab">
+        <span>📖</span> Catálogo de Leitura (Grade)
+      </button>
+      <button class="view-tab" data-view="mermaid" role="tab">
+        <span>🧬</span> Código Mermaid (.mmd)
+      </button>
+    </nav>
+
+    <div class="toolbar-actions">
+      <div class="search-box">
+        <span class="search-icon">🔍</span>
+        <input id="searchInput" type="search" placeholder="Buscar classe, atributo ou método..." aria-label="Buscar no diagrama" />
+      </div>
+      <button id="btnToggleServices" class="btn active-toggle" title="Mostrar ou ocultar Serviços, Portas e Repositórios">
+        Camada de Serviços
+      </button>
+      <button id="btnTheme" class="btn" title="Alternar entre Blueprint Escuro e Papel Claro">
+        ☀️ Modo Claro
+      </button>
+    </div>
+  </header>
+
+  <!-- Sub-header Filter & Legend Bar -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <span class="filter-label">Filtrar:</span>
+      <button class="chip active" data-filter="all">Todas (22)</button>
+      <button class="chip" data-filter="entity"><span class="dot" style="background:var(--c-entity)"></span>Entidades JPA (9)</button>
+      <button class="chip" data-filter="abstract"><span class="dot" style="background:var(--c-abstract)"></span>Abstratas (2)</button>
+      <button class="chip" data-filter="vo"><span class="dot" style="background:var(--c-vo)"></span>Value Objects &amp; Grafo (3)</button>
+      <button class="chip" data-filter="enum"><span class="dot" style="background:var(--c-enum)"></span>Enumerações (4)</button>
+      <button class="chip" data-filter="service"><span class="dot" style="background:var(--c-service)"></span>Serviços &amp; Portas (4)</button>
+    </div>
+
+    <div class="legend-inline">
+      <span class="legend-item"><strong style="color:var(--line-composition)">◆──</strong> Composição</span>
+      <span class="legend-item"><strong style="color:var(--line-inheritance)">▷──</strong> Herança</span>
+      <span class="legend-item"><strong style="color:var(--line-association)">───▸</strong> Associação</span>
+      <span class="legend-item"><strong style="color:var(--line-dependency)">- - ▸</strong> Uso / Regra</span>
     </div>
   </div>
 
-  <!-- Dica de Navegação -->
-  <div class="hint-badge">
-    <span>💡 <strong>Arraste</strong> para mover • <strong>Scroll do mouse</strong> para Zoom livre (até 1000%)</span>
-  </div>
+  <!-- Main Workspace -->
+  <main class="workspace">
+    <!-- VIEW 1: Interactive UML Canvas -->
+    <section id="canvasView" class="view-pane active">
+      <div id="canvasViewport">
+        <div id="canvasStage">
+          <!-- Domain Architectural Zones -->
+          <div class="domain-zone" style="left: 40px; top: 40px; width: 1120px; height: 1160px;">
+            <div class="domain-zone-label">🏗️ Domínio Principal — Gestão de Obras, Árvore EAP, Cronograma e Grafo de Dependências (OBR)</div>
+          </div>
+          <div class="domain-zone" style="left: 1200px; top: 40px; width: 780px; height: 1160px;">
+            <div class="domain-zone-label">📦 Orçamento &amp; Catálogo SINAPI — Composite Pattern (CAT)</div>
+          </div>
+          <div class="domain-zone" style="left: 2020px; top: 40px; width: 720px; height: 1160px;">
+            <div class="domain-zone-label">🏢 Empresas Contratadas (EMP) &amp; Enumerações</div>
+          </div>
+          <div id="servicesZone" class="domain-zone" style="left: 40px; top: 1240px; width: 2700px; height: 520px;">
+            <div class="domain-zone-label">⚙️ Camada de Serviços de Domínio, Portas de Saída (IA) e Repositórios</div>
+          </div>
 
-  <!-- Viewport de Tela Inteira -->
-  <div id="viewport">
-    <div id="transformWrapper">
-      <div id="diagramContainer"></div>
+          <!-- Dynamic SVG Connectors -->
+          <svg id="connectionsSvg" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <!-- Filled Diamond (Composition) -->
+              <marker id="marker-comp-start" viewBox="0 0 16 12" refX="1" refY="6" markerWidth="13" markerHeight="10" orient="auto">
+                <polygon points="0,6 7,1 14,6 7,11" fill="var(--line-composition)" />
+              </marker>
+              <!-- Hollow Triangle (Inheritance at target) -->
+              <marker id="marker-inherit-end" viewBox="0 0 14 14" refX="13" refY="7" markerWidth="12" markerHeight="12" orient="auto">
+                <polygon points="1,1 13,7 1,13" fill="var(--bg-base)" stroke="var(--line-inheritance)" stroke-width="2" />
+              </marker>
+              <!-- Open Arrow (Directed Association) -->
+              <marker id="marker-assoc-end" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+                <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="var(--line-association)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </marker>
+              <!-- Dependency Arrow -->
+              <marker id="marker-dep-end" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="10" markerHeight="10" orient="auto">
+                <path d="M 1 2 L 10 6 L 1 10" fill="none" stroke="var(--line-dependency)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </marker>
+            </defs>
+            <g id="svgPathsGroup"></g>
+            <g id="svgLabelsGroup"></g>
+          </svg>
+
+          <!-- Class Cards Container -->
+          <div id="canvasCardsContainer"></div>
+        </div>
+      </div>
+
+      <!-- Bottom-left Zoom Controls -->
+      <div class="canvas-controls">
+        <button id="btnZoomOut" class="btn" title="Diminuir Zoom (-)">−</button>
+        <span id="zoomReadout" class="zoom-readout">100%</span>
+        <button id="btnZoomIn" class="btn" title="Aumentar Zoom (+)">+</button>
+        <button id="btnZoomFit" class="btn" title="Enquadrar todo o diagrama na tela (Tecla F)">Enquadrar Tela</button>
+        <button id="btnZoomReset" class="btn" title="Focar no núcleo Obra em 90%">Focar Obra</button>
+        <button id="btnClearFocus" class="btn" style="display:none; border-color:var(--c-entity); color:var(--c-entity);">Limpar Seleção (Esc)</button>
+      </div>
+
+      <!-- Bottom-right Hint -->
+      <div class="canvas-hint">
+        💡 <strong>Clique em uma classe</strong> para isolar seus vínculos e abrir o inspetor • <strong>Arraste os cartões</strong> para reposicionar
+      </div>
+    </section>
+
+    <!-- VIEW 2: Structured Reading View (Grid) -->
+    <section id="readingView" class="view-pane">
+      <div class="reading-container" id="readingContainer"></div>
+    </section>
+
+    <!-- VIEW 3: Mermaid Code & Export -->
+    <section id="mermaidView" class="view-pane">
+      <div class="mermaid-panel">
+        <div class="mermaid-panel-header">
+          <div>
+            <strong style="font-size:14px;">Especificação Mermaid (classDiagram) Sincronizada com o Código</strong>
+            <p style="font-size:12px; color:var(--text-muted);">Pronta para uso em Markdown, GitHub, GitLab ou documentação técnica</p>
+          </div>
+          <button id="btnCopyMermaid" class="btn">📋 Copiar Código Mermaid</button>
+        </div>
+        <pre id="mermaidSourcePre" class="code-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <!-- Right Side Detail Inspector -->
+  <aside id="inspectorDrawer" class="inspector-drawer" aria-label="Detalhes da classe selecionada">
+    <div class="inspector-header">
+      <div>
+        <span id="inspBadge" class="stereotype-badge">@Entity</span>
+        <h3 id="inspTitle" style="font-size:19px; font-weight:800; margin-top:4px;">Obra</h3>
+        <div id="inspPkg" style="font-family:var(--font-mono); font-size:11px; color:var(--text-muted); margin-top:2px;"></div>
+      </div>
+      <button id="btnCloseInspector" class="btn" title="Fechar inspetor">✕</button>
     </div>
-  </div>
-
-  <!-- Barra de Controles Flutuante -->
-  <div class="floating-controls">
-    <button id="btnZoomOut" class="btn btn-icon" title="Diminuir Zoom (-)">−</button>
-    <div id="zoomText" class="zoom-level-text">100%</div>
-    <button id="btnZoomIn" class="btn btn-icon" title="Aumentar Zoom (+)">+</button>
-    
-    <div class="separator"></div>
-
-    <button id="btnZoom100" class="btn" title="Tamanho Real (100% legível)">100% Real</button>
-    <button id="btnFit" class="btn" title="Ver Diagrama Completo">Ajustar à Tela</button>
-
-    <div class="separator"></div>
-
-    <button id="btnTheme" class="btn" title="Alternar Modo Escuro / Claro">
-      <span id="themeText">Modo Claro</span>
-    </button>
-  </div>
+    <div class="inspector-body">
+      <div class="inspector-block">
+        <h4>Papel Arquitetural &amp; Regras</h4>
+        <p id="inspDesc" class="inspector-desc"></p>
+      </div>
+      <div class="inspector-block">
+        <h4>Relacionamentos UML (<span id="inspRelCount">0</span>)</h4>
+        <div id="inspRels" class="inspector-list"></div>
+      </div>
+      <div class="inspector-block">
+        <h4>Atributos &amp; Estado</h4>
+        <div id="inspAttrs" class="inspector-list"></div>
+      </div>
+      <div class="inspector-block">
+        <h4>Construtores &amp; Comportamentos</h4>
+        <div id="inspMethods" class="inspector-list"></div>
+      </div>
+    </div>
+  </aside>
 
   <script>
-    const MERMAID_CODE = `classDiagram
+    // ============================================================================
+    // 1. COMPLETE DOMAIN & APPLICATION MODEL DATA
+    // ============================================================================
+    const CLASSES = [
+      // --- ZONE 1: OBRA, EAP, CRONOGRAMA & GRAFO ---
+      {
+        id: 'Obra',
+        name: 'Obra',
+        kind: 'entity',
+        stereotype: '@Entity',
+        table: 'obra',
+        pkg: 'domain.obra.entities',
+        zone: 'obra',
+        x: 420, y: 95,
+        desc: 'Agregado raiz do contexto de Obras. Representa um empreendimento de engenharia civil com sua árvore orçamentária (EAP), etapas de cronograma físico-financeiro, fuso horário, UF de referência SINAPI e empresa contratada.',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'descricao', type: 'String' },
+          { vis: '-', name: 'status', type: 'StatusObra' },
+          { vis: '-', name: 'empresa', type: 'Empresa [0..1]' },
+          { vis: '-', name: 'uf', type: 'UnidadeFederativa' },
+          { vis: '-', name: 'fusoHorario', type: 'ZoneId' },
+          { vis: '-', name: 'etapas', type: 'List<EtapaObra>' },
+          { vis: '-', name: 'eap', type: 'List<ItemEap>' }
+        ],
+        methods: [
+          '+ Obra(descricao, uf, fusoHorario, empresa)',
+          '+ atualizar(descricao, uf, fusoHorario, empresa) : void',
+          '+ atualizarParcial(descricao, uf, fusoHorario, empresa) : void',
+          '+ adicionarEtapa(etapa: EtapaObra) : void',
+          '+ adicionarItemEap(item: ItemEap) : void'
+        ]
+      },
+      {
+        id: 'ItemEap',
+        name: 'ItemEap',
+        kind: 'entity',
+        stereotype: '@Entity',
+        table: 'item_eap',
+        pkg: 'domain.obra.entities',
+        zone: 'obra',
+        x: 70, y: 430,
+        desc: 'Nó hierárquico da Estrutura Analítica do Projeto (EAP). Pode representar uma seção/macroetapa agrupadora ou um item de serviço folhear associado 1:1 a uma EtapaObra. Usa posição fracionária (Double) para reordenação O(1) na trilha (ADR-004).',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'nome', type: 'String' },
+          { vis: '-', name: 'codigoEap', type: 'String' },
+          { vis: '-', name: 'bancoOrcamento', type: 'String' },
+          { vis: '-', name: 'codigoComposicao', type: 'String' },
+          { vis: '-', name: 'tipoComposicao', type: 'String' },
+          { vis: '-', name: 'macroetapa', type: 'String' },
+          { vis: '-', name: 'unidadeOrcamento', type: 'String' },
+          { vis: '-', name: 'quantidadeOrcada', type: 'BigDecimal(19,4)' },
+          { vis: '-', name: 'valorUnitarioBase', type: 'BigDecimal(19,4)' },
+          { vis: '-', name: 'valorUnitarioOrcado', type: 'BigDecimal(19,4)' },
+          { vis: '-', name: 'percentualBdi', type: 'BigDecimal(7,4)' },
+          { vis: '-', name: 'valorTotalOrcado', type: 'BigDecimal(19,2)' },
+          { vis: '-', name: 'posicao', type: 'Double = 1000.0' },
+          { vis: '-', name: 'obra', type: 'Obra' },
+          { vis: '-', name: 'pai', type: 'ItemEap [0..1]' },
+          { vis: '-', name: 'filhos', type: 'List<ItemEap>' },
+          { vis: '-', name: 'etapa', type: 'EtapaObra [0..1]' }
+        ],
+        methods: [
+          '+ atualizarDadosOrcamento(...) : void',
+          '+ moverParaLogoApos(referencia: ItemEap, novaPosicao: Double) : void'
+        ]
+      },
+      {
+        id: 'EtapaObra',
+        name: 'EtapaObra',
+        kind: 'entity',
+        stereotype: '@Entity',
+        table: 'etapa_obra',
+        pkg: 'domain.obra.entities',
+        zone: 'obra',
+        x: 470, y: 455,
+        desc: 'Representa uma etapa executável na trilha gamificada da obra. Mantém datas planejadas, informações do Caminho Crítico (CPM), lista de medições históricas ordenadas e itens de orçamento analítico.',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'descricao', type: 'String' },
+          { vis: '-', name: 'inicio', type: 'OffsetDateTime' },
+          { vis: '-', name: 'fim', type: 'OffsetDateTime' },
+          { vis: '-', name: 'prazoEsperadoDias', type: 'Integer' },
+          { vis: '-', name: 'cpm', type: 'CpmInfo (@Embedded)' },
+          { vis: '-', name: 'orcamentos', type: 'List<ItemOrcamento>' },
+          { vis: '-', name: 'medicoes', type: 'List<MedicaoEtapa>' }
+        ],
+        methods: [
+          '+ EtapaObra(descricao, inicio, prazoEsperadoDias)',
+          '+ percentualAtual() : BigDecimal',
+          '+ registrarMedicao(percentual, qtd, obs, motivo, dias) : MedicaoEtapa'
+        ]
+      },
+      {
+        id: 'DependenciaEtapa',
+        name: 'DependenciaEtapa',
+        kind: 'entity',
+        stereotype: '@Entity',
+        table: 'dependencia_etapa',
+        pkg: 'domain.obra.entities',
+        zone: 'obra',
+        x: 825, y: 390,
+        desc: 'Aresta persistida do grafo de precedência entre duas etapas da mesma obra (UC06). Garante unicidade do par (predecessora, sucessora) e impede auto-referência.',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'obra', type: 'Obra' },
+          { vis: '-', name: 'predecessora', type: 'EtapaObra' },
+          { vis: '-', name: 'sucessora', type: 'EtapaObra' },
+          { vis: '-', name: 'tipo', type: 'TipoDependencia' },
+          { vis: '-', name: 'desfasamentoDias', type: 'int' },
+          { vis: '-', name: 'obrigatoria', type: 'boolean' },
+          { vis: '-', name: 'criadaEm', type: 'OffsetDateTime' }
+        ],
+        methods: [
+          '+ DependenciaEtapa(obra, pred, suc, tipo, lag, obrig)',
+          '+ atualizar(tipo, desfasamentoDias, obrigatoria) : void'
+        ]
+      },
+      {
+        id: 'MedicaoEtapa',
+        name: 'MedicaoEtapa',
+        kind: 'entity',
+        stereotype: '@Entity',
+        table: 'medicao_etapa',
+        pkg: 'domain.obra.entities',
+        zone: 'obra',
+        x: 470, y: 865,
+        desc: 'Apontamento histórico de avanço físico de uma etapa em campo, incluindo percentual acumulado (0–100%), quantidade executada e eventual registro de atraso/impedimento.',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'etapa', type: 'EtapaObra' },
+          { vis: '-', name: 'percentualExecutado', type: 'BigDecimal(5,2)' },
+          { vis: '-', name: 'quantidadeExecutada', type: 'BigDecimal(15,2)' },
+          { vis: '-', name: 'observacao', type: 'String' },
+          { vis: '-', name: 'motivoAtraso', type: 'String' },
+          { vis: '-', name: 'diasAtraso', type: 'Integer' },
+          { vis: '-', name: 'registradaEm', type: 'OffsetDateTime' }
+        ],
+        methods: [
+          '~ MedicaoEtapa(etapa, percentual, qtd, obs, motivo, dias)'
+        ]
+      },
+      {
+        id: 'CpmInfo',
+        name: 'CpmInfo',
+        kind: 'vo',
+        stereotype: '@Embeddable',
+        table: 'etapa_obra',
+        pkg: 'domain.obra.valueobjects',
+        zone: 'obra',
+        x: 70, y: 920,
+        desc: 'Value Object embutido na tabela etapa_obra com as métricas do Método do Caminho Crítico (Early/Late Start & Finish, folga livre/total em dias e indicador de caminho crítico).',
+        attrs: [
+          { vis: '-', name: 'earlyStart', type: 'OffsetDateTime' },
+          { vis: '-', name: 'earlyFinish', type: 'OffsetDateTime' },
+          { vis: '-', name: 'lateStart', type: 'OffsetDateTime' },
+          { vis: '-', name: 'lateFinish', type: 'OffsetDateTime' },
+          { vis: '-', name: 'folgaDias', type: 'Integer' },
+          { vis: '-', name: 'caminhoCritico', type: 'Boolean = false' }
+        ],
+        methods: [
+          '+ CpmInfo(earlyStart, earlyFinish, lateStart, lateFinish, folga, critico)'
+        ]
+      },
+      {
+        id: 'GrafoDependencias',
+        name: 'GrafoDependencias',
+        kind: 'vo',
+        stereotype: '<<value object>>',
+        table: 'In-Memory DAG',
+        pkg: 'domain.obra.valueobjects',
+        zone: 'obra',
+        x: 825, y: 720,
+        desc: 'Grafo Acíclico Dirigido (DAG) imutável em memória construído a partir dos vínculos da obra. Executa busca em largura (BFS) para detectar ciclos (deadlocks) antes de salvar dependências e calcula todos os descendentes transitivos de uma etapa atrasada.',
+        attrs: [
+          { vis: '-', name: 'sucessoras', type: 'Map<UUID, Set<UUID>>' },
+          { vis: '+', name: 'Aresta', type: 'record(UUID pred, UUID suc)' }
+        ],
+        methods: [
+          '+ GrafoDependencias(arestas: Collection<Aresta>)',
+          '+ cicloAoAdicionar(pred: UUID, suc: UUID) : Optional<List<UUID>>',
+          '+ caminho(origem: UUID, destino: UUID) : Optional<List<UUID>>',
+          '+ descendentes(etapa: UUID) : Set<UUID>'
+        ]
+      },
+      {
+        id: 'RegraLiberacao',
+        name: 'RegraLiberacao',
+        kind: 'vo',
+        stereotype: '<<domain rule>>',
+        table: 'RN-OBR-002',
+        pkg: 'domain.obra.valueobjects',
+        zone: 'obra',
+        x: 825, y: 985,
+        desc: 'Implementa a regra de negócio RN-OBR-002 para desbloqueio de etapas na trilha gamificada: FI exige predecessora 100% concluída; II exige predecessora iniciada (> 0%); FF não bloqueia o início.',
+        attrs: [
+          { vis: '-', name: 'CONCLUIDO', type: 'BigDecimal = 100' }
+        ],
+        methods: [
+          '+ {static} satisfeita(tipo: TipoDependencia, percentualPred: BigDecimal) : boolean'
+        ]
+      },
+
+      // --- ZONE 2: ORÇAMENTO & CATÁLOGO SINAPI (COMPOSITE) ---
+      {
+        id: 'ItemOrcamento',
+        name: 'ItemOrcamento',
+        kind: 'abstract',
+        stereotype: '@Entity <<abstract>>',
+        table: 'item_orcamento',
+        pkg: 'domain.obra.entities',
+        zone: 'catalogo',
+        x: 1240, y: 120,
+        desc: 'Superclasse abstrata mapeada em SINGLE_TABLE (coluna discriminadora "tipo") que vincula uma EtapaObra aos recursos orçados (Insumos ou Composições) e suas quantidades.',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'quantidade', type: 'BigDecimal(15,2)' }
+        ],
+        methods: [
+          '# ItemOrcamento(quantidade: BigDecimal)'
+        ]
+      },
+      {
+        id: 'ItemOrcamentoComposicao',
+        name: 'ItemOrcamentoComposicao',
+        kind: 'entity',
+        stereotype: '@Entity ("composicao")',
+        table: 'item_orcamento',
+        pkg: 'domain.obra.entities',
+        zone: 'catalogo',
+        x: 1225, y: 360,
+        desc: 'Especialização de ItemOrcamento que referencia uma Composição de custos unitários (CPU / SINAPI).',
+        attrs: [
+          { vis: '-', name: 'composicao', type: 'Composicao' }
+        ],
+        methods: [
+          '+ ItemOrcamentoComposicao(composicao, quantidade)'
+        ]
+      },
+      {
+        id: 'ItemOrcamentoInsumo',
+        name: 'ItemOrcamentoInsumo',
+        kind: 'entity',
+        stereotype: '@Entity ("insumo")',
+        table: 'item_orcamento',
+        pkg: 'domain.obra.entities',
+        zone: 'catalogo',
+        x: 1620, y: 360,
+        desc: 'Especialização de ItemOrcamento que referencia diretamente um Insumo elementar.',
+        attrs: [
+          { vis: '-', name: 'insumo', type: 'Insumo' }
+        ],
+        methods: [
+          '+ ItemOrcamentoInsumo(insumo, quantidade)'
+        ]
+      },
+      {
+        id: 'ItemComposicao',
+        name: 'ItemComposicao',
+        kind: 'abstract',
+        stereotype: '@Entity <<abstract>>',
+        table: 'item_composicao',
+        pkg: 'domain.composicao.entities',
+        zone: 'catalogo',
+        x: 1420, y: 600,
+        desc: 'Componente base do padrão Composite (GoF) com herança JPA JOINED. Permite que tanto Insumos (folhas) quanto Composições auxiliares façam parte de uma Composição pai.',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'codigo', type: 'String [unique]' },
+          { vis: '-', name: 'descricao', type: 'String' },
+          { vis: '-', name: 'unidade', type: 'UnidadeMedida' },
+          { vis: '-', name: 'preco', type: 'BigDecimal(11,2)' },
+          { vis: '-', name: 'composicaoPai', type: 'Composicao [0..1]' }
+        ],
+        methods: [
+          '+ atualizar(codigo, descricao, unidade, preco) : void',
+          '+ atualizarParcial(codigo, descricao, unidade, preco) : void',
+          '# setComposicaoPai(composicao: Composicao) : void'
+        ]
+      },
+      {
+        id: 'Composicao',
+        name: 'Composicao',
+        kind: 'entity',
+        stereotype: '@Entity (Composite)',
+        table: 'composicao',
+        pkg: 'domain.composicao.entities',
+        zone: 'catalogo',
+        x: 1225, y: 920,
+        desc: 'Elemento Composite que agrega uma coleção de ItemComposicao (insumos diretos e/ou sub-composições auxiliares), garantindo unicidade de itens filhos.',
+        attrs: [
+          { vis: '-', name: 'itens', type: 'List<ItemComposicao>' }
+        ],
+        methods: [
+          '+ Composicao(codigo, descricao, unidade, preco)',
+          '+ getItens() : List<UUID>',
+          '+ adicionarItem(item: ItemComposicao) : Composicao',
+          '+ removerItem(item: ItemComposicao) : void'
+        ]
+      },
+      {
+        id: 'Insumo',
+        name: 'Insumo',
+        kind: 'entity',
+        stereotype: '@Entity (Leaf)',
+        table: 'insumo',
+        pkg: 'domain.insumo.entities',
+        zone: 'catalogo',
+        x: 1620, y: 920,
+        desc: 'Elemento Folha (Leaf) do padrão Composite: representa um material, equipamento ou mão de obra elementar da base SINAPI ou própria.',
+        attrs: [],
+        methods: [
+          '+ Insumo(codigo, descricao, unidade, preco)'
+        ]
+      },
+
+      // --- ZONE 3: EMPRESAS & ENUMERAÇÕES ---
+      {
+        id: 'Empresa',
+        name: 'Empresa',
+        kind: 'entity',
+        stereotype: '@Entity',
+        table: 'empresa',
+        pkg: 'domain.empresa.entities',
+        zone: 'apoio',
+        x: 2060, y: 95,
+        desc: 'Pessoa jurídica contratada ou responsável pela execução de uma ou mais obras cadastradas no Concordia.',
+        attrs: [
+          { vis: '-', name: 'id', type: 'UUID (v7)' },
+          { vis: '-', name: 'nome', type: 'String' },
+          { vis: '-', name: 'cnpj', type: 'String [unique]' },
+          { vis: '-', name: 'razaoSocial', type: 'String' }
+        ],
+        methods: [
+          '+ Empresa(nome, cnpj, razaoSocial)',
+          '+ atualizar(nome, cnpj, razaoSocial) : void',
+          '+ atualizarParcial(nome, cnpj, razaoSocial) : void'
+        ]
+      },
+      {
+        id: 'StatusObra',
+        name: 'StatusObra',
+        kind: 'enum',
+        stereotype: '<<enumeration>>',
+        table: 'Enum',
+        pkg: 'domain.obra.enums',
+        zone: 'apoio',
+        x: 2400, y: 95,
+        desc: 'Ciclo de vida operacional da Obra.',
+        enumValues: ['EM_PLANEJAMENTO', 'EM_ANDAMENTO', 'PAUSADA', 'CONCLUIDA', 'CANCELADA'],
+        attrs: [],
+        methods: []
+      },
+      {
+        id: 'TipoDependencia',
+        name: 'TipoDependencia',
+        kind: 'enum',
+        stereotype: '<<enumeration>>',
+        table: 'RF03 / UC06',
+        pkg: 'domain.obra.enums',
+        zone: 'apoio',
+        x: 2060, y: 390,
+        desc: 'Tipos clássicos de precedência PDM (Precedence Diagramming Method) entre etapas do cronograma.',
+        enumValues: ['FI (Fim → Início)', 'II (Início → Início)', 'FF (Fim → Fim)'],
+        attrs: [],
+        methods: []
+      },
+      {
+        id: 'UnidadeFederativa',
+        name: 'UnidadeFederativa',
+        kind: 'enum',
+        stereotype: '<<enumeration>>',
+        table: '27 UFs',
+        pkg: 'domain.common.enums',
+        zone: 'apoio',
+        x: 2400, y: 390,
+        desc: 'Unidades Federativas do Brasil usadas para contextualizar a base regional de custos SINAPI e localização da obra.',
+        enumValues: ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'],
+        attrs: [],
+        methods: []
+      },
+      {
+        id: 'UnidadeMedida',
+        name: 'UnidadeMedida',
+        kind: 'enum',
+        stereotype: '<<enumeration>>',
+        table: '30 Unidades',
+        pkg: 'domain.common.enums',
+        zone: 'apoio',
+        x: 2060, y: 690,
+        desc: 'Unidades físicas e financeiras padronizadas para medição de insumos e composições orçamentárias.',
+        enumValues: ['KG', 'G', 'TON', 'M', 'M2', 'M3', 'KM', 'KM_T', 'M3_KM', 'H', 'MES', 'DIA', 'UN', 'MIL', 'CENT', 'DZ', 'PAR', 'CJ', 'JG', 'KIT', 'L', 'GL', 'CX', 'SC', 'RL', 'TB', 'LATA', 'KWH', 'TX', 'VB'],
+        attrs: [],
+        methods: []
+      },
+
+      // --- ZONE 4: CAMADA DE SERVIÇOS, PORTAS E REPOSITÓRIOS ---
+      {
+        id: 'ObraService',
+        name: 'ObraService',
+        kind: 'service',
+        stereotype: '@Service',
+        table: 'Transacional',
+        pkg: 'domain.obra',
+        zone: 'services',
+        x: 80, y: 1320,
+        desc: 'Orquestra o ciclo de vida de Obras, criação/consulta de Etapas, cálculo de pesos financeiros, verificação de bloqueio por predecessoras (RN02), registro de medições e reordenação fracionária da trilha (UC05).',
+        attrs: [
+          { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
+          { vis: '-', name: 'empresaRepository', type: 'EmpresaRepository' },
+          { vis: '-', name: 'dependenciaRepository', type: 'DependenciaEtapaRepository' },
+          { vis: '-', name: 'mapper', type: 'ObraMapper' }
+        ],
+        methods: [
+          '+ criar(request: ObraInput) : ObraOutput',
+          '+ listarEtapas(obraId: UUID) : List<EtapaOutput>',
+          '+ registrarMedicao(obraId, etapaId, req) : EtapaOutput',
+          '+ reordenarEtapaLogoApos(obraId, atrasadaId, adiantadaId) : List<EtapaOutput>'
+        ]
+      },
+      {
+        id: 'DependenciaEtapaService',
+        name: 'DependenciaEtapaService',
+        kind: 'service',
+        stereotype: '@Service',
+        table: 'UC06',
+        pkg: 'domain.obra',
+        zone: 'services',
+        x: 740, y: 1320,
+        desc: 'Gerencia os vínculos de precedência entre etapas da EAP. Constrói o GrafoDependencias em memória para impedir ciclos (deadlocks) e valida limites de desfasamento (-365 a +365 dias).',
+        attrs: [
+          { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
+          { vis: '-', name: 'repository', type: 'DependenciaEtapaRepository' }
+        ],
+        methods: [
+          '+ listar(obraId: UUID) : List<DependenciaOutput>',
+          '+ criar(obraId: UUID, input: DependenciaInput) : DependenciaOutput',
+          '+ atualizar(obraId, depId, input) : DependenciaOutput',
+          '+ remover(obraId: UUID, dependenciaId: UUID) : void'
+        ]
+      },
+      {
+        id: 'ImportacaoPlanilhaService',
+        name: 'ImportacaoPlanilhaService',
+        kind: 'service',
+        stereotype: '@Service',
+        table: 'UC01',
+        pkg: 'domain.obra',
+        zone: 'services',
+        x: 1380, y: 1320,
+        desc: 'Valida planilhas orçamentárias (.xlsx/.xls) já parseadas, reconstrói a árvore hierárquica de macroetapas, subetapas e serviços pelo código EAP, calcula pesos percentuais com/sem BDI e persiste a Obra completa.',
+        attrs: [
+          { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
+          { vis: '-', name: 'empresaRepository', type: 'EmpresaRepository' }
+        ],
+        methods: [
+          '+ resumir(planilha: PlanilhaOrcamento) : ResumoImportacao',
+          '+ importar(planilha: PlanilhaOrcamento, dados: DadosObraImportacao) : ResultadoImportacao'
+        ]
+      },
+      {
+        id: 'SugestaoAdiantamentoService',
+        name: 'SugestaoAdiantamentoService',
+        kind: 'service',
+        stereotype: '@Service',
+        table: 'UC04 / RN03',
+        pkg: 'domain.obra',
+        zone: 'services',
+        x: 1960, y: 1320,
+        desc: 'Analisa atrasos em etapas da trilha, filtra etapas candidatas ao adiantamento que não dependem transitivamente da atrasada nem estão bloqueadas (RN03), consulta a IA externa via porta e executa fallback determinístico local por peso orçamentário (ADR-002).',
+        attrs: [
+          { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
+          { vis: '-', name: 'iaClient', type: 'IaReprogramacaoClient' },
+          { vis: '-', name: 'dependenciaRepository', type: 'DependenciaEtapaRepository' }
+        ],
+        methods: [
+          '+ analisarAtraso(obraId: UUID, input: SugestaoAtrasoInput) : ReprogramacaoSimplificadaOutput',
+          '- filtrarEtapasDisponiveisParaAdiantamento(...) : List<ItemEap>',
+          '- sugerirLocalmente(candidatas: List<ItemEap>) : RespostaIa'
+        ]
+      },
+      {
+        id: 'IaReprogramacaoClient',
+        name: 'IaReprogramacaoClient',
+        kind: 'port',
+        stereotype: '<<interface / port>>',
+        table: 'Hexagonal Port',
+        pkg: 'domain.obra.ports',
+        zone: 'services',
+        x: 2390, y: 1320,
+        desc: 'Porta de saída do domínio (Ports & Adapters) para consulta a LLMs (implementada em infraestrutura por OpenAiReprogramacaoClient via OpenRouter/OpenAI).',
+        attrs: [
+          { vis: '+', name: 'EtapaCandidata', type: 'record(id, codigoEap, nome)' },
+          { vis: '+', name: 'SugestaoIaResultado', type: 'record(etapaId, justificativa)' },
+          { vis: '+', name: 'RespostaIa', type: 'record(msg, sugestoes, disp)' }
+        ],
+        methods: [
+          '+ sugerirAdiantamento(atrasada, motivo, dias, candidatas) : RespostaIa'
+        ]
+      }
+    ];
+
+    // UML Relationships between classes
+    const RELATIONSHIPS = [
+      // Obra core compositions & associations
+      { from: 'Obra', to: 'ItemEap', type: 'composition', fromMult: '1', toMult: '0..*', label: 'contém (eap)' },
+      { from: 'Obra', to: 'EtapaObra', type: 'composition', fromMult: '1', toMult: '0..*', label: 'possui (etapas)' },
+      { from: 'Obra', to: 'DependenciaEtapa', type: 'composition', fromMult: '1', toMult: '0..*', label: 'dependências' },
+      { from: 'Obra', to: 'Empresa', type: 'association', fromMult: '*', toMult: '0..1', label: 'contratada' },
+      { from: 'Obra', to: 'StatusObra', type: 'association', fromMult: '*', toMult: '1', label: 'status' },
+      { from: 'Obra', to: 'UnidadeFederativa', type: 'association', fromMult: '*', toMult: '1', label: 'uf' },
+
+      // ItemEap
+      { from: 'ItemEap', to: 'ItemEap', type: 'composition', fromMult: '0..1', toMult: '0..*', label: 'pai / filhos' },
+      { from: 'ItemEap', to: 'EtapaObra', type: 'association', fromMult: '0..1', toMult: '0..1', label: 'etapa (1:1)' },
+
+      // EtapaObra
+      { from: 'EtapaObra', to: 'CpmInfo', type: 'composition', fromMult: '1', toMult: '1', label: '@Embedded cpm' },
+      { from: 'EtapaObra', to: 'MedicaoEtapa', type: 'composition', fromMult: '1', toMult: '0..*', label: 'medições' },
+      { from: 'EtapaObra', to: 'ItemOrcamento', type: 'composition', fromMult: '1', toMult: '0..*', label: 'orçamentos' },
+
+      // DependenciaEtapa & Graph
+      { from: 'DependenciaEtapa', to: 'EtapaObra', type: 'association', fromMult: '*', toMult: '2', label: 'predecessora / sucessora' },
+      { from: 'DependenciaEtapa', to: 'TipoDependencia', type: 'association', fromMult: '*', toMult: '1', label: 'tipo' },
+      { from: 'RegraLiberacao', to: 'TipoDependencia', type: 'dependency', fromMult: '', toMult: '', label: 'avalia RN02' },
+
+      // Orçamento & Composite Pattern
+      { from: 'ItemOrcamentoComposicao', to: 'ItemOrcamento', type: 'inheritance', fromMult: '', toMult: '', label: 'extends' },
+      { from: 'ItemOrcamentoInsumo', to: 'ItemOrcamento', type: 'inheritance', fromMult: '', toMult: '', label: 'extends' },
+      { from: 'ItemOrcamentoComposicao', to: 'Composicao', type: 'association', fromMult: '*', toMult: '1', label: 'referencia' },
+      { from: 'ItemOrcamentoInsumo', to: 'Insumo', type: 'association', fromMult: '*', toMult: '1', label: 'referencia' },
+
+      { from: 'Composicao', to: 'ItemComposicao', type: 'inheritance', fromMult: '', toMult: '', label: 'extends' },
+      { from: 'Insumo', to: 'ItemComposicao', type: 'inheritance', fromMult: '', toMult: '', label: 'extends' },
+      { from: 'Composicao', to: 'ItemComposicao', type: 'composition', fromMult: '0..1', toMult: '0..*', label: 'itens (Composite)' },
+      { from: 'ItemComposicao', to: 'UnidadeMedida', type: 'association', fromMult: '*', toMult: '1', label: 'unidade' },
+
+      // Services relationships
+      { from: 'ObraService', to: 'Obra', type: 'dependency', fromMult: '', toMult: '', label: 'gerencia' },
+      { from: 'ObraService', to: 'RegraLiberacao', type: 'dependency', fromMult: '', toMult: '', label: 'valida bloqueio' },
+      { from: 'DependenciaEtapaService', to: 'DependenciaEtapa', type: 'dependency', fromMult: '', toMult: '', label: 'mantém vínculos' },
+      { from: 'DependenciaEtapaService', to: 'GrafoDependencias', type: 'dependency', fromMult: '', toMult: '', label: 'impede ciclos' },
+      { from: 'ImportacaoPlanilhaService', to: 'Obra', type: 'dependency', fromMult: '', toMult: '', label: 'monta EAP' },
+      { from: 'SugestaoAdiantamentoService', to: 'GrafoDependencias', type: 'dependency', fromMult: '', toMult: '', label: 'filtra descendentes' },
+      { from: 'SugestaoAdiantamentoService', to: 'IaReprogramacaoClient', type: 'association', fromMult: '1', toMult: '1', label: 'consulta IA' }
+    ];
+
+    const MERMAID_SOURCE = `classDiagram
     direction TB
 
-    %% Relacionamentos principais da Obra
+    %% =====================================================================
+    %% 1. NÚCLEO DE OBRAS, ÁRVORE EAP, CRONOGRAMA E GRAFO DE DEPENDÊNCIAS
+    %% =====================================================================
     Obra "1" *-- "0..*" ItemEap : contém (eap)
     Obra "1" *-- "0..*" EtapaObra : possui (etapas)
-    Obra "*" --> "0..1" Empresa : contratada (empresa)
+    Obra "1" *-- "0..*" DependenciaEtapa : dependências
+    Obra "*" --> "0..1" Empresa : contratada
     Obra "*" --> "1" StatusObra : status
     Obra "*" --> "1" UnidadeFederativa : uf
 
-    %% Relacionamentos da EAP e Etapas
-    ItemEap "*" --> "1" Obra : pertence a
     ItemEap "0..1" *-- "0..*" ItemEap : hierarquia (pai/filhos)
-    ItemEap "0..1" o-- "0..1" EtapaObra : associa-se (etapa)
+    ItemEap "0..1" --> "0..1" EtapaObra : etapa (1:1)
 
-    %% Relacionamentos da Etapa de Obra
-    EtapaObra "1" *-- "1" CpmInfo : cpm (embedded)
-    EtapaObra "1" *-- "0..*" ItemOrcamento : orçamentos
+    EtapaObra "1" *-- "1" CpmInfo : cpm (@Embedded)
     EtapaObra "1" *-- "0..*" MedicaoEtapa : medições
-    EtapaObra "*" <--> "*" EtapaObra : dependência CPM (predecessores/sucessores)
+    EtapaObra "1" *-- "0..*" ItemOrcamento : orçamentos
 
-    %% Relacionamento de Medição
-    MedicaoEtapa "*" --> "1" EtapaObra : etapa
+    DependenciaEtapa "*" --> "1" EtapaObra : predecessora
+    DependenciaEtapa "*" --> "1" EtapaObra : sucessora
+    DependenciaEtapa "*" --> "1" TipoDependencia : tipo
 
-    %% Herança e associações de Itens de Orçamento
-    ItemOrcamentoInsumo --|> ItemOrcamento : é um
-    ItemOrcamentoComposicao --|> ItemOrcamento : é um
+    RegraLiberacao ..> TipoDependencia : avalia RN02
+    DependenciaEtapaService ..> GrafoDependencias : impede ciclos (BFS)
+    SugestaoAdiantamentoService ..> GrafoDependencias : filtra descendentes (RN03)
+    SugestaoAdiantamentoService --> IaReprogramacaoClient : porta IA
+
+    %% =====================================================================
+    %% 2. ORÇAMENTO E CATÁLOGO SINAPI (COMPOSITE PATTERN)
+    %% =====================================================================
+    ItemOrcamentoInsumo --|> ItemOrcamento : extends
+    ItemOrcamentoComposicao --|> ItemOrcamento : extends
     ItemOrcamentoInsumo "*" --> "1" Insumo : referencia
     ItemOrcamentoComposicao "*" --> "1" Composicao : referencia
 
-    %% Composite Pattern de Composição e Insumos
-    Insumo --|> ItemComposicao : é um
-    Composicao --|> ItemComposicao : é um
-    Composicao "1" *-- "0..*" ItemComposicao : itens (composicaoPai)
+    Insumo --|> ItemComposicao : extends (Leaf)
+    Composicao --|> ItemComposicao : extends (Composite)
+    Composicao "0..1" *-- "0..*" ItemComposicao : itens (composicaoPai)
     ItemComposicao "*" --> "1" UnidadeMedida : unidade
 
-    %% Definições de Classes
+    %% =====================================================================
+    %% DEFINIÇÃO DE CLASSES
+    %% =====================================================================
     class Obra {
+        <<Entity>>
         -UUID id
         -String descricao
         -StatusObra status
@@ -315,16 +1758,8 @@
         +adicionarItemEap(ItemEap)
     }
 
-    class Empresa {
-        -UUID id
-        -String nome
-        -String cnpj
-        -String razaoSocial
-        +atualizar(String, String, String)
-        +atualizarParcial(String, String, String)
-    }
-
     class ItemEap {
+        <<Entity>>
         -UUID id
         -String nome
         -String codigoEap
@@ -334,43 +1769,48 @@
         -String macroetapa
         -String unidadeOrcamento
         -BigDecimal quantidadeOrcada
-        -BigDecimal valorUnitarioOrcado
         -BigDecimal valorUnitarioBase
+        -BigDecimal valorUnitarioOrcado
         -BigDecimal percentualBdi
         -BigDecimal valorTotalOrcado
-        -Obra obra
         -Double posicao
+        -Obra obra
         -ItemEap pai
         -List~ItemEap~ filhos
         -EtapaObra etapa
         +atualizarDadosOrcamento(...)
+        +moverParaLogoApos(ItemEap, Double)
     }
 
     class EtapaObra {
+        <<Entity>>
         -UUID id
         -String descricao
         -OffsetDateTime inicio
         -OffsetDateTime fim
         -Integer prazoEsperadoDias
         -CpmInfo cpm
-        -List~EtapaObra~ predecessores
-        -List~EtapaObra~ sucessores
         -List~ItemOrcamento~ orcamentos
         -List~MedicaoEtapa~ medicoes
+        +percentualAtual() BigDecimal
         +registrarMedicao(BigDecimal, BigDecimal, String, String, Integer) MedicaoEtapa
     }
 
-    class CpmInfo {
-        <<embeddable>>
-        -OffsetDateTime earlyStart
-        -OffsetDateTime earlyFinish
-        -OffsetDateTime lateStart
-        -OffsetDateTime lateFinish
-        -Integer folgaDias
-        -Boolean caminhoCritico
+    class DependenciaEtapa {
+        <<Entity>>
+        -UUID id
+        -Obra obra
+        -EtapaObra predecessora
+        -EtapaObra sucessora
+        -TipoDependencia tipo
+        -int desfasamentoDias
+        -boolean obrigatoria
+        -OffsetDateTime criadaEm
+        +atualizar(TipoDependencia, int, boolean)
     }
 
     class MedicaoEtapa {
+        <<Entity>>
         -UUID id
         -EtapaObra etapa
         -BigDecimal percentualExecutado
@@ -381,22 +1821,47 @@
         -OffsetDateTime registradaEm
     }
 
+    class CpmInfo {
+        <<Embeddable>>
+        -OffsetDateTime earlyStart
+        -OffsetDateTime earlyFinish
+        -OffsetDateTime lateStart
+        -OffsetDateTime lateFinish
+        -Integer folgaDias
+        -Boolean caminhoCritico
+    }
+
+    class GrafoDependencias {
+        <<ValueObject>>
+        -Map~UUID, Set~UUID~~ sucessoras
+        +cicloAoAdicionar(UUID, UUID) Optional~List~UUID~~
+        +caminho(UUID, UUID) Optional~List~UUID~~
+        +descendentes(UUID) Set~UUID~
+    }
+
+    class RegraLiberacao {
+        <<DomainRule>>
+        +satisfeita(TipoDependencia, BigDecimal)$ boolean
+    }
+
     class ItemOrcamento {
-        <<abstract>>
+        <<Abstract Entity>>
         -UUID id
         -BigDecimal quantidade
     }
 
-    class ItemOrcamentoInsumo {
-        -Insumo insumo
-    }
-
     class ItemOrcamentoComposicao {
+        <<Entity>>
         -Composicao composicao
     }
 
+    class ItemOrcamentoInsumo {
+        <<Entity>>
+        -Insumo insumo
+    }
+
     class ItemComposicao {
-        <<abstract>>
+        <<Abstract Entity>>
         -UUID id
         -String codigo
         -String descricao
@@ -407,18 +1872,30 @@
         +atualizarParcial(String, String, UnidadeMedida, BigDecimal)
     }
 
-    class Insumo {
-    }
-
     class Composicao {
+        <<Entity>>
         -List~ItemComposicao~ itens
         +getItens() List~UUID~
         +adicionarItem(ItemComposicao) Composicao
         +removerItem(ItemComposicao)
     }
 
+    class Insumo {
+        <<Entity>>
+    }
+
+    class Empresa {
+        <<Entity>>
+        -UUID id
+        -String nome
+        -String cnpj
+        -String razaoSocial
+        +atualizar(String, String, String)
+        +atualizarParcial(String, String, String)
+    }
+
     class StatusObra {
-        <<enumeration>>
+        <<Enumeration>>
         EM_PLANEJAMENTO
         EM_ANDAMENTO
         PAUSADA
@@ -426,245 +1903,716 @@
         CANCELADA
     }
 
-    class UnidadeFederativa {
-        <<enumeration>>
-        AC
-        AL
-        AP
-        AM
-        BA
-        CE
-        DF
-        ES
-        GO
-        MA
-        MT
-        MS
-        MG
-        PA
-        PB
-        PR
-        PE
-        PI
-        RJ
-        RN
-        RS
-        RO
-        RR
-        SC
-        SP
-        SE
-        TO
-    }
-
-    class UnidadeMedida {
-        <<enumeration>>
-        KG
-        G
-        TON
-        M
-        M2
-        M3
-        KM
-        KM_T
-        M3_KM
-        H
-        MES
-        DIA
-        UN
-        MIL
-        CENT
-        DZ
-        PAR
-        CJ
-        JG
-        KIT
-        L
-        GL
-        CX
-        SC
-        RL
-        TB
-        LATA
-        KWH
-        TX
-        VB
+    class TipoDependencia {
+        <<Enumeration>>
+        FI
+        II
+        FF
     }`;
 
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: 'dark',
-      themeVariables: {
-        darkMode: true,
-        background: 'transparent',
-        primaryColor: '#0f172a',
-        primaryTextColor: '#f8fafc',
-        primaryBorderColor: '#38bdf8',
-        lineColor: '#38bdf8',
-        secondaryColor: '#1e293b',
-        tertiaryColor: '#090e17',
-        fontFamily: 'Manrope, sans-serif',
-        fontSize: '15px'
+    // ============================================================================
+    // 2. RENDER CARDS & INTERACTIVE CANVAS
+    // ============================================================================
+    const canvasCardsContainer = document.getElementById('canvasCardsContainer');
+    const svgPathsGroup = document.getElementById('svgPathsGroup');
+    const svgLabelsGroup = document.getElementById('svgLabelsGroup');
+    const cardElements = new Map();
+
+    let selectedClassId = null;
+    let showServicesLayer = true;
+    let activeFilter = 'all';
+    let searchQuery = '';
+
+    function createCardInnerHtml(cls, compactEnums = true) {
+      const attrsHtml = cls.attrs.length > 0
+        ? `<div class="uml-section">${cls.attrs.map(a => `
+            <div class="uml-member">
+              <span><span class="vis-sym">${a.vis}</span><span class="member-name">${escapeHtml(a.name)}</span></span>
+              <span class="member-type">${escapeHtml(a.type)}</span>
+            </div>`).join('')}</div>`
+        : '';
+
+      let enumHtml = '';
+      if (cls.enumValues && cls.enumValues.length > 0) {
+        const maxShow = compactEnums ? 10 : cls.enumValues.length;
+        const visible = cls.enumValues.slice(0, maxShow);
+        const remaining = cls.enumValues.length - visible.length;
+        enumHtml = `<div class="uml-section"><div class="enum-chips">
+          ${visible.map(v => `<span class="enum-chip">${escapeHtml(v)}</span>`).join('')}
+          ${remaining > 0 ? `<span class="enum-chip" style="color:var(--c-enum); font-weight:700;">+${remaining} mais</span>` : ''}
+        </div></div>`;
       }
-    });
 
-    const viewport = document.getElementById('viewport');
-    const transformWrapper = document.getElementById('transformWrapper');
-    const diagramContainer = document.getElementById('diagramContainer');
-    const zoomText = document.getElementById('zoomText');
-    const loader = document.getElementById('loader');
+      const methodsHtml = cls.methods.length > 0
+        ? `<div class="uml-section">${cls.methods.map(m => `
+            <div class="uml-member">
+              <span class="member-method">${escapeHtml(m)}</span>
+            </div>`).join('')}</div>`
+        : '';
 
-    // Escala inicial confortável (1.0 = 100% legível)
-    let scale = 1.0;
-    let translateX = 0;
-    let translateY = 0;
-    let isDragging = false;
-    let startX = 0;
-    let startY = 0;
-
-    function updateTransform() {
-      transformWrapper.style.transform = `translate(${translateX}px, ${translateY}px) scale(${scale})`;
-      zoomText.textContent = `${Math.round(scale * 100)}%`;
+      return `
+        <div class="uml-header">
+          <div class="uml-header-top">
+            <span class="stereotype-badge">${escapeHtml(cls.stereotype)}</span>
+            <span class="pkg-tag">${escapeHtml(cls.pkg)}</span>
+          </div>
+          <div class="uml-title">
+            <span>${escapeHtml(cls.name)}</span>
+            <span class="table-pill">${escapeHtml(cls.table)}</span>
+          </div>
+        </div>
+        ${attrsHtml}
+        ${enumHtml}
+        ${methodsHtml}
+      `;
     }
 
-    async function initDiagram() {
-      try {
-        const { svg } = await mermaid.render('concordiaDiagramSvg', MERMAID_CODE);
-        diagramContainer.innerHTML = svg;
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;');
+    }
 
-        const svgEl = diagramContainer.querySelector('svg');
-        if (svgEl) {
-          const vb = svgEl.viewBox.baseVal;
-          if (vb && vb.width > 0) {
-            svgEl.style.width = vb.width + 'px';
-            svgEl.style.height = vb.height + 'px';
+    function renderCanvasCards() {
+      canvasCardsContainer.innerHTML = '';
+      cardElements.clear();
+
+      CLASSES.forEach(cls => {
+        const el = document.createElement('article');
+        el.className = 'uml-card';
+        el.dataset.id = cls.id;
+        el.dataset.kind = cls.kind;
+        el.style.left = `${cls.x}px`;
+        el.style.top = `${cls.y}px`;
+        el.innerHTML = createCardInnerHtml(cls, true);
+
+        // Drag individual card or click to inspect
+        let cardDrag = false;
+        let cardMoved = false;
+        let startMouseX = 0, startMouseY = 0;
+        let origX = cls.x, origY = cls.y;
+
+        el.addEventListener('mousedown', (e) => {
+          e.stopPropagation();
+          cardDrag = true;
+          cardMoved = false;
+          startMouseX = e.clientX;
+          startMouseY = e.clientY;
+          origX = cls.x;
+          origY = cls.y;
+        });
+
+        window.addEventListener('mousemove', (e) => {
+          if (!cardDrag) return;
+          const dx = (e.clientX - startMouseX) / scale;
+          const dy = (e.clientY - startMouseY) / scale;
+          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+            cardMoved = true;
+            cls.x = Math.round(origX + dx);
+            cls.y = Math.round(origY + dy);
+            el.style.left = `${cls.x}px`;
+            el.style.top = `${cls.y}px`;
+            drawConnections();
           }
+        });
+
+        window.addEventListener('mouseup', () => {
+          if (cardDrag) {
+            cardDrag = false;
+            if (!cardMoved) {
+              selectClass(cls.id);
+            }
+          }
+        });
+
+        canvasCardsContainer.appendChild(el);
+        cardElements.set(cls.id, el);
+      });
+
+      requestAnimationFrame(() => {
+        drawConnections();
+        applyVisibilityAndHighlight();
+      });
+    }
+
+    // Compute closest anchor points between two rectangular cards
+    function getCardRect(id) {
+      const cls = CLASSES.find(c => c.id === id);
+      const el = cardElements.get(id);
+      const w = el ? el.offsetWidth || 310 : 310;
+      const h = el ? el.offsetHeight || 180 : 180;
+      return { x: cls.x, y: cls.y, w, h, cx: cls.x + w / 2, cy: cls.y + h / 2 };
+    }
+
+    function getBorderPoint(rect, targetX, targetY) {
+      const dx = targetX - rect.cx;
+      const dy = targetY - rect.cy;
+      if (dx === 0 && dy === 0) return { x: rect.cx, y: rect.y };
+      const hw = rect.w / 2;
+      const hh = rect.h / 2;
+      const scaleX = hw / Math.abs(dx || 0.0001);
+      const scaleY = hh / Math.abs(dy || 0.0001);
+      const t = Math.min(scaleX, scaleY);
+      return {
+        x: rect.cx + dx * t,
+        y: rect.cy + dy * t,
+        side: scaleX < scaleY ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'bottom' : 'top')
+      };
+    }
+
+    function drawConnections() {
+      svgPathsGroup.innerHTML = '';
+      svgLabelsGroup.innerHTML = '';
+
+      RELATIONSHIPS.forEach((rel, idx) => {
+        const fromCls = CLASSES.find(c => c.id === rel.from);
+        const toCls = CLASSES.find(c => c.id === rel.to);
+        if (!fromCls || !toCls) return;
+
+        // Hide service relationships if services layer is toggled off
+        if (!showServicesLayer && (fromCls.zone === 'services' || toCls.zone === 'services')) {
+          return;
         }
 
-        // Posiciona inicialmente em 100% com a classe Obra em foco central
-        setTimeout(() => {
-          centerAtScale(1.0);
-          loader.style.opacity = '0';
-          setTimeout(() => loader.style.display = 'none', 250);
-        }, 80);
-      } catch (err) {
-        console.error('Erro:', err);
-        loader.innerHTML = `<div style="color:#ef4444; padding:20px;">Erro: ${err.message}</div>`;
+        const r1 = getCardRect(rel.from);
+        const r2 = getCardRect(rel.to);
+
+        let pathD = '';
+        let midX = 0, midY = 0;
+        let p1, p2;
+
+        if (rel.from === rel.to) {
+          // Self-referential loop (e.g., ItemEap pai/filhos)
+          const sx = r1.x + r1.w;
+          const sy = r1.y + 42;
+          const ex = r1.x + r1.w - 38;
+          const ey = r1.y;
+          pathD = `M ${sx} ${sy} C ${sx + 65} ${sy}, ${sx + 65} ${ey - 55}, ${ex} ${ey}`;
+          midX = sx + 48;
+          midY = sy - 26;
+          p1 = { x: sx, y: sy };
+          p2 = { x: ex, y: ey };
+        } else {
+          p1 = getBorderPoint(r1, r2.cx, r2.cy);
+          p2 = getBorderPoint(r2, r1.cx, r1.cy);
+
+          const dx = p2.x - p1.x;
+          const dy = p2.y - p1.y;
+          const curvature = 0.38;
+
+          let c1x = p1.x, c1y = p1.y, c2x = p2.x, c2y = p2.y;
+          if (p1.side === 'left' || p1.side === 'right') {
+            c1x = p1.x + dx * curvature;
+          } else {
+            c1y = p1.y + dy * curvature;
+          }
+          if (p2.side === 'left' || p2.side === 'right') {
+            c2x = p2.x - dx * curvature;
+          } else {
+            c2y = p2.y - dy * curvature;
+          }
+
+          pathD = `M ${p1.x} ${p1.y} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${p2.x} ${p2.y}`;
+          midX = (p1.x + p2.x) / 2;
+          midY = (p1.y + p2.y) / 2;
+        }
+
+        const pathEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        pathEl.setAttribute('d', pathD);
+        pathEl.setAttribute('class', 'rel-path');
+        pathEl.dataset.from = rel.from;
+        pathEl.dataset.to = rel.to;
+
+        if (rel.type === 'composition') {
+          pathEl.setAttribute('stroke', 'var(--line-composition)');
+          pathEl.setAttribute('marker-start', 'url(#marker-comp-start)');
+        } else if (rel.type === 'inheritance') {
+          pathEl.setAttribute('stroke', 'var(--line-inheritance)');
+          pathEl.setAttribute('marker-end', 'url(#marker-inherit-end)');
+        } else if (rel.type === 'dependency') {
+          pathEl.setAttribute('stroke', 'var(--line-dependency)');
+          pathEl.setAttribute('stroke-dasharray', '6 5');
+          pathEl.setAttribute('marker-end', 'url(#marker-dep-end)');
+        } else {
+          pathEl.setAttribute('stroke', 'var(--line-association)');
+          pathEl.setAttribute('marker-end', 'url(#marker-assoc-end)');
+        }
+
+        svgPathsGroup.appendChild(pathEl);
+
+        // Relationship Label Pill + Multiplicities
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'rel-label-group');
+        g.dataset.from = rel.from;
+        g.dataset.to = rel.to;
+
+        if (rel.label) {
+          const textStr = rel.toMult ? `${rel.label} [${rel.toMult}]` : rel.label;
+          const boxW = textStr.length * 6.6 + 16;
+          const boxH = 20;
+
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('class', 'rel-label-bg');
+          rect.setAttribute('x', midX - boxW / 2);
+          rect.setAttribute('y', midY - boxH / 2);
+          rect.setAttribute('width', boxW);
+          rect.setAttribute('height', boxH);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('class', 'rel-label-text');
+          txt.setAttribute('x', midX);
+          txt.setAttribute('y', midY);
+          txt.textContent = textStr;
+
+          g.appendChild(rect);
+          g.appendChild(txt);
+        }
+
+        svgLabelsGroup.appendChild(g);
+      });
+
+      applyVisibilityAndHighlight();
+    }
+
+    function matchesSearchAndFilter(cls) {
+      if (!showServicesLayer && cls.zone === 'services') return false;
+      if (activeFilter !== 'all') {
+        if (activeFilter === 'service' && cls.kind !== 'service' && cls.kind !== 'port') return false;
+        if (activeFilter !== 'service' && cls.kind !== activeFilter) return false;
       }
+      if (searchQuery) {
+        const q = searchQuery.toLowerCase();
+        const inName = cls.name.toLowerCase().includes(q) || cls.desc.toLowerCase().includes(q);
+        const inAttrs = cls.attrs.some(a => a.name.toLowerCase().includes(q) || a.type.toLowerCase().includes(q));
+        const inMethods = cls.methods.some(m => m.toLowerCase().includes(q));
+        return inName || inAttrs || inMethods;
+      }
+      return true;
     }
 
-    function centerAtScale(targetScale) {
-      const svgEl = diagramContainer.querySelector('svg');
-      if (!svgEl) return;
+    function applyVisibilityAndHighlight() {
+      const servicesZone = document.getElementById('servicesZone');
+      if (servicesZone) {
+        servicesZone.style.display = showServicesLayer ? 'block' : 'none';
+      }
 
-      const vb = svgEl.viewBox.baseVal;
-      const svgW = (vb && vb.width) ? vb.width : 2136;
+      const connectedSet = new Set();
+      if (selectedClassId) {
+        connectedSet.add(selectedClassId);
+        RELATIONSHIPS.forEach(r => {
+          if (r.from === selectedClassId) connectedSet.add(r.to);
+          if (r.to === selectedClassId) connectedSet.add(r.from);
+        });
+      }
 
-      scale = targetScale;
-      translateX = (window.innerWidth - svgW * scale) / 2;
-      translateY = 80; // Dá uma folga agradável do topo
-      updateTransform();
+      CLASSES.forEach(cls => {
+        const el = cardElements.get(cls.id);
+        if (!el) return;
+
+        if (! showServicesLayer && cls.zone === 'services') {
+          el.style.display = 'none';
+          return;
+        } else {
+          el.style.display = 'block';
+        }
+
+        const matches = matchesSearchAndFilter(cls);
+        el.classList.toggle('selected', cls.id === selectedClassId);
+
+        if (selectedClassId) {
+          el.classList.toggle('dimmed', !connectedSet.has(cls.id) || !matches);
+        } else {
+          el.classList.toggle('dimmed', !matches);
+        }
+      });
+
+      document.querySelectorAll('.rel-path').forEach(p => {
+        const f = p.dataset.from;
+        const t = p.dataset.to;
+        if (selectedClassId) {
+          const isRel = f === selectedClassId || t === selectedClassId;
+          p.classList.toggle('highlighted', isRel);
+          p.classList.toggle('dimmed', !isRel);
+        } else {
+          p.classList.remove('highlighted', 'dimmed');
+        }
+      });
+
+      document.querySelectorAll('.rel-label-group').forEach(g => {
+        const f = g.dataset.from;
+        const t = g.dataset.to;
+        if (selectedClassId) {
+          const isRel = f === selectedClassId || t === selectedClassId;
+          g.classList.toggle('dimmed', !isRel);
+        } else {
+          g.classList.remove('dimmed');
+        }
+      });
+
+      document.getElementById('btnClearFocus').style.display = selectedClassId ? 'inline-flex' : 'none';
     }
 
-    function fitToScreen() {
-      const svgEl = diagramContainer.querySelector('svg');
-      if (!svgEl) return;
+    // ============================================================================
+    // 3. SIDE INSPECTOR DRAWER
+    // ============================================================================
+    const inspectorDrawer = document.getElementById('inspectorDrawer');
 
-      const vb = svgEl.viewBox.baseVal;
-      const svgW = (vb && vb.width) ? vb.width : 2136;
-      const svgH = (vb && vb.height) ? vb.height : 2876;
+    function selectClass(id) {
+      if (selectedClassId === id) {
+        selectedClassId = null;
+        inspectorDrawer.classList.remove('open');
+        applyVisibilityAndHighlight();
+        return;
+      }
 
-      const padding = 60;
-      const availW = window.innerWidth - padding * 2;
-      const availH = window.innerHeight - padding * 2;
+      const cls = CLASSES.find(c => c.id === id);
+      if (!cls) return;
 
-      scale = Math.min(availW / svgW, availH / svgH);
-      translateX = (window.innerWidth - svgW * scale) / 2;
-      translateY = (window.innerHeight - svgH * scale) / 2;
+      selectedClassId = id;
+      document.getElementById('inspBadge').textContent = cls.stereotype;
+      document.getElementById('inspTitle').textContent = cls.name;
+      document.getElementById('inspPkg').textContent = `br.com.concordia.${cls.pkg} • ${cls.table}`;
+      document.getElementById('inspDesc').textContent = cls.desc;
 
-      updateTransform();
+      // Populate Relationships
+      const rels = RELATIONSHIPS.filter(r => r.from === id || r.to === id);
+      document.getElementById('inspRelCount').textContent = rels.length;
+      const inspRels = document.getElementById('inspRels');
+      inspRels.innerHTML = rels.map(r => {
+        const isOutgoing = r.from === id;
+        const otherId = isOutgoing ? r.to : r.from;
+        const dirText = isOutgoing ? `──(${r.type})──▸ ${otherId}` : `◂──(${r.type})── ${otherId}`;
+        return `
+          <button class="inspector-item inspector-rel-btn" data-target="${otherId}">
+            <div style="color:var(--c-entity); font-weight:700;">${escapeHtml(dirText)}</div>
+            <div style="color:var(--text-muted); font-size:10.5px;">Vínculo: ${escapeHtml(r.label || r.type)} ${r.toMult ? `[${r.fromMult || '*'} → ${r.toMult}]` : ''}</div>
+          </button>
+        `;
+      }).join('');
+
+      inspRels.querySelectorAll('.inspector-rel-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.dataset.target;
+          selectedClassId = null; // allow re-select
+          selectClass(targetId);
+          centerOnClass(targetId);
+        });
+      });
+
+      // Populate Attributes
+      const inspAttrs = document.getElementById('inspAttrs');
+      if (cls.enumValues && cls.enumValues.length > 0) {
+        inspAttrs.innerHTML = `<div class="enum-chips">${cls.enumValues.map(v => `<span class="enum-chip">${escapeHtml(v)}</span>`).join('')}</div>`;
+      } else if (cls.attrs.length > 0) {
+        inspAttrs.innerHTML = cls.attrs.map(a => `
+          <div class="inspector-item">
+            <div style="display:flex; justify-content:space-between;">
+              <strong>${escapeHtml(a.vis)} ${escapeHtml(a.name)}</strong>
+              <span style="color:var(--c-entity)">${escapeHtml(a.type)}</span>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        inspAttrs.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Herda atributos da superclasse.</div>`;
+      }
+
+      // Populate Methods
+      const inspMethods = document.getElementById('inspMethods');
+      if (cls.methods.length > 0) {
+        inspMethods.innerHTML = cls.methods.map(m => `
+          <div class="inspector-item" style="color:var(--text-secondary);">${escapeHtml(m)}</div>
+        `).join('');
+      } else {
+        inspMethods.innerHTML = `<div style="font-size:12px; color:var(--text-muted);">Sem métodos próprios declarados.</div>`;
+      }
+
+      inspectorDrawer.classList.add('open');
+      applyVisibilityAndHighlight();
     }
 
-    // Pan / Drag com mouse
-    viewport.addEventListener('mousedown', (e) => {
-      if (e.target.closest('.floating-controls')) return;
-      isDragging = true;
-      startX = e.clientX - translateX;
-      startY = e.clientY - translateY;
-      viewport.classList.add('grabbing');
+    document.getElementById('btnCloseInspector').addEventListener('click', () => {
+      selectedClassId = null;
+      inspectorDrawer.classList.remove('open');
+      applyVisibilityAndHighlight();
+    });
+
+    document.getElementById('btnClearFocus').addEventListener('click', () => {
+      selectedClassId = null;
+      inspectorDrawer.classList.remove('open');
+      applyVisibilityAndHighlight();
+    });
+
+    // ============================================================================
+    // 4. PAN & ZOOM ENGINE FOR CANVAS
+    // ============================================================================
+    const canvasViewport = document.getElementById('canvasViewport');
+    const canvasStage = document.getElementById('canvasStage');
+    const zoomReadout = document.getElementById('zoomReadout');
+
+    let scale = 0.72;
+    let panX = 30;
+    let panY = 20;
+    let isPanning = false;
+    let panStartX = 0;
+    let panStartY = 0;
+
+    function updateStageTransform() {
+      canvasStage.style.transform = `translate(${panX}px, ${panY}px) scale(${scale})`;
+      zoomReadout.textContent = `${Math.round(scale * 100)}%`;
+    }
+
+    function fitCanvasToScreen() {
+      const vw = canvasViewport.clientWidth;
+      const vh = canvasViewport.clientHeight;
+      const stageW = 2760;
+      const stageH = showServicesLayer ? 1800 : 1240;
+      const pad = 36;
+      scale = Math.min((vw - pad * 2) / stageW, (vh - pad * 2) / stageH);
+      scale = Math.max(0.25, Math.min(scale, 1.2));
+      panX = (vw - stageW * scale) / 2;
+      panY = Math.max(16, (vh - stageH * scale) / 2);
+      updateStageTransform();
+    }
+
+    function centerOnClass(id) {
+      const cls = CLASSES.find(c => c.id === id);
+      if (!cls) return;
+      const vw = canvasViewport.clientWidth;
+      const vh = canvasViewport.clientHeight;
+      scale = Math.max(scale, 0.85);
+      panX = vw / 2 - (cls.x + 155) * scale - 120;
+      panY = vh / 2 - (cls.y + 110) * scale;
+      updateStageTransform();
+    }
+
+    canvasViewport.addEventListener('mousedown', (e) => {
+      if (e.target.closest('.uml-card')) return;
+      isPanning = true;
+      panStartX = e.clientX - panX;
+      panStartY = e.clientY - panY;
+      canvasViewport.classList.add('grabbing');
     });
 
     window.addEventListener('mousemove', (e) => {
-      if (!isDragging) return;
-      translateX = e.clientX - startX;
-      translateY = e.clientY - startY;
-      updateTransform();
+      if (!isPanning) return;
+      panX = e.clientX - panStartX;
+      panY = e.clientY - panStartY;
+      updateStageTransform();
     });
 
     window.addEventListener('mouseup', () => {
-      isDragging = false;
-      viewport.classList.remove('grabbing');
+      isPanning = false;
+      canvasViewport.classList.remove('grabbing');
     });
 
-    // Zoom livre por scroll (de 5% até 1000%!)
-    viewport.addEventListener('wheel', (e) => {
+    canvasViewport.addEventListener('wheel', (e) => {
       e.preventDefault();
-      const factor = e.deltaY < 0 ? 1.18 : 0.82;
-      const newScale = Math.min(Math.max(scale * factor, 0.05), 10.0);
+      const factor = e.deltaY < 0 ? 1.12 : 0.89;
+      const nextScale = Math.min(Math.max(scale * factor, 0.2), 2.5);
+      const rect = canvasViewport.getBoundingClientRect();
+      const mx = e.clientX - rect.left;
+      const my = e.clientY - rect.top;
 
-      const mouseX = e.clientX;
-      const mouseY = e.clientY;
-
-      translateX = mouseX - (mouseX - translateX) * (newScale / scale);
-      translateY = mouseY - (mouseY - translateY) * (newScale / scale);
-      scale = newScale;
-
-      updateTransform();
+      panX = mx - (mx - panX) * (nextScale / scale);
+      panY = my - (my - panY) * (nextScale / scale);
+      scale = nextScale;
+      updateStageTransform();
     }, { passive: false });
 
-    // Botões de Zoom
     document.getElementById('btnZoomIn').addEventListener('click', () => {
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
-      const newScale = Math.min(scale * 1.3, 10.0);
-
-      translateX = centerX - (centerX - translateX) * (newScale / scale);
-      translateY = centerY - (centerY - translateY) * (newScale / scale);
-      scale = newScale;
-      updateTransform();
+      scale = Math.min(scale * 1.2, 2.5);
+      updateStageTransform();
     });
 
     document.getElementById('btnZoomOut').addEventListener('click', () => {
-      const centerX = window.innerWidth / 2;
-      const centerY = window.innerHeight / 2;
-      const newScale = Math.max(scale * 0.75, 0.05);
-
-      translateX = centerX - (centerX - translateX) * (newScale / scale);
-      translateY = centerY - (centerY - translateY) * (newScale / scale);
-      scale = newScale;
-      updateTransform();
+      scale = Math.max(scale * 0.82, 0.2);
+      updateStageTransform();
     });
 
-    document.getElementById('btnZoom100').addEventListener('click', () => {
-      centerAtScale(1.0);
+    document.getElementById('btnZoomFit').addEventListener('click', fitCanvasToScreen);
+    document.getElementById('btnZoomReset').addEventListener('click', () => {
+      scale = 0.88;
+      panX = 40;
+      panY = 20;
+      updateStageTransform();
     });
 
-    document.getElementById('btnFit').addEventListener('click', () => {
-      fitToScreen();
+    // ============================================================================
+    // 5. RENDER READING CATALOG VIEW (GRID)
+    // ============================================================================
+    function renderReadingView() {
+      const container = document.getElementById('readingContainer');
+      const groups = [
+        {
+          key: 'obra',
+          title: '1. Núcleo de Obras, Árvore EAP, Cronograma e Grafo de Dependências',
+          subtitle: 'Pacotes: br.com.concordia.obra.domain.obra.{entities, valueobjects}',
+          items: CLASSES.filter(c => c.zone === 'obra')
+        },
+        {
+          key: 'catalogo',
+          title: '2. Orçamento Analítico & Catálogo SINAPI (Composite Pattern)',
+          subtitle: 'Pacotes: br.com.concordia.obra.domain.{obra.entities, composicao.entities, insumo.entities}',
+          items: CLASSES.filter(c => c.zone === 'catalogo')
+        },
+        {
+          key: 'apoio',
+          title: '3. Cadastro de Empresas & Enumerações de Domínio',
+          subtitle: 'Pacotes: br.com.concordia.obra.domain.{empresa.entities, obra.enums, common.enums}',
+          items: CLASSES.filter(c => c.zone === 'apoio')
+        },
+        {
+          key: 'services',
+          title: '4. Camada de Serviços de Domínio e Portas Hexagonal (IA)',
+          subtitle: 'Pacotes: br.com.concordia.obra.domain.obra.{*, ports}',
+          items: CLASSES.filter(c => c.zone === 'services')
+        }
+      ];
+
+      const summaryHtml = `
+        <div class="summary-banner">
+          <div class="stat-card">
+            <span class="stat-value">11</span>
+            <span class="stat-label">Entidades JPA &amp; Abstratas</span>
+            <span class="stat-sub">UUIDv7, SINGLE_TABLE e JOINED</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">3</span>
+            <span class="stat-label">Value Objects &amp; Motor DAG</span>
+            <span class="stat-sub">CpmInfo, GrafoDependencias, RegraLiberacao</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">4</span>
+            <span class="stat-label">Enumerações Padronizadas</span>
+            <span class="stat-sub">StatusObra, TipoDependencia (FI/II/FF), UF, Unidades</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-value">5</span>
+            <span class="stat-label">Serviços &amp; Porta Hexagonal IA</span>
+            <span class="stat-sub">Isolamento estrito Domain vs Infrastructure</span>
+          </div>
+        </div>
+      `;
+
+      const sectionsHtml = groups.map(g => {
+        const visibleItems = g.items.filter(matchesSearchAndFilter);
+        if (visibleItems.length === 0) return '';
+        return `
+          <div class="domain-section">
+            <div class="domain-section-header">
+              <h2>${escapeHtml(g.title)}</h2>
+              <p>${escapeHtml(g.subtitle)}</p>
+            </div>
+            <div class="cards-grid">
+              ${visibleItems.map(cls => {
+                const rels = RELATIONSHIPS.filter(r => r.from === cls.id || r.to === cls.id);
+                return `
+                  <article class="reading-card" data-id="${cls.id}" data-kind="${cls.kind}">
+                    ${createCardInnerHtml(cls, false)}
+                    <div class="reading-card-desc">${escapeHtml(cls.desc)}</div>
+                    <div class="reading-rels">
+                      ${rels.map(r => {
+                        const label = r.from === cls.id ? `→ ${r.to} (${r.label})` : `← ${r.from} (${r.label})`;
+                        return `<span class="rel-pill">${escapeHtml(label)}</span>`;
+                      }).join('')}
+                    </div>
+                  </article>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = summaryHtml + sectionsHtml;
+
+      container.querySelectorAll('.reading-card').forEach(card => {
+        card.addEventListener('click', () => {
+          selectClass(card.dataset.id);
+        });
+      });
+    }
+
+    // ============================================================================
+    // 6. UI EVENTS: TABS, FILTERS, SEARCH, THEME, KEYBOARD
+    // ============================================================================
+    document.querySelectorAll('.view-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.view-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        const view = tab.dataset.view;
+        document.getElementById('canvasView').classList.toggle('active', view === 'canvas');
+        document.getElementById('readingView').classList.toggle('active', view === 'reading');
+        document.getElementById('mermaidView').classList.toggle('active', view === 'mermaid');
+        if (view === 'canvas') {
+          requestAnimationFrame(drawConnections);
+        }
+      });
     });
 
-    // Alternar Tema
+    document.querySelectorAll('.chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        document.querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+        chip.classList.add('active');
+        activeFilter = chip.dataset.filter;
+        applyVisibilityAndHighlight();
+        renderReadingView();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value.trim();
+      applyVisibilityAndHighlight();
+      renderReadingView();
+    });
+
+    const btnToggleServices = document.getElementById('btnToggleServices');
+    btnToggleServices.addEventListener('click', () => {
+      showServicesLayer = !showServicesLayer;
+      btnToggleServices.classList.toggle('active-toggle', showServicesLayer);
+      drawConnections();
+      renderReadingView();
+    });
+
     const btnTheme = document.getElementById('btnTheme');
-    const themeText = document.getElementById('themeText');
     btnTheme.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      const next = current === 'dark' ? 'light' : 'dark';
-      document.documentElement.setAttribute('data-theme', next);
-      themeText.textContent = next === 'dark' ? 'Modo Claro' : 'Modo Escuro';
+      const html = document.documentElement;
+      const next = html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      html.setAttribute('data-theme', next);
+      btnTheme.textContent = next === 'dark' ? '☀️ Modo Claro' : '🌙 Modo Escuro';
     });
 
-    // Inicialização
-    initDiagram();
+    // Mermaid Code & Copy
+    document.getElementById('mermaidSourcePre').textContent = MERMAID_SOURCE;
+    document.getElementById('btnCopyMermaid').addEventListener('click', async (e) => {
+      const btn = e.currentTarget;
+      await navigator.clipboard.writeText(MERMAID_SOURCE);
+      const orig = btn.textContent;
+      btn.textContent = '✅ Copiado!';
+      setTimeout(() => { btn.textContent = orig; }, 1800);
+    });
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'Escape') {
+        selectedClassId = null;
+        inspectorDrawer.classList.remove('open');
+        applyVisibilityAndHighlight();
+      } else if (e.key === 'f' || e.key === 'F') {
+        fitCanvasToScreen();
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      drawConnections();
+    });
+
+    // Initialize everything
+    renderCanvasCards();
+    renderReadingView();
+    setTimeout(fitCanvasToScreen, 60);
   </script>
 </body>
 </html>

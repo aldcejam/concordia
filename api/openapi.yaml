@@ -6,6 +6,8 @@ servers:
   - url: http://localhost:8080
 tags:
   - name: Health
+  - name: DevFlow
+    description: Segunda aplicação do ChronosFramework (backlog e sprints de software)
 paths:
   /api/health:
     get:
@@ -404,6 +406,348 @@ paths:
           description: Vínculo removido
         '404':
           description: Obra ou dependência não encontrada
+  /api/devflow/projetos:
+    get:
+      tags:
+      - DevFlow
+      operationId: listar_3
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjetoSoftwareResponse'
+    post:
+      tags:
+      - DevFlow
+      operationId: criar_3
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjetoSoftwareRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjetoSoftwareResponse'
+  /api/devflow/projetos/{id}/itens:
+    get:
+      tags:
+      - DevFlow
+      operationId: listarItens
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserStoryResponse'
+    post:
+      tags:
+      - DevFlow
+      operationId: criarItem
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserStoryRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserStoryResponse'
+  /api/devflow/projetos/{id}/itens/{itemId}/apontamentos:
+    post:
+      tags:
+      - DevFlow
+      operationId: apontarHoras
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApontamentoHorasRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserStoryResponse'
+  /api/devflow/projetos/{id}/epicos:
+    get:
+      tags:
+      - DevFlow
+      operationId: listarEpicos
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/EpicoResponse'
+    post:
+      tags:
+      - DevFlow
+      operationId: criarEpico
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EpicoRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EpicoResponse'
+  /api/devflow/projetos/{id}/dependencias:
+    get:
+      tags:
+      - DevFlow
+      operationId: listarDependencias_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DependenciaBacklogResponse'
+    post:
+      tags:
+      - DevFlow
+      operationId: criarDependencia_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DependenciaBacklogRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DependenciaBacklogResponse'
+  /api/devflow/projetos/{id}/aplicar-adiantamento:
+    post:
+      tags:
+      - DevFlow
+      operationId: aplicarAdiantamento
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AplicarAdiantamentoRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/UserStoryResponse'
+  /api/devflow/projetos/{id}/analise-atraso:
+    post:
+      tags:
+      - DevFlow
+      operationId: analisarAtraso_1
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtrasoSprintRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReprogramacaoSprintResponse'
+  /api/devflow/projetos/importacoes:
+    post:
+      tags:
+      - DevFlow
+      operationId: importar_1
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BacklogImportacaoRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportacaoBacklogResponse'
+  /api/devflow/projetos/{id}/itens/{itemId}/criterios:
+    patch:
+      tags:
+      - DevFlow
+      operationId: atualizarCriterios
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CriteriosAceiteRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserStoryResponse'
+  /api/devflow/projetos/{id}:
+    get:
+      tags:
+      - DevFlow
+      operationId: consultar_4
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjetoSoftwareResponse'
+  /api/devflow/projetos/{id}/itens/{itemId}:
+    get:
+      tags:
+      - DevFlow
+      operationId: consultarItem
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: itemId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserStoryResponse'
 components:
   schemas:
     HealthResponse:
@@ -506,6 +850,7 @@ components:
         idItemEap:
           type: string
           format: uuid
+          deprecated: true
         idItemPai:
           type: string
           format: uuid
@@ -864,3 +1209,398 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/ErroImportacaoResponse'
+    AplicarAdiantamentoRequest:
+      type: object
+      properties:
+        itemAtrasadoId:
+          type: string
+          format: uuid
+        itemAdiantadoId:
+          type: string
+          format: uuid
+      required:
+      - itemAdiantadoId
+      - itemAtrasadoId
+    ApontamentoHorasRequest:
+      type: object
+      properties:
+        horasConsumidas:
+          type: number
+          minimum: 0.0
+        observacao:
+          type: string
+        motivoAtraso:
+          type: string
+        diasAtraso:
+          type: integer
+          format: int32
+          minimum: 0
+      required:
+      - horasConsumidas
+    AtrasoSprintRequest:
+      type: object
+      properties:
+        itemId:
+          type: string
+          format: uuid
+        motivo:
+          type: string
+          minLength: 1
+        diasAtraso:
+          type: integer
+          format: int32
+          minimum: 0
+      required:
+      - motivo
+    BacklogImportacaoRequest:
+      type: object
+      properties:
+        nome:
+          type: string
+          minLength: 1
+        velocityPontos:
+          type: integer
+          format: int32
+          minimum: 0
+        repositorio:
+          type: string
+        epicos:
+          type: array
+          items:
+            $ref: '#/components/schemas/BacklogImportacaoRequestEpicoJson'
+          minItems: 1
+      required:
+      - epicos
+      - nome
+      - velocityPontos
+    BacklogImportacaoRequestEpicoJson:
+      type: object
+      properties:
+        chave:
+          type: string
+          minLength: 1
+        nome:
+          type: string
+          minLength: 1
+        objetivo:
+          type: string
+        itens:
+          type: array
+          items:
+            $ref: '#/components/schemas/BacklogImportacaoRequestItemJson'
+      required:
+      - chave
+      - nome
+    BacklogImportacaoRequestItemJson:
+      type: object
+      properties:
+        chave:
+          type: string
+          minLength: 1
+        titulo:
+          type: string
+          minLength: 1
+        descricao:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - HISTORIA
+          - TAREFA
+        storyPoints:
+          type: integer
+          format: int32
+        valorNegocio:
+          type: integer
+          format: int32
+        squad:
+          type: string
+        branch:
+          type: string
+        horasEstimadas:
+          type: number
+          minimum: 0
+        criteriosAceite:
+          type: array
+          items:
+            type: string
+        dependeDe:
+          type: array
+          items:
+            type: string
+      required:
+      - chave
+      - horasEstimadas
+      - storyPoints
+      - titulo
+    CriteriosAceiteRequest:
+      type: object
+      properties:
+        atendidos:
+          type: boolean
+      required:
+      - atendidos
+    DependenciaBacklogRequest:
+      type: object
+      properties:
+        idPredecessora:
+          type: string
+          format: uuid
+        idSucessora:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+          enum:
+          - FI
+          - II
+          - FF
+        obrigatoria:
+          type: boolean
+      required:
+      - idPredecessora
+      - idSucessora
+    DependenciaBacklogResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        idPredecessora:
+          type: string
+          format: uuid
+        predecessora:
+          type: string
+        idSucessora:
+          type: string
+          format: uuid
+        sucessora:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - FI
+          - II
+          - FF
+        obrigatoria:
+          type: boolean
+    EpicoRequest:
+      type: object
+      properties:
+        chave:
+          type: string
+          minLength: 1
+        nome:
+          type: string
+          minLength: 1
+        objetivo:
+          type: string
+        posicao:
+          type: number
+          format: double
+          minimum: 0
+      required:
+      - chave
+      - nome
+    EpicoResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        chave:
+          type: string
+        nome:
+          type: string
+        objetivo:
+          type: string
+        progressoConsolidado:
+          type: number
+    ImportacaoBacklogResponse:
+      type: object
+      properties:
+        projetoId:
+          type: string
+          format: uuid
+        descricao:
+          type: string
+        epicos:
+          type: integer
+          format: int32
+        itens:
+          type: integer
+          format: int32
+        dependencias:
+          type: integer
+          format: int32
+    ProjetoSoftwareRequest:
+      type: object
+      properties:
+        descricao:
+          type: string
+          minLength: 1
+        velocityPontos:
+          type: integer
+          format: int32
+          minimum: 0
+        repositorio:
+          type: string
+      required:
+      - descricao
+      - velocityPontos
+    ProjetoSoftwareResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        descricao:
+          type: string
+        status:
+          type: string
+          enum:
+          - EM_ANDAMENTO
+          - CONCLUIDA
+          - CANCELADA
+          - EM_PLANEJAMENTO
+          - PAUSADA
+        velocityPontos:
+          type: integer
+          format: int32
+        repositorio:
+          type: string
+        totalStoryPoints:
+          type: integer
+          format: int32
+        progresso:
+          type: number
+    ReprogramacaoSprintResponse:
+      type: object
+      properties:
+        itemAtrasadoId:
+          type: string
+          format: uuid
+        itemAtrasadoChave:
+          type: string
+        itemAtrasadoTitulo:
+          type: string
+        motivo:
+          type: string
+        diasAtraso:
+          type: integer
+          format: int32
+        parecer:
+          type: string
+        sugestoes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReprogramacaoSprintResponseSugestaoItemResponse'
+    ReprogramacaoSprintResponseSugestaoItemResponse:
+      type: object
+      properties:
+        itemId:
+          type: string
+          format: uuid
+        chave:
+          type: string
+        titulo:
+          type: string
+        justificativa:
+          type: string
+    UserStoryRequest:
+      type: object
+      properties:
+        chave:
+          type: string
+          minLength: 1
+        titulo:
+          type: string
+          minLength: 1
+        descricao:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - HISTORIA
+          - TAREFA
+        storyPoints:
+          type: integer
+          format: int32
+          minimum: 0
+        valorNegocio:
+          type: integer
+          format: int32
+          minimum: 0
+        squad:
+          type: string
+        branch:
+          type: string
+        horasEstimadas:
+          type: number
+          minimum: 0
+        criteriosAceite:
+          type: string
+        inicio:
+          type: string
+          format: date-time
+        prazoEsperadoDias:
+          type: integer
+          format: int32
+          minimum: 0
+        idEpico:
+          type: string
+          format: uuid
+        posicao:
+          type: number
+          format: double
+          minimum: 0
+      required:
+      - chave
+      - horasEstimadas
+      - storyPoints
+      - titulo
+      - valorNegocio
+    UserStoryResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        chave:
+          type: string
+        titulo:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - HISTORIA
+          - TAREFA
+        idEpico:
+          type: string
+          format: uuid
+        storyPoints:
+          type: integer
+          format: int32
+        valorNegocio:
+          type: integer
+          format: int32
+        squad:
+          type: string
+        branch:
+          type: string
+        horasEstimadas:
+          type: number
+        horasConsumidas:
+          type: number
+        criteriosAtendidos:
+          type: boolean
+        percentualAtual:
+          type: number
+        peso:
+          type: number
+        bloqueada:
+          type: boolean
+        bloqueadaPor:
+          type: array
+          items:
+            type: string

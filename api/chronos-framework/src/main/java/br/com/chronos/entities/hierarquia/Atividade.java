@@ -1,0 +1,106 @@
+package br.com.chronos.entities.hierarquia;
+
+import br.com.chronos.entities.Medicao;
+import br.com.chronos.entities.hierarquia.valueobjects.CpmInfo;
+import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
+import jakarta.annotation.Nullable;
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Column;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderBy;
+import jakarta.persistence.Table;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.NonNull;
+
+@Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
+@Table(name = "atividade")
+public abstract class Atividade extends Cronograma {
+
+    @Column(nullable = false, length = 2000)
+    private String descricao;
+
+    private OffsetDateTime inicio;
+
+    private OffsetDateTime fim;
+
+    @Column(name = "prazo_esperado_dias")
+    private Integer prazoEsperadoDias;
+
+    @Embedded
+    private CpmInfo cpm = new CpmInfo();
+
+    @OneToMany(mappedBy = "atividade", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("registradaEm ASC")
+    private List<Medicao> medicoes = new ArrayList<>();
+
+    protected Atividade(
+            @NonNull Projeto projeto,
+            @NonNull String nome,
+            @NonNull String descricao,
+            @Nullable Agrupamento pai,
+            @Nullable Double posicao,
+            @Nullable OffsetDateTime inicio,
+            @Nullable Integer prazoEsperadoDias) {
+        super(projeto, nome, pai, posicao);
+        this.descricao = descricao;
+        this.inicio = inicio;
+        this.prazoEsperadoDias = prazoEsperadoDias;
+    }
+
+    public BigDecimal obterPercentualAtual() {
+        return medicoes.isEmpty()
+                ? BigDecimal.ZERO
+                : medicoes.get(medicoes.size() - 1).getPercentualExecutado();
+    }
+
+    public Medicao registrarMedicao(
+            @NonNull BigDecimal percentualExecutado,
+            @NonNull BigDecimal quantidadeExecutada,
+            String observacao,
+            String motivoAtraso,
+            Integer diasAtraso) {
+        var medicao =
+                new Medicao(this, percentualExecutado, quantidadeExecutada, observacao, motivoAtraso, diasAtraso);
+        medicoes.add(medicao);
+        return medicao;
+    }
+
+    public boolean estaAtrasada(@NonNull OffsetDateTime referencia) {
+        if (obterPercentualAtual().compareTo(BigDecimal.valueOf(100)) >= 0) {
+            return false;
+        }
+        if (!medicoes.isEmpty()) {
+            var ultima = medicoes.get(medicoes.size() - 1);
+            if (ultima.getDiasAtraso() != null && ultima.getDiasAtraso() > 0) {
+                return true;
+            }
+        }
+        OffsetDateTime limite = fim != null
+                ? fim
+                : (inicio != null && prazoEsperadoDias != null ? inicio.plusDays(prazoEsperadoDias) : null);
+        return limite != null && referencia.isAfter(limite);
+    }
+
+    @Override
+    public <A extends Atividade> BigDecimal calcularProgresso(IRegraCalculoProgresso<A> regra) {
+        return obterPercentualAtual();
+    }
+
+    @Override
+    @SuppressWarnings("unchecked")
+    public <A extends Atividade> BigDecimal calcularPeso(IRegraCalculoProgresso<A> regra) {
+        BigDecimal peso = regra.calcularPeso((A) this, getProjeto());
+        return peso == null ? BigDecimal.ZERO : peso;
+    }
+}

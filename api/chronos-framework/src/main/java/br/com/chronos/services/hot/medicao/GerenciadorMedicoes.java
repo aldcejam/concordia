@@ -1,0 +1,89 @@
+package br.com.chronos.services.hot.medicao;
+
+import br.com.chronos.entities.Medicao;
+import br.com.chronos.entities.hierarquia.Atividade;
+import br.com.chronos.entities.hierarquia.Projeto;
+import br.com.chronos.exceptions.ConflitoException;
+import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
+import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
+import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import jakarta.persistence.EntityNotFoundException;
+import java.math.BigDecimal;
+import java.time.OffsetDateTime;
+import java.util.UUID;
+import org.springframework.transaction.support.TransactionOperations;
+
+/** Template Method: fixa o fluxo de registro de medição e delega validação/cálculo ao PV2 e persistência às subclasses. */
+public abstract class GerenciadorMedicoes<A extends Atividade> {
+
+    private final IRegraCalculoProgresso<A> regraProgresso;
+    private final GerenciadorDependencias dependencias;
+    private final TransactionOperations tx;
+
+    protected GerenciadorMedicoes(IRegraCalculoProgresso<A> regraProgresso, GerenciadorDependencias dependencias) {
+        this(regraProgresso, dependencias, TransactionOperations.withoutTransaction());
+    }
+
+    protected GerenciadorMedicoes(
+            IRegraCalculoProgresso<A> regraProgresso, GerenciadorDependencias dependencias, TransactionOperations tx) {
+        this.regraProgresso = regraProgresso;
+        this.dependencias = dependencias;
+        this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
+    }
+
+    public final ComprovanteMedicao registrarMedicao(UUID projetoId, UUID atividadeId, MedicaoInput input) {
+        return tx.execute(status -> {
+            Projeto projeto = carregarProjeto(projetoId);
+            A atividade = localizarAtividade(projeto, atividadeId);
+
+            regraProgresso.validarMedicao(atividade, input);
+            BigDecimal percentual = regraProgresso.calcularPercentual(atividade, input);
+            
+            if (percentual != null && percentual.signum() > 0) {
+                var pendentes = dependencias.validarPrecedencias(atividade);
+                if (!pendentes.isEmpty()) {
+                    throw new ConflitoException(
+                            "Atividade bloqueada: aguarda %s. Conclua as predecessoras ou ajuste as dependências antes de medir."
+                                    .formatted(String.join(", ", pendentes)));
+                }
+            }
+
+            Medicao medicao = atividade.registrarMedicao(
+                    percentual,
+                    input.quantidadeExecutada(),
+                    input.observacao(),
+                    input.motivoAtraso(),
+                    input.diasAtraso());
+            atividade.propagarAvanco(regraProgresso);
+            salvarProjeto(projeto);
+
+            boolean atrasada = atividade.estaAtrasada(OffsetDateTime.now());
+            if (atrasada) {
+                aoDetectarAtraso(atividade, medicao);
+            }
+            return new ComprovanteMedicao(
+                    medicao.getId(),
+                    atividade.getId(),
+                    medicao.getPercentualExecutado(),
+                    medicao.getQuantidadeExecutada(),
+                    medicao.getRegistradaEm(),
+                    atrasada);
+        });
+    }
+
+    @SuppressWarnings("unchecked")
+    private A localizarAtividade(Projeto projeto, UUID atividadeId) {
+        return projeto.listarAtividades().stream()
+                .filter(r -> r.getId().equals(atividadeId))
+                .findFirst()
+                .map(r -> (A) r)
+                .orElseThrow(() -> new EntityNotFoundException(
+                        "Atividade com ID %s não foi encontrada no projeto".formatted(atividadeId)));
+    }
+
+    protected abstract Projeto carregarProjeto(UUID id);
+
+    protected abstract void salvarProjeto(Projeto projeto);
+
+    protected void aoDetectarAtraso(A atividade, Medicao medicao) {}
+}

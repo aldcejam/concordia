@@ -8,7 +8,7 @@
 *.tsbuildinfo
 
 # Backend
-/api/target/
+/api/**/target/
 
 # IDE and local environment
 .idea/

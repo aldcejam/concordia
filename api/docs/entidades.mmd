@@ -1,28 +1,30 @@
 classDiagram
     direction TB
 
-    %% Relacionamentos principais da Obra
-    Obra "1" *-- "0..*" ItemEap : contém (eap)
-    Obra "1" *-- "0..*" EtapaObra : possui (etapas)
+    %% Núcleo ChronosFramework (Composite + PV1)
+    Projeto "1" *-- "0..*" ComponenteCronograma : contém (componentes)
+    Projeto "*" --> "1" StatusProjeto : status
+    GrupoEtapas --|> ComponenteCronograma : é um
+    RecursoEtapa --|> ComponenteCronograma : é um
+    GrupoEtapas "0..1" *-- "0..*" ComponenteCronograma : filhos
+
+    %% Instância Concordia (PV1)
+    Obra --|> Projeto : é um
+    ItemObraSinapi --|> RecursoEtapa : é um
     Obra "*" --> "0..1" Empresa : contratada (empresa)
-    Obra "*" --> "1" StatusObra : status
     Obra "*" --> "1" UnidadeFederativa : uf
 
-    %% Relacionamentos da EAP e Etapas
-    ItemEap "*" --> "1" Obra : pertence a
-    ItemEap "0..1" *-- "0..*" ItemEap : hierarquia (pai/filhos)
-    ItemEap "0..1" o-- "0..1" EtapaObra : associa-se (etapa)
+    %% Execução e Dependências (Frozen no núcleo)
+    RecursoEtapa "1" *-- "1" CpmInfo : cpm (embedded)
+    RecursoEtapa "1" *-- "0..*" MedicaoEtapa : medições
+    MedicaoEtapa "*" --> "1" RecursoEtapa : etapa
+    DependenciaEtapa "*" --> "1" Projeto : projeto
+    DependenciaEtapa "*" --> "1" RecursoEtapa : predecessora
+    DependenciaEtapa "*" --> "1" RecursoEtapa : sucessora
+    DependenciaEtapa "*" --> "1" TipoDependencia : tipo
 
-    %% Relacionamentos da Etapa de Obra
-    EtapaObra "1" *-- "1" CpmInfo : cpm (embedded)
-    EtapaObra "1" *-- "0..*" ItemOrcamento : orçamentos
-    EtapaObra "1" *-- "0..*" MedicaoEtapa : medições
-    EtapaObra "*" <--> "*" EtapaObra : dependência CPM (predecessores/sucessores)
-
-    %% Relacionamento de Medição
-    MedicaoEtapa "*" --> "1" EtapaObra : etapa
-
-    %% Herança e associações de Itens de Orçamento
+    %% Orçamento SINAPI do Concordia
+    ItemObraSinapi "1" *-- "0..*" ItemOrcamento : orçamentos
     ItemOrcamentoInsumo --|> ItemOrcamento : é um
     ItemOrcamentoComposicao --|> ItemOrcamento : é um
     ItemOrcamentoInsumo "*" --> "1" Insumo : referencia
@@ -34,20 +36,25 @@ classDiagram
     Composicao "1" *-- "0..*" ItemComposicao : itens (composicaoPai)
     ItemComposicao "*" --> "1" UnidadeMedida : unidade
 
-    %% Definições de Classes
-    class Obra {
+    class Projeto {
+        <<abstract>>
         -UUID id
         -String descricao
-        -StatusObra status
+        -StatusProjeto status
+        -Integer nivelMaximoFilhos
+        -List~ComponenteCronograma~ componentes
+        +adicionarComponente(ComponenteCronograma, GrupoEtapas)
+        +recursos() List~RecursoEtapa~
+        +progressoGlobal(RegraCalculoProgresso) BigDecimal
+    }
+
+    class Obra {
         -Empresa empresa
         -UnidadeFederativa uf
         -ZoneId fusoHorario
-        -List~EtapaObra~ etapas
-        -List~ItemEap~ eap
         +atualizar(String, UnidadeFederativa, ZoneId, Empresa)
         +atualizarParcial(String, UnidadeFederativa, ZoneId, Empresa)
-        +adicionarEtapa(EtapaObra)
-        +adicionarItemEap(ItemEap)
+        +getItensSinapi() List~ItemObraSinapi~
     }
 
     class Empresa {
@@ -59,10 +66,45 @@ classDiagram
         +atualizarParcial(String, String, String)
     }
 
-    class ItemEap {
+    class ComponenteCronograma {
+        <<abstract>>
         -UUID id
+        -Projeto projeto
+        -GrupoEtapas pai
         -String nome
         -String codigoEap
+        -Double posicao
+        +progresso(RegraCalculoProgresso) BigDecimal*
+        +peso(RegraCalculoProgresso) BigDecimal*
+        +propagarAvanco(RegraCalculoProgresso)
+        +moverParaLogoApos(ComponenteCronograma, Double)
+    }
+
+    class GrupoEtapas {
+        -List~ComponenteCronograma~ filhos
+        -BigDecimal progressoConsolidado
+        +adicionar(ComponenteCronograma)
+        +remover(ComponenteCronograma)
+        +progresso(RegraCalculoProgresso) BigDecimal
+        +peso(RegraCalculoProgresso) BigDecimal
+    }
+
+    class RecursoEtapa {
+        <<abstract>>
+        -String descricao
+        -OffsetDateTime inicio
+        -OffsetDateTime fim
+        -Integer prazoEsperadoDias
+        -CpmInfo cpm
+        -List~MedicaoEtapa~ medicoes
+        +percentualAtual() BigDecimal
+        +registrarMedicao(BigDecimal, BigDecimal, String, String, Integer) MedicaoEtapa
+        +estaAtrasada(OffsetDateTime) boolean
+        +getUnidadeMedida() String*
+        +getQuantidadePlanejada() BigDecimal*
+    }
+
+    class ItemObraSinapi {
         -String bancoOrcamento
         -String codigoComposicao
         -String tipoComposicao
@@ -73,26 +115,9 @@ classDiagram
         -BigDecimal valorUnitarioBase
         -BigDecimal percentualBdi
         -BigDecimal valorTotalOrcado
-        -Obra obra
-        -Double posicao
-        -ItemEap pai
-        -List~ItemEap~ filhos
-        -EtapaObra etapa
-        +atualizarDadosOrcamento(...)
-    }
-
-    class EtapaObra {
-        -UUID id
-        -String descricao
-        -OffsetDateTime inicio
-        -OffsetDateTime fim
-        -Integer prazoEsperadoDias
-        -CpmInfo cpm
-        -List~EtapaObra~ predecessores
-        -List~EtapaObra~ sucessores
         -List~ItemOrcamento~ orcamentos
-        -List~MedicaoEtapa~ medicoes
-        +registrarMedicao(BigDecimal, BigDecimal, String, String, Integer) MedicaoEtapa
+        +atualizarDadosOrcamento(...)
+        +moverParaLogoApos(ComponenteCronograma, Double)
     }
 
     class CpmInfo {
@@ -107,13 +132,25 @@ classDiagram
 
     class MedicaoEtapa {
         -UUID id
-        -EtapaObra etapa
+        -RecursoEtapa etapa
         -BigDecimal percentualExecutado
         -BigDecimal quantidadeExecutada
         -String observacao
         -String motivoAtraso
         -Integer diasAtraso
         -OffsetDateTime registradaEm
+    }
+
+    class DependenciaEtapa {
+        -UUID id
+        -Projeto projeto
+        -RecursoEtapa predecessora
+        -RecursoEtapa sucessora
+        -TipoDependencia tipo
+        -int desfasamentoDias
+        -boolean obrigatoria
+        -OffsetDateTime criadaEm
+        +atualizar(TipoDependencia, int, boolean)
     }
 
     class ItemOrcamento {
@@ -152,13 +189,20 @@ classDiagram
         +removerItem(ItemComposicao)
     }
 
-    class StatusObra {
+    class StatusProjeto {
         <<enumeration>>
         EM_PLANEJAMENTO
         EM_ANDAMENTO
         PAUSADA
         CONCLUIDA
         CANCELADA
+    }
+
+    class TipoDependencia {
+        <<enumeration>>
+        FI
+        II
+        FF
     }
 
     class UnidadeFederativa {
