@@ -84,11 +84,11 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby="modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto animate-in fade-in duration-200"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in duration-200"
     >
-      <div className="relative w-full max-w-2xl bg-card border border-border rounded-2xl shadow-2xl p-6 sm:p-8 overflow-hidden text-foreground">
+      <div className="relative flex w-full max-w-2xl max-h-[calc(100dvh-2rem)] flex-col bg-card border border-border rounded-2xl shadow-2xl overflow-hidden text-foreground">
         {/* Header */}
-        <div className="flex items-start justify-between gap-4 border-b border-border pb-4">
+        <div className="flex shrink-0 items-start justify-between gap-4 border-b border-border px-6 pt-6 pb-4 sm:px-8 sm:pt-8">
           <div className="flex items-center gap-3">
             <div className="size-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center shadow-sm">
               <Bot className="size-6" />
@@ -120,7 +120,8 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
 
         {/* Content */}
         {!resultado ? (
-          <form onSubmit={handleSubmit} className="mt-6 space-y-5">
+          <form onSubmit={handleSubmit} className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 space-y-5 overflow-y-auto px-6 pt-6 pb-2 sm:px-8">
             <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 flex items-start gap-3 text-warning-dark">
               <AlertTriangle className="size-5 shrink-0 text-warning mt-0.5" />
               <div className="text-xs leading-relaxed text-foreground">
@@ -169,8 +170,9 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
                 {error}
               </div>
             )}
+            </div>
 
-            <div className="flex justify-end gap-3 pt-3 border-t border-border">
+            <div className="flex shrink-0 justify-end gap-3 border-t border-border px-6 pt-3 pb-6 sm:px-8 sm:pb-8">
               <button
                 type="button"
                 onClick={onClose}
@@ -199,7 +201,8 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
             </div>
           </form>
         ) : (
-          <div className="mt-6 space-y-6">
+          <div className="flex min-h-0 flex-1 flex-col">
+            <div className="min-h-0 flex-1 space-y-6 overflow-y-auto px-6 pt-6 pb-4 sm:px-8">
             {/* Summary card */}
             <div className="rounded-xl border border-primary/20 bg-primary/5 p-4 flex items-center justify-between">
               <div>
@@ -290,8 +293,10 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
               )}
             </div>
 
+            </div>
+
             {/* Footer */}
-            <div className="flex justify-between items-center pt-4 border-t border-border">
+            <div className="flex shrink-0 justify-between items-center border-t border-border px-6 pt-4 pb-6 sm:px-8 sm:pb-8">
               <button
                 type="button"
                 onClick={handleReset}
