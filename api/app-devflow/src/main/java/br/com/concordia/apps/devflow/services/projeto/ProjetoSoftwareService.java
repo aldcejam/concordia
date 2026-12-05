@@ -7,15 +7,19 @@ import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
+import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.concordia.apps.devflow.entities.hierarquia.AgrupamentoDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;
 import br.com.concordia.apps.devflow.port.IProjetoSoftwareRepository;
+import br.com.concordia.apps.devflow.services.hot.importacao.BacklogJsonBuilder;
+import br.com.concordia.apps.devflow.services.hot.importacao.dtos.BacklogImportado;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.EpicoInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.EpicoOutput;
+import br.com.concordia.apps.devflow.services.projeto.dtos.ImportacaoBacklogOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.ProjetoSoftwareInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.ProjetoSoftwareOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.UserStoryInput;
@@ -36,14 +40,17 @@ public class ProjetoSoftwareService {
     private final IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso;
     private final GerenciadorDependencias etapas;
     private final IDependenciaRepository dependenciaRepository;
+    private final ImportadorCronogramaDirector director;
 
     public ProjetoSoftwareService(
             IProjetoSoftwareRepository repository,
             GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow> cronograma,
             IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso,
             GerenciadorDependencias etapas,
-            IDependenciaRepository dependenciaRepository) {
+            IDependenciaRepository dependenciaRepository,
+            ImportadorCronogramaDirector director) {
         this.repository = repository;
+        this.director = director;
         this.cronograma = cronograma;
         this.regraProgresso = regraProgresso;
         this.etapas = etapas;
@@ -53,6 +60,21 @@ public class ProjetoSoftwareService {
     @Transactional
     public ProjetoSoftwareOutput criar(ProjetoSoftwareInput input) {
         return toOutput(cronograma.criarProjeto(input));
+    }
+
+    /** Importa um backlog: o Director conduz o BacklogJsonBuilder e as dependências são gravadas após o projeto. */
+    @Transactional
+    public ImportacaoBacklogOutput importarBacklog(BacklogImportado backlog) {
+        var builder = new BacklogJsonBuilder(backlog);
+        var projeto = (ProjetoDevFlow) director.construirCronograma(builder);
+        var salvo = repository.save(projeto);
+        builder.getDependencias().forEach(dependenciaRepository::save);
+        return new ImportacaoBacklogOutput(
+                salvo.getId(),
+                salvo.getDescricao(),
+                builder.getQuantidadeEpicos(),
+                builder.getQuantidadeItens(),
+                builder.getDependencias().size());
     }
 
     public List<ProjetoSoftwareOutput> listar() {

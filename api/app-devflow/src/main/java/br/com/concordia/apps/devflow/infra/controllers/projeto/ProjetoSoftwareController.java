@@ -18,7 +18,6 @@ import br.com.concordia.apps.devflow.infra.controllers.projeto.http.UserStoryReq
 import br.com.concordia.apps.devflow.infra.controllers.projeto.http.UserStoryResponse;
 import br.com.concordia.apps.devflow.services.hot.medicao.GerenciadorMedicoesDevFlow;
 import br.com.concordia.apps.devflow.services.hot.reprogramacao.VerificadorAtrasosDevFlow;
-import br.com.concordia.apps.devflow.services.projeto.ImportacaoBacklogService;
 import br.com.concordia.apps.devflow.services.projeto.ProjetoSoftwareService;
 import br.com.concordia.apps.devflow.services.projeto.dtos.AtrasoSprintInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogInput;
@@ -46,17 +45,14 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProjetoSoftwareController {
 
     private final ProjetoSoftwareService service;
-    private final ImportacaoBacklogService importacaoService;
     private final GerenciadorMedicoesDevFlow gerenciadorMedicoes;
     private final VerificadorAtrasosDevFlow verificadorAtrasos;
 
     public ProjetoSoftwareController(
             ProjetoSoftwareService service,
-            ImportacaoBacklogService importacaoService,
             GerenciadorMedicoesDevFlow gerenciadorMedicoes,
             VerificadorAtrasosDevFlow verificadorAtrasos) {
         this.service = service;
-        this.importacaoService = importacaoService;
         this.gerenciadorMedicoes = gerenciadorMedicoes;
         this.verificadorAtrasos = verificadorAtrasos;
     }
@@ -82,7 +78,7 @@ public class ProjetoSoftwareController {
 
     @PostMapping("/importacoes")
     public ResponseEntity<ImportacaoBacklogResponse> importar(@RequestBody @Valid BacklogImportacaoRequest request) {
-        var output = importacaoService.importar(request.toModelo());
+        var output = service.importarBacklog(request.toModelo());
         return ResponseEntity.created(URI.create("/api/devflow/projetos/" + output.projetoId()))
                 .body(ImportacaoBacklogResponse.from(output));
     }
