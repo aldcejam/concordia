@@ -1,5 +1,6 @@
 package br.com.concordia.apps.concordia.infra.parsers.obra.planilha;
 
+import br.com.concordia.apps.concordia.port.IImportacaoObraParser;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ItemPlanilha;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.PlanilhaOrcamento;
@@ -43,7 +44,7 @@ import org.springframework.stereotype.Component;
  * compor o relatório apresentado ao usuário.
  */
 @Component
-public class OrcamentoPlanilhaParser {
+public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     static final String FORMATO_ANALITICO = "Planilha analítica (composições SINAPI)";
     static final String FORMATO_SINTETICO = "Planilha sintética";
 
@@ -123,6 +124,12 @@ public class OrcamentoPlanilhaParser {
         }
     }
 
+    @Override
+    public List<String> extensoes() {
+        return List.of(".xlsx", ".xls");
+    }
+
+    @Override
     public PlanilhaOrcamento ler(InputStream conteudo) {
         List<Linha> linhas;
         try (var workbook = WorkbookFactory.create(conteudo)) {

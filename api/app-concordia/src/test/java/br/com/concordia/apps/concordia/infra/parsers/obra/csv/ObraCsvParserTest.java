@@ -3,7 +3,7 @@ package br.com.concordia.apps.concordia.infra.parsers.obra.csv;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
-import br.com.concordia.apps.concordia.services.obra.dtos.ImportacaoObraInput;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -12,7 +12,7 @@ import org.junit.jupiter.api.Test;
 class ObraCsvParserTest {
     private final ObraCsvParser parser = new ObraCsvParser();
 
-    private ImportacaoObraInput ler(String csv) {
+    private EapCsv ler(String csv) {
         return parser.ler(new ByteArrayInputStream(csv.getBytes(StandardCharsets.UTF_8)));
     }
 

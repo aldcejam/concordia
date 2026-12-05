@@ -1,22 +1,22 @@
-# Regras de Negócio — UC-OBR-008 (Importar Estrutura da EAP via Arquivo CSV)
+# Regras de Negócio — UC-OBR-008 (Importar Obra a partir da EAP em CSV)
 
-## RN-OBR-008-01 — Formato CSV, Precedência Hierárquica e EAP Vazia
+## RN-OBR-008-01 — Formato CSV e Precedência Hierárquica
 
 - **Classificação:** `Invariante de Domínio`
 - **Consumidores (Casos de Uso):** [UC-OBR-008](./README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParser.java` (`ObraCsvParser.ler()`, `ObraCsvParser.validarCabecalho()`, `ObraCsvParser.converter()`), `api/src/main/java/br/com/concordia/obra/domain/obra/ImportacaoObraService.java` (`ImportacaoObraService.importar()`, `ImportacaoObraService.criarItemEap()`), `api/src/test/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParserTest.java`, `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java`
+- **Referências:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/parsers/obra/csv/ObraCsvParser.java` (`ObraCsvParser.ler()`, `ObraCsvParser.validarCabecalho()`, `ObraCsvParser.converter()`), `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java` (`EapCsvBuilder.validar()`, `EapCsvBuilder.buildArvoreCronogramas()`), `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java` (`ObraService.importar()`, `ObraService.resumir()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/infra/parsers/obra/csv/ObraCsvParserTest.java`, `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoEapCsvTest.java`
 
 ### Enunciado
-Na importação de estrutura da EAP via arquivo CSV (`POST /api/obras/{id}/importar`), o sistema exige que:
-1. **EAP Vazia na Obra Alvo:** A obra informada não possua nenhum item cadastrado em `obra.getEap()`; caso contrário, a operação é recusada com `ConflitoException` (HTTP `409 Conflict`).
-2. **Cabeçalho e Colunas Obrigatórias:** A primeira linha (descontado eventual BOM UTF-8) deve conter exatamente as 5 colunas `item;codigo;descricao;unidade;quantidade` (ignorando maiúsculas/minúsculas e espaços nas bordas). Toda linha não vazia subsequente deve conter 5 colunas separadas por `;` (respeitando campos entre aspas duplas), com `item` e `descricao` obrigatórios. Quando `codigo` é informado, `unidade` e `quantidade` numérica válida tornam-se obrigatórias.
-3. **Unicidade de Código `item`:** Nenhum código hierárquico `item` pode se repetir no arquivo.
-4. **Precedência Estrita Pai → Filho:** Sempre que o código `item` contiver ponto (`.`), o prefixo anterior ao último ponto identifica o código do item pai (ex.: para `1.1.1`, o pai é `1.1`), o qual deve obrigatoriamente ter aparecido em uma linha anterior do mesmo arquivo CSV.
+Na importação de um arquivo `.csv` (`POST /api/obras/importacoes` e `/pre-visualizacao`), o sistema exige que:
+1. **Cabeçalho e Colunas Obrigatórias (parser, `400`):** A primeira linha (descontado eventual BOM UTF-8) contém exatamente `item;codigo;descricao;unidade;quantidade` (sem diferenciar maiúsculas e espaços nas bordas). Toda linha não vazia seguinte tem 5 colunas separadas por `;` (respeitando aspas), com `item` e `descricao` obrigatórios. Com `codigo`, `unidade` e `quantidade` numérica tornam-se obrigatórias.
+2. **Unicidade de `item` (builder, relatório `erros`):** Nenhum código `item` se repete.
+3. **Precedência Pai → Filho (builder, relatório `erros`):** Em `1.1.1`, o pai `1.1` deve ter aparecido antes e ser um grupo (linha sem `codigo`).
+4. **Descrição da Obra:** O CSV não tem nome da obra; sem `descricao`, a importação é recusada (`422`).
 
 ### Exceções e Limites
-- Linhas completamente em branco após o cabeçalho são ignoradas pelo parser, mas o contador `numeroLinha` continua avançando para reportar o número exato da linha física do arquivo em mensagens de erro.
-- O campo `quantidade` aceita tanto formatação brasileira (`"1.234,50"`) quanto ponto decimal (`"0.96"`).
+- Linhas em branco após o cabeçalho são ignoradas, mas o número da linha física continua sendo reportado.
+- `quantidade` aceita formatação brasileira (`"1.234,50"`) e ponto decimal (`"0.96"`).
 
 ### Exemplos Concretos
-- **Exemplo válido:** Arquivo `docs/exemplo_importacao_obra.csv` contendo `1;;SERVIÇOS PRELIMINARES;;`, seguido de `1.1;;CANTEIRO DE OBRAS;;` e `1.1.1;103689;PLACA DE OBRA...;M2;4,50` em uma obra recém-criada -> cria toda a árvore `ItemEap` e retorna `200 OK`.
-- **Exemplo inválido / borda:** CSV iniciando diretamente com `1.1;;CANTEIRO;;` na linha 2 sem linha `1` prévia -> rejeitado com `IllegalArgumentException` (HTTP `400`): `"Linha 2: item pai 1 do item 1.1 não foi encontrado antes dele."`.
+- **Válido:** `docs/exemplo_importacao_obra.csv` (`1;;SERVIÇOS PRELIMINARES;;`, `1.1;;CANTEIRO DE OBRAS;;`, `1.1.1;103689;PLACA DE OBRA...;M2;4,50`) com `descricao` informada -> cria a obra com a árvore e responde `201`.
+- **Inválido:** CSV começando por `1.1;;CANTEIRO;;` na linha 2 -> o resumo traz o erro `"Item pai 1 do item 1.1 não foi encontrado antes dele."` (linha 2) e a importação responde `422`.

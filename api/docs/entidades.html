@@ -1556,7 +1556,7 @@
         pkg: 'domain.obra',
         zone: 'services',
         x: 80, y: 1320,
-        desc: 'Orquestra o ciclo de vida de Obras, criação/consulta de Etapas, cálculo de pesos financeiros, verificação de bloqueio por predecessoras (RN02), registro de medições e reordenação fracionária da trilha (UC05).',
+        desc: 'Orquestra o ciclo de vida de Obras, criação/consulta de Etapas, cálculo de pesos financeiros, verificação de bloqueio por predecessoras (RN02), registro de medições e reordenação fracionária da trilha (UC05) e a importação da EAP por planilha orçamentária (UC01) ou CSV (UC08), via ImportadorCronogramaDirector.',
         attrs: [
           { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
           { vis: '-', name: 'empresaRepository', type: 'EmpresaRepository' },
@@ -1567,7 +1567,9 @@
           '+ criar(request: ObraInput) : ObraOutput',
           '+ listarEtapas(obraId: UUID) : List<EtapaOutput>',
           '+ registrarMedicao(obraId, etapaId, req) : EtapaOutput',
-          '+ reordenarEtapaLogoApos(obraId, atrasadaId, adiantadaId) : List<EtapaOutput>'
+          '+ reordenarEtapaLogoApos(obraId, atrasadaId, adiantadaId) : List<EtapaOutput>',
+          '+ resumir(arquivo: ArquivoImportacao) : ResumoImportacao',
+          '+ importar(arquivo: ArquivoImportacao, dados: DadosObraImportacao) : ResultadoImportacao'
         ]
       },
       {
@@ -1589,25 +1591,6 @@
           '+ criar(obraId: UUID, input: DependenciaInput) : DependenciaOutput',
           '+ atualizar(obraId, depId, input) : DependenciaOutput',
           '+ remover(obraId: UUID, dependenciaId: UUID) : void'
-        ]
-      },
-      {
-        id: 'ImportacaoPlanilhaService',
-        name: 'ImportacaoPlanilhaService',
-        kind: 'service',
-        stereotype: '@Service',
-        table: 'UC01',
-        pkg: 'domain.obra',
-        zone: 'services',
-        x: 1380, y: 1320,
-        desc: 'Valida planilhas orçamentárias (.xlsx/.xls) já parseadas, reconstrói a árvore hierárquica de macroetapas, subetapas e serviços pelo código EAP, calcula pesos percentuais com/sem BDI e persiste a Obra completa.',
-        attrs: [
-          { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
-          { vis: '-', name: 'empresaRepository', type: 'EmpresaRepository' }
-        ],
-        methods: [
-          '+ resumir(planilha: PlanilhaOrcamento) : ResumoImportacao',
-          '+ importar(planilha: PlanilhaOrcamento, dados: DadosObraImportacao) : ResultadoImportacao'
         ]
       },
       {
@@ -1692,7 +1675,6 @@
       { from: 'ObraService', to: 'RegraLiberacao', type: 'dependency', fromMult: '', toMult: '', label: 'valida bloqueio' },
       { from: 'DependenciaEtapaService', to: 'DependenciaEtapa', type: 'dependency', fromMult: '', toMult: '', label: 'mantém vínculos' },
       { from: 'DependenciaEtapaService', to: 'GrafoDependencias', type: 'dependency', fromMult: '', toMult: '', label: 'impede ciclos' },
-      { from: 'ImportacaoPlanilhaService', to: 'Obra', type: 'dependency', fromMult: '', toMult: '', label: 'monta EAP' },
       { from: 'SugestaoAdiantamentoService', to: 'GrafoDependencias', type: 'dependency', fromMult: '', toMult: '', label: 'filtra descendentes' },
       { from: 'SugestaoAdiantamentoService', to: 'IaReprogramacaoClient', type: 'association', fromMult: '1', toMult: '1', label: 'consulta IA' }
     ];

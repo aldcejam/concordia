@@ -4,7 +4,7 @@
 
 - **Classificação:** `Política de Produto`
 - **Consumidores (Casos de Uso):** [UC-OBR-001](./README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/obra/infra/obra/planilha/OrcamentoPlanilhaParser.java` (`OrcamentoPlanilhaParser.ler()`, `OrcamentoPlanilhaParser.lerAnalitica()`, `OrcamentoPlanilhaParser.lerSintetica()`, `OrcamentoPlanilhaParser.SINONIMOS`), `api/src/main/java/br/com/concordia/obra/infra/obra/ImportacaoOrcamentoController.java` (`ImportacaoOrcamentoController.ler()`), `api/src/test/java/br/com/concordia/obra/infra/obra/planilha/OrcamentoPlanilhaParserTest.java`
+- **Referências:** `api/src/main/java/br/com/concordia/obra/infra/obra/planilha/OrcamentoPlanilhaParser.java` (`OrcamentoPlanilhaParser.ler()`, `OrcamentoPlanilhaParser.lerAnalitica()`, `OrcamentoPlanilhaParser.lerSintetica()`, `OrcamentoPlanilhaParser.SINONIMOS`), `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java` (`ObraService.lerPlanilha()`), `api/src/test/java/br/com/concordia/obra/infra/obra/planilha/OrcamentoPlanilhaParserTest.java`
 
 ### Enunciado
 Quando um arquivo Excel (`.xlsx` ou `.xls`, até 20 MB) é submetido, o sistema lê a primeira aba da planilha e determina automaticamente o layout:
@@ -26,7 +26,7 @@ Quando um arquivo Excel (`.xlsx` ou `.xls`, até 20 MB) é submetido, o sistema 
 
 - **Classificação:** `Política de Produto`
 - **Consumidores (Casos de Uso):** [UC-OBR-001](./README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/obra/domain/obra/importacao/ImportacaoPlanilhaService.java` (`ImportacaoPlanilhaService.montar()`, `ImportacaoPlanilhaService.isComposicaoPropria()`, `ImportacaoPlanilhaService.validarValores()`, `ImportacaoPlanilhaService.conferirTotalInformado()`, `ImportacaoPlanilhaService.importar()`), `api/src/test/java/br/com/concordia/obra/domain/obra/importacao/ImportacaoPlanilhaServiceTest.java`
+- **Referências:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java` (`PlanilhaSinapiBuilder.montar()`, `PlanilhaSinapiBuilder.isComposicaoPropria()`, `PlanilhaSinapiBuilder.validarValores()`, `PlanilhaSinapiBuilder.conferirTotalInformado()`, `ObraService.importar()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoPlanilhaTest.java`
 
 ### Enunciado
 Durante a validação e montagem da EAP a partir da planilha lida, o sistema aplica as seguintes regras de classificação, avisos e bloqueios:

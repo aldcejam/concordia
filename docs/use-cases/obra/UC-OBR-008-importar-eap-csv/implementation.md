@@ -1,26 +1,26 @@
-# Implementação Técnica — UC-OBR-008 (Importar Estrutura da EAP via Arquivo CSV)
+# Implementação Técnica — UC-OBR-008 (Importar Obra a partir da EAP em CSV)
 
 ## 1. Pontos de Entrada e Participantes
 
 | Camada / Papel | Caminho do Arquivo | Símbolo Principal | Responsabilidade no Fluxo |
 | --- | --- | --- | --- |
-| Entrada REST (Controller) | `api/src/main/java/br/com/concordia/obra/infra/obra/ObraController.java` | `ObraController.importar()` | Recebe `POST /api/obras/{id}/importar` (`multipart/form-data`, parâmetro `arquivo`), valida se não está vazio, aciona `ObraCsvParser` e delega a `ImportacaoObraService` |
-| Parser CSV | `api/src/main/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParser.java` | `ObraCsvParser.ler()` | Lê o stream UTF-8, remove BOM, valida o cabeçalho de 5 colunas e converte as linhas em `ImportacaoObraInput` |
-| Aplicação / Domínio | `api/src/main/java/br/com/concordia/obra/domain/obra/ImportacaoObraService.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/comandos/ImportacaoObraInput.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/importacao/modelo/LinhaImportacao.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/visoes/ImportacaoObraOutput.java` | `ImportacaoObraService.importar()`, `criarItemEap()`, `LinhaImportacao` | Valida EAP vazia, unicidade e precedência Pai → Filho, adiciona `ItemEap` à obra e salva via `ObraRepository` |
-| DTO de Resposta | `api/src/main/java/br/com/concordia/obra/infra/controllers/obra/http/ImportacaoObraResponse.java` | `ImportacaoObraResponse` | Retorna `idObra` e `itensEapCriados` |
-| Planilha de Exemplo | `docs/exemplo_importacao_obra.csv` | Arquivo CSV de referência | Exemplo de planilha CSV compatível com o cabeçalho e hierarquia esperados |
+| Entrada REST (Controller) | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java` | `ObraController.preVisualizarImportacao()`, `ObraController.importar()` | Rotas únicas de importação (`/api/obras/importacoes` e `/pre-visualizacao`) para Excel e CSV; repassa o arquivo (`ArquivoImportacao`) ao serviço sem lê-lo |
+| Validação do Arquivo | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/dtos/ArquivoImportacao.java` | `@NotBlank`, `@Positive`, `@NotNull` | Arquivo presente e não vazio; validado com `@Valid` no `ObraService` (`@Validated`); violação vira `400` no `GlobalExceptionHandler` |
+| Aplicação / Domínio | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java` | `ObraService.resumir()`, `ObraService.importar()` | Pede o conteúdo ao `LeitorArquivoImportacao` e o transforma no builder com `switch` exaustivo sobre o tipo selado `ConteudoImportacao` (`EapCsv` → `EapCsvBuilder`); conduz o Director e persiste a obra |
+| Strategy de Leitura | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/LeitorArquivoImportacao.java`, `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/port/IImportacaoObraParser.java` | `LeitorArquivoImportacao.ler()`, `IImportacaoObraParser.extensoes()` | Contexto do Strategy: recebe todos os parsers da porta única e usa o que aceita a extensão; sem parser, `400` "Formato de arquivo não suportado" listando as extensões registradas |
+| Porta e Parser CSV | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/parsers/obra/csv/ObraCsvParser.java` | `ObraCsvParser.extensoes()` (`.csv`), `ObraCsvParser.ler()` | Implementa `IImportacaoObraParser`: lê o stream UTF-8, remove BOM, valida o cabeçalho de 5 colunas e devolve `EapCsv` |
+| Builder | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportacaoObraBuilder.java`, `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java` | `EapCsvBuilder.validar()`, `buildArvoreCronogramas()` | A base cria a obra (descrição, UF, fuso, empresa); o `EapCsvBuilder` monta o resumo (acumulando erros de estrutura) e a árvore |
+| Planilha de Exemplo | `docs/exemplo_importacao_obra.csv` | Arquivo CSV de referência | Exemplo compatível com o cabeçalho e a hierarquia esperados |
 
 ## 2. Percurso Técnico, Transações e Eventos
 
-1. **Entrada e Contrato:**
-   - `POST /api/obras/{id}/importar` (`multipart/form-data`, campo `arquivo`) retorna `200 OK` com `ImportacaoObraResponse` (`idObra`, `itensEapCriados`).
-2. **Controle Transacional e Persistência:**
-   - `ObraCsvParser.ler()` é executado no controller antes da abertura da transação de domínio.
-   - `ImportacaoObraService.importar()` executa sob `@Transactional`. Verifica `obra.getEap().isEmpty()`, instancia os nós `ItemEap` com posições `posicao * 1000.0` e executa `obraRepository.save(obra)`.
+1. **Entrada e Contrato:** as mesmas rotas e respostas do UC-OBR-001 (`ResumoImportacaoResponse` na pré-visualização, `201` com `ImportacaoPlanilhaResponse` na criação).
+2. **Controle Transacional e Persistência:** `ObraService.resumir()` roda em memória; `ObraService.importar()` é `@Transactional`, cria a obra pelo Director e executa `obraRepository.save(obra)`.
 
 ## 3. Guardrails e Restrições Técnicas (O que NÃO fazer)
 
-- **Não Sobrescrever EAP Existente:** Nunca remova a checagem `if (!obra.getEap().isEmpty()) throw new ConflitoException(...)` em `ImportacaoObraService.importar()`, evitando duplicação de nós na árvore da obra.
+- **Formato decidido fora do controller:** o controller não conhece parser nem builder; não reintroduza rotas por formato. Um formato novo é um adaptador de `IImportacaoObraParser`, um tipo em `ConteudoImportacao` e o seu builder.
+- **Erros de estrutura no relatório:** duplicidade e precedência ficam em `EapCsvBuilder.validar()` como `ErroImportacao`, para aparecerem na pré-visualização em vez de interromper com exceção.
 
 ## 4. Diagramas
 
@@ -28,21 +28,30 @@
 sequenceDiagram
     actor Gestor as Engenheiro / Gestor
     participant API as ObraController
+    participant Svc as ObraService
+    participant Leitor as LeitorArquivoImportacao
     participant Parser as ObraCsvParser
-    participant Svc as ImportacaoObraService
+    participant Bld as EapCsvBuilder
+    participant Dir as ImportadorCronogramaDirector
     participant DB as PostgreSQL
 
-    Gestor->>API: POST /api/obras/{id}/importar (arquivo CSV)
-    API->>Parser: ler(InputStream)
-    Parser-->>API: ImportacaoObraInput (linhas)
-    API->>Svc: importar(idObra, ImportacaoObraInput)
-    Svc->>DB: SELECT obra, item_eap
-    alt Obra já possui EAP
-        Svc-->>API: ConflitoException (409 Conflict)
-    else Obra com EAP vazia e hierarquia válida
-        Svc->>DB: INSERT item_eap (transacional)
-        Svc-->>API: ImportacaoObraOutput(idObra, itensEapCriados)
-        API-->>Gestor: 200 OK (ImportacaoObraResponse)
+    Gestor->>API: POST /api/obras/importacoes?uf=RN&descricao=... (arquivo .csv)
+    API->>Svc: importar(ArquivoImportacao, DadosObraImportacao)
+    Note over Svc: @Valid ArquivoImportacao (400 se vazio ou formato não suportado)
+    Svc->>Leitor: ler(arquivo)
+    Leitor->>Parser: ler(InputStream) (extensão .csv)
+    Parser-->>Svc: EapCsv (linhas)
+    Svc->>Bld: new EapCsvBuilder(linhas, dados, empresa)
+    Svc->>Bld: validar()
+    Svc->>Dir: construirCronograma(builder)
+    alt CSV válido e descrição informada
+        Dir->>Bld: buildCabecalhoProjeto() / buildArvoreCronogramas()
+        Svc->>DB: INSERT obra e árvore (transacional)
+        Svc-->>API: ResultadoImportacao
+        API-->>Gestor: 201 Created (ImportacaoPlanilhaResponse)
+    else Erros de estrutura ou sem descrição
+        Bld-->>API: PlanilhaInvalidaException (erros)
+        API-->>Gestor: 422 (ProblemDetail + erros)
     end
 ```
 
@@ -50,7 +59,7 @@ sequenceDiagram
 
 | Cenário / Regra | Tipo de Teste | Arquivo de Teste | Nome do Teste / Método |
 | --- | --- | --- | --- |
-| `UC-OBR-008-C01`, `RN-OBR-008-01` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParserTest.java`, `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java` | `leAgrupamentosEItensComAspasEDecimalBrasileiro`, `montaArvoreDaEapPelaNumeracao` |
-| `UC-OBR-008-C02`, `RN-OBR-008-01` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java` | `rejeitaObraQueJaPossuiEap` |
-| `UC-OBR-008-C03`, `RN-OBR-008-01` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParserTest.java`, `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java` | `rejeitaCabecalhoInvalido`, `rejeitaArquivoVazio`, `rejeitaQuantidadeInvalida`, `rejeitaItemComCodigoSemQuantidade`, `rejeitaNumeroErradoDeColunas`, `rejeitaItemSemPaiAnterior`, `rejeitaItemDuplicado` |
-| `UC-OBR-008-C04` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java` | `rejeitaObraInexistente` |
+| `UC-OBR-008-C01`, `RN-OBR-008-01` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/infra/parsers/obra/csv/ObraCsvParserTest.java`, `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoEapCsvTest.java` | `leAgrupamentosEItensComAspasEDecimalBrasileiro`, `criaObraComAEapPelaNumeracao`, `preVisualizaSemPersistir` |
+| `UC-OBR-008-C02`, `RN-OBR-008-01` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoEapCsvTest.java` | `exigeDescricaoPorqueOCsvNaoTemNomeDaObra` |
+| `UC-OBR-008-C03`, `RN-OBR-008-01` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/infra/parsers/obra/csv/ObraCsvParserTest.java`, `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoEapCsvTest.java` | `rejeitaCabecalhoInvalido`, `rejeitaArquivoVazio`, `rejeitaQuantidadeInvalida`, `rejeitaItemComCodigoSemQuantidade`, `rejeitaNumeroErradoDeColunas`, `relataItemSemPaiAnteriorEDuplicadoSemPersistir` |
+| `UC-OBR-008-C04` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/dtos/ArquivoImportacaoTest.java`, `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/LeitorArquivoImportacaoTest.java` | `recusaArquivoVazioOuAusente`, `recusaFormatoSemParserListandoOsAceitos` |

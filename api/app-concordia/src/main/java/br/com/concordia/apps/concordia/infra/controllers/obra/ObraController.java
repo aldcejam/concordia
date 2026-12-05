@@ -1,29 +1,34 @@
 package br.com.concordia.apps.concordia.infra.controllers.obra;
 
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.concordia.apps.concordia.entities.hierarquia.valueobjects.UnidadeFederativa;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.EtapaRequest;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.EtapaResponse;
-import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ImportacaoObraResponse;
+import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ImportacaoPlanilhaResponse;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.MedicaoRequest;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ObraParcialRequest;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ObraRequest;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ObraResponse;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ReordenarEtapaRequest;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ReprogramacaoSimplificadaResponse;
+import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ResumoImportacaoResponse;
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.SugestaoAtrasoRequest;
 import br.com.concordia.apps.concordia.infra.controllers.obra.mappers.IObraInfraMapper;
-import br.com.concordia.apps.concordia.infra.parsers.obra.csv.ObraCsvParser;
 import br.com.concordia.apps.concordia.services.hot.medicao.GerenciadorMedicoesObra;
 import br.com.concordia.apps.concordia.services.hot.reprogramacao.VerificadorAtrasosObra;
-import br.com.concordia.apps.concordia.services.obra.ImportacaoObraService;
 import br.com.concordia.apps.concordia.services.obra.ObraService;
+import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.SugestaoAtrasoInput;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.io.IOException;
+import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -35,6 +40,7 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.util.UriComponentsBuilder;
@@ -45,24 +51,18 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class ObraController {
 
     private final ObraService service;
-    private final ImportacaoObraService importacaoService;
     private final GerenciadorMedicoesObra gerenciadorMedicoes;
     private final VerificadorAtrasosObra verificadorAtrasos;
-    private final ObraCsvParser csvParser;
     private final IObraInfraMapper mapper;
 
     public ObraController(
             ObraService service,
-            ImportacaoObraService importacaoService,
             GerenciadorMedicoesObra gerenciadorMedicoes,
             VerificadorAtrasosObra verificadorAtrasos,
-            ObraCsvParser csvParser,
             IObraInfraMapper mapper) {
         this.service = service;
-        this.importacaoService = importacaoService;
         this.gerenciadorMedicoes = gerenciadorMedicoes;
         this.verificadorAtrasos = verificadorAtrasos;
-        this.csvParser = csvParser;
         this.mapper = mapper;
     }
 
@@ -192,14 +192,50 @@ public class ObraController {
         return ResponseEntity.ok(EtapaResponse.from(service.consultarEtapa(id, etapaId)));
     }
 
-    @PostMapping(value = "/{id}/importar", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ImportacaoObraResponse> importar(
-            @PathVariable @Valid UUID id, @RequestParam("arquivo") MultipartFile arquivo) throws IOException {
-        if (arquivo.isEmpty()) {
-            throw new IllegalArgumentException("O arquivo CSV não foi enviado ou está vazio.");
+    /* Importação: uma rota para qualquer formato (planilha Excel ou EAP em CSV). O controller só repassa o arquivo;
+    o ObraService identifica o formato, escolhe parser e builder e cria a obra. */
+
+    @Operation(
+            operationId = "preVisualizarPlanilha",
+            summary = "Valida o arquivo (planilha Excel ou EAP em CSV) e devolve o resumo da EAP sem persistir",
+            description = "Sempre responde 200; erros de parsing vêm em `erros` e `valida` indica se pode importar.")
+    @PostMapping(value = "/importacoes/pre-visualizacao", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResumoImportacaoResponse> preVisualizarImportacao(
+            @RequestPart("arquivo") MultipartFile arquivo) throws IOException {
+        return ResponseEntity.ok(ResumoImportacaoResponse.from(service.resumir(arquivo(arquivo))));
+    }
+
+    @Operation(
+            operationId = "importarPlanilha",
+            summary = "Cria a obra a partir da planilha orçamentária (Excel) ou da EAP em CSV",
+            description = "O formato vem da extensão do arquivo. Responde 422 com o relatório `erros` quando o "
+                    + "arquivo é inválido.")
+    @PostMapping(value = "/importacoes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ImportacaoPlanilhaResponse> importar(
+            @RequestPart("arquivo") MultipartFile arquivo,
+            @RequestParam(value = "descricao", required = false) String descricao,
+            @RequestParam("uf") UnidadeFederativa uf,
+            @RequestParam(value = "fusoHorario", defaultValue = "America/Sao_Paulo") String fusoHorario,
+            @RequestParam(value = "idEmpresa", required = false) UUID idEmpresa)
+            throws IOException {
+        var dados = new DadosObraImportacao(descricao, uf, zona(fusoHorario), idEmpresa);
+        var resultado = service.importar(arquivo(arquivo), dados);
+        return ResponseEntity.status(HttpStatus.CREATED).body(ImportacaoPlanilhaResponse.from(resultado));
+    }
+
+    private static ArquivoImportacao arquivo(MultipartFile arquivo) throws IOException {
+        if (arquivo == null || arquivo.isEmpty()) {
+            return new ArquivoImportacao(arquivo == null ? null : arquivo.getOriginalFilename(), 0, null);
         }
-        var input = csvParser.ler(arquivo.getInputStream());
-        return ResponseEntity.ok(mapper.toResponseDto(importacaoService.importar(id, input)));
+        return new ArquivoImportacao(arquivo.getOriginalFilename(), arquivo.getSize(), arquivo.getInputStream());
+    }
+
+    private static ZoneId zona(String fusoHorario) {
+        try {
+            return ZoneId.of(fusoHorario);
+        } catch (RuntimeException e) {
+            throw new IllegalArgumentException("Fuso horário inválido: %s".formatted(fusoHorario));
+        }
     }
 
     @PostMapping("/{id}/analise-atraso")

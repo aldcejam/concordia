@@ -1,50 +1,52 @@
-# UC-OBR-008 — Importar Estrutura da EAP via Arquivo CSV
+# UC-OBR-008 — Importar Obra a partir da EAP em CSV
 
 - **Documentos do Caso:** [Regras de Negócio Locais](./business-rules.md) · [Implementação Técnica](./implementation.md)
 
+> Desde a unificação da importação, o CSV é um **formato** da mesma importação do
+> [UC-OBR-001](../UC-OBR-001-importar-planilha-orcamentaria/README.md): mesma rota, mesmo serviço, mesma tela. O
+> `ObraService` identifica o formato pela extensão e escolhe o parser e o builder (`EapCsvBuilder`). A antiga rota
+> `POST /api/obras/{id}/importar`, que preenchia uma obra existente, foi removida.
+
 ## 1. Objetivo e Limites
 
-- **Resultado entregue:** A estrutura hierárquica da EAP (`ItemEap`) de uma obra existente e ainda sem EAP é populada a partir de um arquivo CSV separado por ponto e vírgula (`;`), retornando o total de itens criados.
-- **Início:** O gestor envia um arquivo CSV para o endpoint de importação CSV de uma obra existente (`POST /api/obras/{id}/importar`).
-- **Término:** Os nós da EAP são persistidos na obra respeitando a relação `pai → filhos` definida pela numeração hierárquica da coluna `item` e o sistema retorna o resumo com a quantidade de itens criados.
-- **Escopo incluído:** Validação do cabeçalho CSV (`item;codigo;descricao;unidade;quantidade`), suporte a BOM UTF-8, campos entre aspas e decimais no padrão brasileiro, verificação de que a obra ainda não possui EAP, verificação de precedência Pai → Filho e unicidade do código `item`.
-- **Fora do escopo (Limites):** Importação de planilhas Excel completas criando nova obra e etapas executáveis na trilha (tratada em [UC-OBR-001](../UC-OBR-001-importar-planilha-orcamentaria/README.md)).
+- **Resultado entregue:** Uma **obra nova** com a EAP (agrupamentos e etapas) montada a partir de um arquivo CSV separado por ponto e vírgula (`;`).
+- **Início:** O gestor envia o arquivo `.csv` em `POST /api/obras/importacoes/pre-visualizacao` (resumo) e depois em `POST /api/obras/importacoes` (criação), as mesmas rotas da planilha Excel.
+- **Término:** A obra é criada com a árvore `pai → filhos` definida pela numeração da coluna `item`, e o sistema devolve o mesmo `ImportacaoPlanilhaResponse` da planilha.
+- **Escopo incluído:** Cabeçalho `item;codigo;descricao;unidade;quantidade`, BOM UTF-8, campos entre aspas, decimais no padrão brasileiro, pré-visualização, unicidade de `item` e precedência Pai → Filho.
+- **Fora do escopo (Limites):** Valores e pesos financeiros: o CSV não traz preços, então totais e pesos ficam zerados (aviso no resumo). Para orçamento completo, use a planilha Excel do UC-OBR-001.
 
 ## 2. Ator, Gatilho e Precondições
 
 - **Ator / Iniciador:** Engenheiro / Gestor de Obras.
-- **Gatilho:** Envio de arquivo CSV (`multipart/form-data`, campo `arquivo`) para `POST /api/obras/{id}/importar`.
-- **Permissões exigidas:** Acesso liberado sem autenticação obrigatória na configuração atual do sistema.
-- **Precondições e Estado Inicial:** A obra informada (`{id}`) deve existir no sistema e sua lista de itens da EAP (`obra.getEap()`) deve estar vazia.
+- **Gatilho:** Envio de arquivo `.csv` (`multipart/form-data`, parte `arquivo`) para as rotas de importação, com `uf`, `fusoHorario` e `descricao` (obrigatória: o CSV não tem nome da obra).
+- **Precondições e Estado Inicial:** Nenhuma obra prévia é necessária.
 
 ## 3. Resultados e Garantias de Estado
 
-- **Efeitos de sucesso:** Os registros de `ItemEap` são criados na obra com posições espaçadas em múltiplos de `1000.0` e hierarquia pai/filho populada; a resposta HTTP `200 OK` informa o `idObra` e o número de `itensEapCriados`.
-- **Garantias em caso de falha:** Se a obra já possuir EAP cadastrada, se o cabeçalho ou alguma linha do CSV for inválida, se houver item duplicado ou item filho declarado antes do pai, toda a transação sofre rollback e nenhum item é persistido na obra.
+- **Efeitos de sucesso:** A obra é criada (`201 Created`) com `AgrupamentoObra` nas linhas sem código e `AtividadeObra` nas linhas com código, com posições espaçadas em múltiplos de `1000.0`.
+- **Garantias em caso de falha:** Arquivo inválido não cria nada: erros de formato do CSV dão `400`; erros de estrutura (item duplicado, pai ausente ou que não é grupo) e descrição ausente dão `422` com o relatório `erros`.
 
 ## UC-OBR-008-C01 — Fluxo Principal
 
-1. O gestor envia um arquivo CSV codificado em UTF-8 e separado por ponto e vírgula para uma obra existente sem EAP (como o arquivo de referência `docs/exemplo_importacao_obra.csv`).
-2. O sistema valida o cabeçalho e converte as linhas úteis aplicando [RN-OBR-008-01 — Formato CSV, Precedência Hierárquica e EAP Vazia](./business-rules.md#rn-obr-008-01--formato-csv-precedencia-hierarquica-e-eap-vazia).
-3. O sistema verifica que a obra existe e que ainda não possui itens na EAP.
-4. Para cada linha, o sistema valida que o código `item` não está duplicado, localiza o item pai previamente declarado (quando o código possui níveis separados por ponto) e adiciona o `ItemEap` à obra.
-5. O sistema salva a obra e retorna o identificador da obra e o total de itens da EAP criados (`200 OK`).
+1. O gestor envia o CSV (como `docs/exemplo_importacao_obra.csv`) na pré-visualização.
+2. O `ObraService` valida o arquivo (Bean Validation em `ArquivoImportacao`: presente e não vazio), o `LeitorArquivoImportacao` escolhe o `ObraCsvParser` pela extensão `.csv` aplicando [RN-OBR-008-01](./business-rules.md#rn-obr-008-01--formato-csv-e-precedencia-hierarquica) e devolve o resumo da EAP montado pelo `EapCsvBuilder`.
+3. O gestor informa descrição e UF e confirma a importação.
+4. O Director conduz o `EapCsvBuilder`: cria a obra e a árvore; o serviço persiste e devolve `201`.
 
 ## 5. Cenários Alternativos e de Falha
 
 | ID | Origem | Condição | Comportamento do Sistema | Estado Final e Garantias | Continuidade | Regras | Testes Existentes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `UC-OBR-008-C02` | Passo 3 | A obra informada já possui ao menos um item cadastrado na EAP | O sistema recusa a importação com erro de conflito (HTTP 409) informando que a obra já possui uma EAP cadastrada | A EAP existente permanece inalterada | Encerra | [RN-OBR-008-01](./business-rules.md#rn-obr-008-01--formato-csv-precedencia-hierarquica-e-eap-vazia) | `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java` (`rejeitaObraQueJaPossuiEap`) |
-| `UC-OBR-008-C03` | Passo 2 / Passo 4 | O arquivo CSV está vazio, possui cabeçalho ou número de colunas inválido, quantidade mal formatada, item com código sem unidade/quantidade, item duplicado ou item filho antes do item pai | O sistema rejeita a operação com erro de validação (HTTP 400) indicando a linha e o motivo exato da falha | Nenhum item é adicionado à EAP da obra | Encerra | [RN-OBR-008-01](./business-rules.md#rn-obr-008-01--formato-csv-precedencia-hierarquica-e-eap-vazia) | `api/src/test/java/br/com/concordia/obra/infra/obra/csv/ObraCsvParserTest.java`, `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java` (`rejeitaItemSemPaiAnterior`, `rejeitaItemDuplicado`) |
-| `UC-OBR-008-C04` | Passo 3 | O identificador da obra não existe no banco de dados | O sistema rejeita a operação com erro de recurso não encontrado (HTTP 404) | Nenhuma alteração no banco | Encerra | — | `api/src/test/java/br/com/concordia/obra/domain/obra/ImportacaoObraServiceTest.java` (`rejeitaObraInexistente`) |
+| `UC-OBR-008-C02` | Passo 3 | A descrição da obra não foi informada (o CSV não traz nome da obra) | Recusa com `422` e erro geral pedindo a descrição | Nenhuma obra é criada | Encerra | [RN-OBR-008-01](./business-rules.md#rn-obr-008-01--formato-csv-e-precedencia-hierarquica) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoEapCsvTest.java` (`exigeDescricaoPorqueOCsvNaoTemNomeDaObra`) |
+| `UC-OBR-008-C03` | Passo 2 | Cabeçalho ou número de colunas inválido, quantidade mal formatada ou item com código sem unidade/quantidade (parser, `400`); item duplicado ou filho antes do pai (resumo com `erros`; importação `422`) | Indica a linha e o motivo | Nenhuma obra é criada | Encerra | [RN-OBR-008-01](./business-rules.md#rn-obr-008-01--formato-csv-e-precedencia-hierarquica) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/infra/parsers/obra/csv/ObraCsvParserTest.java`, `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoEapCsvTest.java` (`relataItemSemPaiAnteriorEDuplicadoSemPersistir`) |
+| `UC-OBR-008-C04` | Passo 2 | Arquivo ausente, vazio ou com extensão não suportada | `400`: ausente/vazio pela validação de `ArquivoImportacao` (`@Valid`); extensão sem parser pelo `LeitorArquivoImportacao` | Nada é lido nem criado | Encerra | — | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/dtos/ArquivoImportacaoTest.java`, `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/LeitorArquivoImportacaoTest.java` |
 
 ## 6. Referências
 
-- **Regras de Negócio:**
-  - [RN-OBR-008-01 — Formato CSV, Precedência Hierárquica e EAP Vazia](./business-rules.md#rn-obr-008-01--formato-csv-precedencia-hierarquica-e-eap-vazia)
+- **Regras de Negócio:** [RN-OBR-008-01 — Formato CSV e Precedência Hierárquica](./business-rules.md#rn-obr-008-01--formato-csv-e-precedencia-hierarquica)
 - **Contratos / APIs:** [Contrato REST Concordia API](../../../technical/api/concordia-rest-api.md)
-- **Casos Relacionados:** [UC-OBR-001 — Importar Planilha Orçamentária Excel](../UC-OBR-001-importar-planilha-orcamentaria/README.md), [UC-OBR-007 — Gerenciar Cadastro de Obras e Etapas da EAP](../UC-OBR-007-gerenciar-obras-etapas/README.md)
+- **Casos Relacionados:** [UC-OBR-001 — Importar Planilha Orçamentária Excel](../UC-OBR-001-importar-planilha-orcamentaria/README.md) (mesma rota e serviço)
 
 ## 7. Limitações Conhecidas
 
-- Em `ImportacaoObraService.importar()`, as linhas folhas que possuem `codigo` de insumo/composição criam o registro de `ItemEap`, mas possuem um `TODO` e ainda não instanciam `EtapaObra` nem `ItemOrcamento`. Por consequência, itens importados apenas via CSV (`POST /api/obras/{id}/importar`) não possuem `EtapaObra` associada e não aparecem na listagem de etapas da trilha (`GET /api/obras/{id}/etapas`). Para gerar a trilha completa a partir de planilha, deve-se utilizar a importação Excel de [UC-OBR-001](../UC-OBR-001-importar-planilha-orcamentaria/README.md).
+- O CSV não traz valores: `valorTotal`, pesos e BDI ficam zerados ou nulos; o resumo traz o aviso correspondente.

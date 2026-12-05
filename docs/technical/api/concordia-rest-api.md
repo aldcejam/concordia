@@ -10,12 +10,12 @@
 
 ## Operações / Endpoints Expostos
 
-### 1. Importação de Orçamento Excel (`/api/obras/importacoes`)
+### 1. Importação de Orçamento — Excel ou CSV (`/api/obras/importacoes`)
 
 | Método | Rota | Caso de Uso | Status Sucesso | Descrição Resumida |
 | --- | --- | --- | --- | --- |
-| `POST` | `/api/obras/importacoes/pre-visualizacao` | [UC-OBR-001](../../use-cases/obra/UC-OBR-001-importar-planilha-orcamentaria/README.md) | `200 OK` | Lê planilha `.xlsx`/`.xls` (`multipart/form-data`, parte `arquivo`) e retorna resumo da EAP, totais, pesos, avisos e erros sem persistir. |
-| `POST` | `/api/obras/importacoes` | [UC-OBR-001](../../use-cases/obra/UC-OBR-001-importar-planilha-orcamentaria/README.md) | `201 Created` | Valida e importa planilha `.xlsx`/`.xls` criando obra, macroetapas, subetapas e etapas executáveis. |
+| `POST` | `/api/obras/importacoes/pre-visualizacao` | [UC-OBR-001](../../use-cases/obra/UC-OBR-001-importar-planilha-orcamentaria/README.md) | `200 OK` | Lê planilha `.xlsx`/`.xls` ou EAP `.csv` (formato pela extensão; CSV: [UC-OBR-008](../../use-cases/obra/UC-OBR-008-importar-eap-csv/README.md)) (`multipart/form-data`, parte `arquivo`) e retorna resumo da EAP, totais, pesos, avisos e erros sem persistir. |
+| `POST` | `/api/obras/importacoes` | [UC-OBR-001](../../use-cases/obra/UC-OBR-001-importar-planilha-orcamentaria/README.md) | `201 Created` | Valida e importa planilha `.xlsx`/`.xls` ou EAP `.csv` criando obra, macroetapas, subetapas e etapas executáveis. |
 
 ### 2. Obras, Etapas, Medição e Reprogramação (`/api/obras`)
 
@@ -34,7 +34,6 @@
 | `POST` | `/api/obras/{id}/etapas/{etapaId}/medicoes` | [UC-OBR-003](../../use-cases/obra/UC-OBR-003-registrar-medicao-etapa/README.md) | `200 OK` | Registra nova medição física (e eventual atraso) no histórico da etapa. |
 | `POST` | `/api/obras/{id}/analise-atraso` | [UC-OBR-004](../../use-cases/obra/UC-OBR-004-analisar-atraso-sugerir-adiantamento/README.md) | `200 OK` | Analisa o atraso de uma etapa e sugere até 3 etapas elegíveis para adiantamento (via IA ou fallback local). |
 | `POST` | `/api/obras/{id}/reordenar-etapa` | [UC-OBR-005](../../use-cases/obra/UC-OBR-005-reordenar-etapa-adiantada/README.md) | `200 OK` | Reposiciona a etapa adiantada para logo após a etapa atrasada e retorna a lista de etapas reordenada. |
-| `POST` | `/api/obras/{id}/importar` | [UC-OBR-008](../../use-cases/obra/UC-OBR-008-importar-eap-csv/README.md) | `200 OK` | Importa a estrutura da EAP a partir de arquivo CSV (`multipart/form-data`, parte `arquivo`). |
 
 ### 3. Dependências Construtivas (`/api/obras/{id}/dependencias`)
 

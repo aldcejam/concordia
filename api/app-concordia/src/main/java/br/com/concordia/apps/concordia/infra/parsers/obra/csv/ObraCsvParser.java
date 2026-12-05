@@ -1,7 +1,8 @@
 package br.com.concordia.apps.concordia.infra.parsers.obra.csv;
 
+import br.com.concordia.apps.concordia.port.IImportacaoObraParser;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.LinhaImportacao;
-import br.com.concordia.apps.concordia.services.obra.dtos.ImportacaoObraInput;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStream;
@@ -20,11 +21,17 @@ import org.springframework.stereotype.Component;
  * da EAP (ex.: "1;;SERVIÇOS PRELIMINARES;;").
  */
 @Component
-public class ObraCsvParser {
+public class ObraCsvParser implements IImportacaoObraParser {
     private static final char SEPARADOR = ';';
     private static final List<String> CABECALHO = List.of("item", "codigo", "descricao", "unidade", "quantidade");
 
-    public ImportacaoObraInput ler(InputStream conteudo) {
+    @Override
+    public List<String> extensoes() {
+        return List.of(".csv");
+    }
+
+    @Override
+    public EapCsv ler(InputStream conteudo) {
         try (var reader = new BufferedReader(new InputStreamReader(conteudo, StandardCharsets.UTF_8))) {
             var cabecalho = reader.readLine();
             if (cabecalho == null) {
@@ -42,7 +49,7 @@ public class ObraCsvParser {
                 }
                 linhas.add(converter(numeroLinha, dividir(texto)));
             }
-            return new ImportacaoObraInput(linhas);
+            return new EapCsv(linhas);
         } catch (IOException e) {
             throw new UncheckedIOException("Não foi possível ler o arquivo CSV.", e);
         }

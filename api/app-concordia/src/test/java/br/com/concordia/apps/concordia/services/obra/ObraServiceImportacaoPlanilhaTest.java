@@ -37,7 +37,7 @@ class ObraServiceImportacaoPlanilhaTest {
             new DadosObraImportacao(null, UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
 
     private final List<ProjetoObra> salvas = new ArrayList<>();
-    /** planilha que o parser falso devolve: o ObraService lê o arquivo pela porta IOrcamentoPlanilhaParser */
+    /** planilha que o parser falso devolve: o LeitorArquivoImportacao o escolhe pela extensão */
     private PlanilhaOrcamento lida;
 
     private final ObraService service = new ObraService(
@@ -48,8 +48,7 @@ class ObraServiceImportacaoPlanilhaTest {
             null,
             null,
             new ImportadorCronogramaDirector(),
-            conteudo -> lida,
-            null);
+            new LeitorArquivoImportacao(List.of(new ParserFake(List.of(".xlsx", ".xls"), conteudo -> lida))));
 
     private static ArquivoImportacao arquivo(String nome) {
         return new ArquivoImportacao(nome, 1, new ByteArrayInputStream(new byte[] {1}));
@@ -57,12 +56,12 @@ class ObraServiceImportacaoPlanilhaTest {
 
     private ResumoImportacao resumir(PlanilhaOrcamento planilha) {
         lida = planilha;
-        return service.resumirPlanilha(arquivo("orcamento.xlsx"));
+        return service.resumir(arquivo("orcamento.xlsx"));
     }
 
     private ResultadoImportacao importar(PlanilhaOrcamento planilha, DadosObraImportacao dados) {
         lida = planilha;
-        return service.importarPlanilha(arquivo("orcamento.xlsx"), dados);
+        return service.importar(arquivo("orcamento.xlsx"), dados);
     }
 
     private static ItemPlanilha item(int linha, String codigo, String banco, String codigoComposicao, String total) {
@@ -205,23 +204,6 @@ class ObraServiceImportacaoPlanilhaTest {
                 .satisfies(ex -> assertThat(((PlanilhaInvalidaException) ex).getErros())
                         .extracting(ErroImportacao::mensagem)
                         .anyMatch(msg -> msg.startsWith("Informe a descrição da obra")));
-    }
-
-    @Test
-    void rejeitaArquivoQueNaoEhExcel() {
-        lida = exemplo();
-
-        assertThatThrownBy(() -> service.importarPlanilha(arquivo("orcamento.csv"), DADOS))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessageContaining("envie uma planilha Excel");
-        assertThat(salvas).isEmpty();
-    }
-
-    @Test
-    void rejeitaArquivoVazio() {
-        assertThatThrownBy(() -> service.resumirPlanilha(new ArquivoImportacao("orcamento.xlsx", 0, null)))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Selecione um arquivo Excel (.xlsx ou .xls) com o orçamento.");
     }
 
     private class ObraRepositoryFake implements IObraRepository {

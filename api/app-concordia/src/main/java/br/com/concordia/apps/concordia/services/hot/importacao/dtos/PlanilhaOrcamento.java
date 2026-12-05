@@ -15,4 +15,5 @@ public record PlanilhaOrcamento(
         BigDecimal percentualBdi,
         List<SecaoPlanilha> secoes,
         List<ItemPlanilha> itens,
-        List<ErroImportacao> erros) {}
+        List<ErroImportacao> erros)
+        implements ConteudoImportacao {}

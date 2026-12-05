@@ -226,12 +226,14 @@ paths:
   /api/obras/importacoes/pre-visualizacao:
     post:
       tags:
-        - Importação de Orçamento
+        - Obras
       operationId: preVisualizarPlanilha
-      summary: UC01 — valida a planilha orçamentária e devolve o resumo da EAP sem persistir
+      summary: UC01 — valida o arquivo (planilha Excel ou EAP em CSV) e devolve o resumo da EAP sem persistir
       description: >-
-        Reconhece a planilha analítica SINAPI (blocos de composição) e a planilha sintética com cabeçalhos
-        sinônimos (RNF05). Sempre responde 200; erros de parsing vêm em `erros` e `valida` indica se é possível importar.
+        O formato vem da extensão do arquivo. Excel: reconhece a planilha analítica SINAPI (blocos de composição) e a
+        sintética com cabeçalhos sinônimos (RNF05). CSV: EAP numerada (`item;codigo;descricao;unidade;quantidade`),
+        sem valores, então totais e pesos ficam zerados. Sempre responde 200 para arquivo aceito; erros de conteúdo
+        vêm em `erros` e `valida` indica se é possível importar.
       requestBody:
         required: true
         content:
@@ -243,7 +245,7 @@ paths:
                 arquivo:
                   type: string
                   format: binary
-                  description: Planilha .xlsx ou .xls (até 20 MB)
+                  description: Planilha .xlsx ou .xls, ou EAP em .csv (até 20 MB)
       responses:
         '200':
           description: Resumo da importação (válida ou com relatório de erros)
@@ -258,14 +260,14 @@ paths:
   /api/obras/importacoes:
     post:
       tags:
-        - Importação de Orçamento
+        - Obras
       operationId: importarPlanilha
-      summary: UC01 — cria a obra com macroetapas, subetapas e itens de serviço a partir da planilha
+      summary: UC01 — cria a obra com macroetapas, subetapas e itens de serviço a partir da planilha Excel ou do CSV
       parameters:
         - name: descricao
           in: query
           required: false
-          description: Descrição da obra; quando omitida usa o nome encontrado na planilha
+          description: Descrição da obra; quando omitida usa o nome encontrado na planilha (obrigatória para CSV)
           schema:
             type: string
         - name: uf
@@ -309,7 +311,7 @@ paths:
         '404':
           description: Empresa não encontrada
         '422':
-          description: Planilha inválida; `erros` traz o relatório por linha/coluna
+          description: Arquivo inválido (planilha ou CSV); `erros` traz o relatório por linha/coluna
           content:
             application/problem+json:
               schema:

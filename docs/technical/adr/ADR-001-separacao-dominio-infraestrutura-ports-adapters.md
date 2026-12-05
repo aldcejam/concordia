@@ -12,13 +12,13 @@
 
 ## Contexto e Problema
 
-O domínio de orçamentação de obras civis e planejamento físico-financeiro envolve regras de negócio densas: agregação recursiva de custos e pesos na EAP (`ImportacaoPlanilhaService`), validação de precedência em grafos acíclicos (`GrafoDependencias`), regras de liberação de etapas (`RegraLiberacao`) e filtragem de candidatas para reprogramação (`SugestaoAdiantamentoService`). Ao mesmo tempo, o sistema lida com detalhes tecnológicos na borda: leitura de arquivos Excel via Apache POI (`OrcamentoPlanilhaParser`), leitura CSV (`ObraCsvParser`), controllers REST e chamadas externas para provedores de IA (`OpenAiReprogramacaoClient`).
+O domínio de orçamentação de obras civis e planejamento físico-financeiro envolve regras de negócio densas: agregação recursiva de custos e pesos na EAP (`ObraService`), validação de precedência em grafos acíclicos (`GrafoDependencias`), regras de liberação de etapas (`RegraLiberacao`) e filtragem de candidatas para reprogramação (`SugestaoAdiantamentoService`). Ao mesmo tempo, o sistema lida com detalhes tecnológicos na borda: leitura de arquivos Excel via Apache POI (`OrcamentoPlanilhaParser`), leitura CSV (`ObraCsvParser`), controllers REST e chamadas externas para provedores de IA (`OpenAiReprogramacaoClient`).
 
 Precisávamos definir uma organização de pacotes que mantivesse os serviços e algoritmos de domínio testáveis isoladamente em memória (com fakes ou mocks de portas de saída, sem exigir contexto Spring Web ou banco PostgreSQL ativo nos testes unitários).
 
 ## Motor de Decisão (Decision Drivers)
 
-- Testabilidade unitária rápida de algoritmos de domínio (`GrafoDependenciasTest`, `DependenciaEtapaServiceTest`, `ImportacaoPlanilhaServiceTest`, `ImportacaoObraServiceTest`, `SugestaoAdiantamentoServiceTest`, `ObraServiceReordenacaoTest`).
+- Testabilidade unitária rápida de algoritmos de domínio (`GrafoDependenciasTest`, `DependenciaEtapaServiceTest`, `ObraServiceImportacaoPlanilhaTest`, `ObraServiceImportacaoEapCsvTest`, `SugestaoAdiantamentoServiceTest`, `ObraServiceReordenacaoTest`).
 - Isolamento de integrações externas (LLMs, parsers Apache POI/CSV, controllers HTTP e repositórios Spring Data JPA) fora do núcleo de negócio.
 - Clareza estrutural alinhada às diretrizes arquiteturais em `AGENTS.md`.
 
@@ -34,12 +34,12 @@ Escolhemos a **Opção 1**:
 - `br.com.concordia.obra.domain.<modulo>`:
   - `entities` / `valueobjects` / `enums`: Entidades ricas (`Obra`, `ItemEap`, `EtapaObra`, `MedicaoEtapa`, `DependenciaEtapa`, `ItemOrcamento`, `Composicao`, `ItemComposicao`, `Insumo`, `Empresa`).
   - Interfaces de repositório de domínio (`ObraRepository`, `DependenciaEtapaRepository`, `EmpresaRepository`, `ComposicaoRepository`, `InsumoRepository`) desacopladas de `JpaRepository`.
-  - `ports`: Interfaces de saída para serviços externos (`IaReprogramacaoClient`).
-  - Serviços e algoritmos puros de domínio (`ObraService`, `DependenciaEtapaService`, `GrafoDependencias`, `RegraLiberacao`, `ImportacaoPlanilhaService`, `ImportacaoObraService`, `SugestaoAdiantamentoService`).
+  - `ports`: Interfaces de saída para serviços externos (`IaReprogramacaoClient`) e de leitura de arquivos (`IImportacaoObraParser`, porta única implementada pelos parsers de planilha e de CSV): o `LeitorArquivoImportacao` (contexto do Strategy) escolhe o parser pela extensão, o `ObraService` transforma o conteúdo no builder, e os controllers só repassam o arquivo.
+  - Serviços e algoritmos puros de domínio (`ObraService`, `DependenciaEtapaService`, `GrafoDependencias`, `RegraLiberacao`, `SugestaoAdiantamentoService`).
 - `br.com.concordia.obra.infra.<modulo>`:
-  - Controllers REST (`ObraController`, `ImportacaoOrcamentoController`, `DependenciaEtapaController`, `InsumoController`, `ComposicaoController`, `EmpresaController`) e DTOs de entrada/saída.
+  - Controllers REST (`ObraController`, `DependenciaEtapaController`, `InsumoController`, `ComposicaoController`, `EmpresaController`) e DTOs de entrada/saída.
   - `repositories`: Adaptadores `*RepositoryImpl` delegando às interfaces `SpringData*Repository`.
-  - `planilha` / `csv`: Adaptadores de leitura de arquivos (`OrcamentoPlanilhaParser`, `ObraCsvParser`).
+  - `planilha` / `csv`: Adaptadores de leitura de arquivos (`OrcamentoPlanilhaParser`, `ObraCsvParser`), que implementam as portas de leitura.
   - `ia`: Adaptador de saída HTTP (`OpenAiReprogramacaoClient`) e propriedades (`ConcordiaIaProperties`).
   - `common`: `GlobalExceptionHandler`, `SecurityConfig` e `SwaggerConfig`.
 
@@ -47,7 +47,7 @@ Escolhemos a **Opção 1**:
 
 ### Positivas
 
-- Os testes de domínio (`ImportacaoPlanilhaServiceTest`, `DependenciaEtapaServiceTest`, `ImportacaoObraServiceTest`, `GrafoDependenciasTest`) utilizam repositórios fake em memória, executando em poucos milissegundos sem subir container de banco de dados.
+- Os testes de domínio (`ObraServiceImportacaoPlanilhaTest`, `DependenciaEtapaServiceTest`, `ObraServiceImportacaoEapCsvTest`, `GrafoDependenciasTest`) utilizam repositórios fake em memória, executando em poucos milissegundos sem subir container de banco de dados.
 - O código de domínio não importa classes de Apache POI (`org.apache.poi.*`) nem clientes HTTP (`RestClient`).
 
 ### Negativas / Trade-offs

@@ -2,9 +2,12 @@ package br.com.concordia.shared.interceptors;
 
 import br.com.chronos.exceptions.ConflitoException;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.ConstraintViolation;
+import jakarta.validation.ConstraintViolationException;
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;
 import org.springframework.http.HttpStatus;
@@ -39,6 +42,19 @@ public class GlobalExceptionHandler {
 
         problemDetail.setProperty("invalidFields", erros);
 
+        return problemDetail;
+    }
+
+    /** Restrições de Bean Validation em parâmetros de serviços {@code @Validated} (ex.: o arquivo de importação). */
+    @ExceptionHandler(ConstraintViolationException.class)
+    public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
+        var detalhe = ex.getConstraintViolations().stream()
+                .map(ConstraintViolation::getMessage)
+                .distinct()
+                .sorted()
+                .collect(Collectors.joining(" "));
+        ProblemDetail problemDetail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, detalhe);
+        problemDetail.setTitle("Requisição Inválida");
         return problemDetail;
     }
 

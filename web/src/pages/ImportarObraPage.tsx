@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ArrowRight, FileUp, GitBranch, Map, RotateCcw, Sparkles } from 'lucide-react';
-import { importarPlanilha, preVisualizarPlanilha } from '@/api/generated/importação-de-orçamento/importação-de-orçamento';
-import { getListarQueryKey } from '@/api/generated/obras/obras';
+import { getListarQueryKey, importarPlanilha, preVisualizarPlanilha } from '@/api/generated/obras/obras';
 import { ImportarPlanilhaUf } from '@/api/generated/models';
 import type { BrComConcordiaAppsConcordiaInfraControllersObraDtosImportacaoPlanilhaResponse as ImportacaoResultado } from '@/api/generated/models';
 import { InlineAlert } from '@/components/atoms/InlineAlert/InlineAlert';
@@ -21,7 +20,7 @@ import { BlueprintLayout } from '@/components/templates/BlueprintLayout/Blueprin
 import { ensureOk, problemErrors, problemMessage } from '@/services/apiProblem';
 import { formatMoney } from '@/utils/format';
 
-const ACCEPT = ['.xlsx', '.xls'];
+const ACCEPT = ['.xlsx', '.xls', '.csv'];
 const STEPS = ['Enviar planilha', 'Revisar EAP', 'Trilha gerada'];
 const UF_OPTIONS = Object.values(ImportarPlanilhaUf).map((uf) => ({ value: uf, label: uf }));
 const FUSOS = [
@@ -37,7 +36,7 @@ const FUSOS = [
   'America/Noronha',
 ].map((fuso) => ({ value: fuso, label: fuso.replace('America/', '').replace('_', ' ') }));
 
-/** UC01 — Importar Planilha Orçamentária (Excel). */
+/** UC01 — Importar orçamento: planilha Excel (SINAPI) ou EAP em CSV, pela mesma rota da API. */
 export const ImportarObraPage: React.FC = () => {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -97,7 +96,7 @@ export const ImportarObraPage: React.FC = () => {
         <AppPageHeader
           eyebrow="UC01 · Nova obra"
           title="Importar orçamento"
-          subtitle="Envie a planilha orçamentária (SINAPI analítica ou sintética) para gerar a EAP, os pesos e a trilha da obra."
+          subtitle="Envie a planilha orçamentária (SINAPI analítica ou sintética) ou a EAP em CSV para gerar a EAP, os pesos e a trilha da obra."
           onBack={() => navigate('/')}
           backLabel="Voltar para a trilha"
         />
@@ -124,7 +123,7 @@ export const ImportarObraPage: React.FC = () => {
             />
             {rejectedFile && (
               <InlineAlert variant="error" title="Formato não suportado" onDismiss={() => setRejectedFile(null)}>
-                “{rejectedFile}” não é uma planilha Excel. Envie um arquivo .xlsx ou .xls.
+                “{rejectedFile}” não é um formato aceito. Envie uma planilha Excel (.xlsx ou .xls) ou um CSV (.csv).
               </InlineAlert>
             )}
             {preview.isError && (

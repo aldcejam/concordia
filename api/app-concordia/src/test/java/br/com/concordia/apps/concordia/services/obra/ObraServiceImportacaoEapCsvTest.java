@@ -5,71 +5,72 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.chronos.entities.hierarquia.Cronograma;
-import br.com.chronos.exceptions.ConflitoException;
 import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
-import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.valueobjects.UnidadeFederativa;
+import br.com.concordia.apps.concordia.exceptions.PlanilhaInvalidaException;
 import br.com.concordia.apps.concordia.port.IObraRepository;
+import br.com.concordia.apps.concordia.services.hot.importacao.EapCsvBuilder;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.LinhaImportacao;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.NoEapResumo;
 import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
-import br.com.concordia.apps.concordia.services.obra.dtos.ImportacaoObraInput;
-import br.com.concordia.apps.concordia.services.obra.dtos.ImportacaoObraOutput;
-import jakarta.persistence.EntityNotFoundException;
+import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+/** Importação pela rota única com um arquivo .csv: o ObraService escolhe o parser CSV e o EapCsvBuilder. */
 class ObraServiceImportacaoEapCsvTest {
-    private static final UUID ID_OBRA = UUID.randomUUID();
+    private static final DadosObraImportacao DADOS =
+            new DadosObraImportacao("Obra do CSV", UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
 
-    private ProjetoObra obra;
-    private ObraService service;
-    /** linhas que o parser falso devolve: o ObraService lê o CSV pela porta IObraCsvParser */
-    private ImportacaoObraInput lido;
+    private final List<ProjetoObra> salvas = new ArrayList<>();
+    /** linhas que o parser falso devolve: o LeitorArquivoImportacao o escolhe pela extensão .csv */
+    private List<LinhaImportacao> lidas = List.of();
 
-    @BeforeEach
-    void setUp() {
-        obra = new ProjetoObra("Obra teste", UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
-        service = new ObraService(
-                new ObraRepositoryFake(),
-                null,
-                null,
-                null,
-                null,
-                null,
-                new ImportadorCronogramaDirector(),
-                null,
-                conteudo -> lido);
-    }
+    private final ObraService service = new ObraService(
+            new ObraRepositoryFake(),
+            null,
+            null,
+            null,
+            null,
+            null,
+            new ImportadorCronogramaDirector(),
+            new LeitorArquivoImportacao(List.of(new ParserFake(List.of(".csv"), conteudo -> new EapCsv(lidas)))));
 
-    private ImportacaoObraOutput importar(UUID idObra, ImportacaoObraInput input) {
-        lido = input;
-        return service.importarEapCsv(
-                idObra, new ArquivoImportacao("eap.csv", 1, new ByteArrayInputStream(new byte[] {1})));
+    private static ArquivoImportacao csv() {
+        return new ArquivoImportacao("eap.csv", 1, new ByteArrayInputStream(new byte[] {1}));
     }
 
     private static LinhaImportacao agrupamento(int linha, String item, String descricao) {
         return new LinhaImportacao(linha, item, null, descricao, null, null);
     }
 
-    @Test
-    void montaArvoreDaEapPelaNumeracao() {
-        var input = new ImportacaoObraInput(List.of(
+    private static List<LinhaImportacao> exemplo() {
+        return List.of(
                 agrupamento(2, "1", "SERVIÇOS PRELIMINARES"),
                 agrupamento(3, "1.1", "CANTEIRO"),
                 new LinhaImportacao(4, "1.1.1", "103689", "PLACA", "M2", new BigDecimal("4.5")),
-                agrupamento(5, "2", "INSTALAÇÕES")));
+                agrupamento(5, "2", "INSTALAÇÕES"));
+    }
 
-        var output = importar(ID_OBRA, input);
+    @Test
+    void criaObraComAEapPelaNumeracao() {
+        lidas = exemplo();
 
-        assertThat(output.itensEapCriados()).isEqualTo(4);
+        var resultado = service.importar(csv(), DADOS);
+
+        var obra = salvas.getFirst();
+        assertThat(resultado.descricaoObra()).isEqualTo("Obra do CSV");
+        assertThat(resultado.resumo().formato()).isEqualTo(EapCsvBuilder.FORMATO);
         assertThat(obra.getCronogramas())
                 .extracting(Cronograma::getNome)
                 .containsExactly("SERVIÇOS PRELIMINARES", "CANTEIRO", "PLACA", "INSTALAÇÕES");
@@ -80,68 +81,72 @@ class ObraServiceImportacaoEapCsvTest {
         assertThat(raiz.getPai()).isNull();
         assertThat(canteiro.getPai()).isSameAs(raiz);
         assertThat(placa.getPai()).isSameAs(canteiro);
-        assertThat(raiz.getFilhos()).containsExactly(canteiro);
+        assertThat(placa.getCodigoComposicao()).isEqualTo("103689");
         assertThat(obra.getCronogramas().get(3).getPai()).isNull();
         assertThat(obra.getCronogramas()).extracting(Cronograma::getPosicao).isSorted();
     }
 
     @Test
-    void rejeitaItemSemPaiAnterior() {
-        var input = new ImportacaoObraInput(List.of(agrupamento(2, "1.1", "CANTEIRO")));
+    void preVisualizaSemPersistir() {
+        lidas = exemplo();
 
-        assertThatThrownBy(() -> importar(ID_OBRA, input))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("Linha 2: item pai 1 do item 1.1 não foi encontrado antes dele.");
+        var resumo = service.resumir(csv());
+
+        assertThat(resumo.valida()).isTrue();
+        assertThat(resumo.totalItens()).isEqualTo(1);
+        assertThat(resumo.totalMacroetapas()).isEqualTo(2);
+        assertThat(resumo.totalSubetapas()).isEqualTo(1);
+        assertThat(resumo.eap()).extracting(NoEapResumo::codigoEap).containsExactly("1", "2");
+        assertThat(resumo.eap().get(0).filhos().get(0).filhos())
+                .extracting(NoEapResumo::codigoEap)
+                .containsExactly("1.1.1");
+        assertThat(salvas).isEmpty();
     }
 
     @Test
-    void rejeitaItemDuplicado() {
-        var input = new ImportacaoObraInput(List.of(agrupamento(2, "1", "A"), agrupamento(3, "1", "B")));
+    void relataItemSemPaiAnteriorEDuplicadoSemPersistir() {
+        lidas = List.of(agrupamento(2, "1.1", "CANTEIRO"), agrupamento(3, "2", "A"), agrupamento(4, "2", "B"));
 
-        assertThatThrownBy(() -> importar(ID_OBRA, input)).hasMessage("Linha 3: item 1 está duplicado.");
+        assertThat(service.resumir(csv()).erros())
+                .extracting(ErroImportacao::mensagem)
+                .containsExactly("Item pai 1 do item 1.1 não foi encontrado antes dele.", "Item 2 está duplicado.");
+        assertThatThrownBy(() -> service.importar(csv(), DADOS)).isInstanceOf(PlanilhaInvalidaException.class);
+        assertThat(salvas).isEmpty();
     }
 
     @Test
-    void rejeitaObraQueJaPossuiEap() {
-        obra.adicionarCronograma(new AgrupamentoObra(obra, "EXISTENTE", "1", null, null), null);
-        var input = new ImportacaoObraInput(List.of(agrupamento(2, "1", "A")));
+    void exigeDescricaoPorqueOCsvNaoTemNomeDaObra() {
+        lidas = exemplo();
+        var semDescricao = new DadosObraImportacao(null, UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
 
-        assertThatThrownBy(() -> importar(ID_OBRA, input)).isInstanceOf(ConflitoException.class);
-    }
-
-    @Test
-    void rejeitaObraInexistente() {
-        var input = new ImportacaoObraInput(List.of());
-
-        assertThatThrownBy(() -> importar(UUID.randomUUID(), input)).isInstanceOf(EntityNotFoundException.class);
-    }
-
-    @Test
-    void rejeitaArquivoCsvVazio() {
-        assertThatThrownBy(() -> service.importarEapCsv(ID_OBRA, new ArquivoImportacao("eap.csv", 0, null)))
-                .isInstanceOf(IllegalArgumentException.class)
-                .hasMessage("O arquivo CSV não foi enviado ou está vazio.");
+        assertThatThrownBy(() -> service.importar(csv(), semDescricao))
+                .isInstanceOfSatisfying(
+                        PlanilhaInvalidaException.class,
+                        ex -> assertThat(ex.getErros())
+                                .extracting(ErroImportacao::mensagem)
+                                .anyMatch(msg -> msg.startsWith("Informe a descrição da obra")));
     }
 
     private class ObraRepositoryFake implements IObraRepository {
         @Override
         public ProjetoObra save(ProjetoObra o) {
+            salvas.add(o);
             return o;
         }
 
         @Override
         public Optional<ProjetoObra> findById(UUID id) {
-            return ID_OBRA.equals(id) ? Optional.of(obra) : Optional.empty();
+            return Optional.empty();
         }
 
         @Override
         public List<ProjetoObra> findAll() {
-            return List.of(obra);
+            return salvas;
         }
 
         @Override
         public boolean existsById(UUID id) {
-            return ID_OBRA.equals(id);
+            return false;
         }
 
         @Override

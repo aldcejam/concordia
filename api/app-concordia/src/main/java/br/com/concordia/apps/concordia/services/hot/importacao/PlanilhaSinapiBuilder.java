@@ -1,12 +1,10 @@
 package br.com.concordia.apps.concordia.services.hot.importacao;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
-import br.com.chronos.services.hot.importacao.ICronogramaBuilder;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
 import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
-import br.com.concordia.apps.concordia.exceptions.PlanilhaInvalidaException;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ItemPlanilha;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.NoEapResumo;
@@ -25,7 +23,7 @@ import java.util.Map;
 import java.util.Set;
 
 /** ConcreteBuilder: valida a planilha orçamentária SINAPI e constrói ProjetoObra com Agrupamento e AtividadeObra. */
-public class PlanilhaSinapiBuilder implements ICronogramaBuilder {
+public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
     public static final String COMPOSICAO_PROPRIA = "Composição Própria";
 
     private static final double INTERVALO_POSICAO = 1000.0;
@@ -34,40 +32,20 @@ public class PlanilhaSinapiBuilder implements ICronogramaBuilder {
     private static final String SEPARADOR_MACROETAPA = " › ";
 
     private final PlanilhaOrcamento planilha;
-    private final DadosObraImportacao dados;
-    private final Empresa empresa;
 
     private Montagem montagem;
-    private ProjetoObra obra;
 
     public PlanilhaSinapiBuilder(PlanilhaOrcamento planilha, DadosObraImportacao dados, Empresa empresa) {
+        super(dados, empresa);
         this.planilha = planilha;
-        this.dados = dados;
-        this.empresa = empresa;
     }
 
+    @Override
     public ResumoImportacao validar() {
         if (montagem == null) {
             montagem = montar(planilha);
         }
         return montagem.resumo();
-    }
-
-    @Override
-    public void buildCabecalhoProjeto() {
-        var resumo = validar();
-        var descricao = dados.descricao() == null || dados.descricao().isBlank()
-                ? resumo.nomeObra()
-                : dados.descricao().trim();
-        if (descricao == null || descricao.isBlank()) {
-            var erros = new ArrayList<>(resumo.erros());
-            erros.add(ErroImportacao.geral("Informe a descrição da obra: a planilha não contém o nome da obra."));
-            throw new PlanilhaInvalidaException(erros);
-        }
-        if (!resumo.valida()) {
-            throw new PlanilhaInvalidaException(resumo.erros());
-        }
-        this.obra = new ProjetoObra(descricao, dados.uf(), dados.fusoHorario(), empresa);
     }
 
     @Override
@@ -79,11 +57,6 @@ public class PlanilhaSinapiBuilder implements ICronogramaBuilder {
         for (var raiz : montagem.raizes()) {
             persistir(obra, raiz, null, List.of(), montagem.resumo().percentualBdi(), posicao);
         }
-    }
-
-    @Override
-    public ProjetoObra getProjetoEstruturado() {
-        return obra;
     }
 
     public static boolean isComposicaoPropria(ItemPlanilha item) {

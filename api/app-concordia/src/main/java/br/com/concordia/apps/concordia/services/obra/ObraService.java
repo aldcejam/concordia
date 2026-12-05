@@ -5,19 +5,30 @@ import br.com.chronos.entities.dependencia.Dependencia;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
+import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.port.IEmpresaRepository;
 import br.com.concordia.apps.concordia.port.IObraRepository;
+import br.com.concordia.apps.concordia.services.hot.importacao.EapCsvBuilder;
+import br.com.concordia.apps.concordia.services.hot.importacao.ImportacaoObraBuilder;
+import br.com.concordia.apps.concordia.services.hot.importacao.PlanilhaSinapiBuilder;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.PlanilhaOrcamento;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ResumoImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.MedicaoOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ObraOutput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ResultadoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.VinculoEtapaOutput;
 import jakarta.persistence.EntityNotFoundException;
+import jakarta.validation.Valid;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Map;
@@ -26,10 +37,13 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.validation.annotation.Validated;
 
 @Service
+@Validated
 public class ObraService {
 
     private final IObraRepository obraRepository;
@@ -38,6 +52,8 @@ public class ObraService {
     private final IDependenciaRepository dependenciaRepository;
     private final IRegraCalculoProgresso<AtividadeObra> regraProgresso;
     private final GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma;
+    private final ImportadorCronogramaDirector director;
+    private final LeitorArquivoImportacao leitor;
 
     public ObraService(
             IObraRepository obraRepository,
@@ -46,6 +62,29 @@ public class ObraService {
             IDependenciaRepository dependenciaRepository,
             IRegraCalculoProgresso<AtividadeObra> regraProgresso,
             GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma) {
+        this(
+                obraRepository,
+                empresaRepository,
+                mapper,
+                dependenciaRepository,
+                regraProgresso,
+                cronograma,
+                new ImportadorCronogramaDirector(),
+                null);
+    }
+
+    @Autowired
+    public ObraService(
+            IObraRepository obraRepository,
+            IEmpresaRepository empresaRepository,
+            IObraMapper mapper,
+            IDependenciaRepository dependenciaRepository,
+            IRegraCalculoProgresso<AtividadeObra> regraProgresso,
+            GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma,
+            ImportadorCronogramaDirector director,
+            LeitorArquivoImportacao leitor) {
+        this.director = director;
+        this.leitor = leitor;
         this.obraRepository = obraRepository;
         this.empresaRepository = empresaRepository;
         this.mapper = mapper;
@@ -99,6 +138,27 @@ public class ObraService {
         return mapper.toOutputDto(obras);
     }
 
+    /**
+     * UC-OBR-001 — pré-visualização da importação: lê o arquivo (planilha Excel ou EAP em CSV), valida e devolve o
+     * resumo da EAP sem persistir nada.
+     */
+    public ResumoImportacao resumir(@Valid ArquivoImportacao arquivo) {
+        return builder(arquivo, null, null).validar();
+    }
+
+    /**
+     * UC-OBR-001 — cria uma obra nova a partir do arquivo: o formato (pela extensão) só decide o parser e o builder;
+     * o Director conduz a montagem e a obra é persistida com a EAP completa.
+     */
+    @Transactional
+    public ResultadoImportacao importar(@Valid ArquivoImportacao arquivo, DadosObraImportacao dados) {
+        var builder = builder(arquivo, dados, obterEmpresa(dados.idEmpresa()));
+        var resumo = builder.validar();
+        var obra = (ProjetoObra) director.construirCronograma(builder);
+        var salva = obraRepository.save(obra);
+        return new ResultadoImportacao(salva.getId(), salva.getDescricao(), resumo);
+    }
+
     @Transactional(readOnly = true)
     public List<EtapaOutput> listarEtapas(UUID obraId) {
         var obra = obterObra(obraId);
@@ -147,6 +207,17 @@ public class ObraService {
                 .orElseThrow(() ->
                         new EntityNotFoundException("Etapa com ID %s não foi encontrada na obra".formatted(etapaId)));
         return toEtapaOutput(item, contexto(obra));
+    }
+
+    /**
+     * O {@link LeitorArquivoImportacao} escolhe o parser pela extensão; aqui cada tipo de conteúdo vira o seu builder.
+     * O {@code switch} é exaustivo sobre o tipo selado {@code ConteudoImportacao}: o restante da importação é igual.
+     */
+    private ImportacaoObraBuilder builder(ArquivoImportacao arquivo, DadosObraImportacao dados, Empresa empresa) {
+        return switch (leitor.ler(arquivo)) {
+            case PlanilhaOrcamento planilha -> new PlanilhaSinapiBuilder(planilha, dados, empresa);
+            case EapCsv eap -> new EapCsvBuilder(eap.linhas(), dados, empresa);
+        };
     }
 
     private @NonNull ProjetoObra obterObra(UUID id) {
