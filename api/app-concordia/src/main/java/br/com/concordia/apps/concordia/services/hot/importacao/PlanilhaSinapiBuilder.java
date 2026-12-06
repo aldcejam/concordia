@@ -27,7 +27,6 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
 
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
     private static final BigDecimal TOLERANCIA_TOTAL_SECAO = BigDecimal.ONE;
-    private static final String SEPARADOR_MACROETAPA = " › ";
 
     private final PlanilhaOrcamento planilha;
 

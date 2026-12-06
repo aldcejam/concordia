@@ -84,6 +84,7 @@ class ObraServiceImportacaoEapCsvTest {
         assertThat(canteiro.getPai()).isSameAs(raiz);
         assertThat(placa.getPai()).isSameAs(canteiro);
         assertThat(placa.getCodigoComposicao()).isEqualTo("103689");
+        assertThat(placa.getMacroetapa()).isEqualTo("SERVIÇOS PRELIMINARES › CANTEIRO");
         assertThat(obra.getCronogramas().get(3).getPai()).isNull();
         assertThat(obra.getCronogramas()).extracting(Cronograma::getPosicao).isSorted();
     }

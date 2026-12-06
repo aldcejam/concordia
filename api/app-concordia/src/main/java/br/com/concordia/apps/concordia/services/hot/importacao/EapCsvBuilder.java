@@ -31,10 +31,16 @@ public class EapCsvBuilder extends ImportacaoObraBuilder {
     @Override
     protected void montarArvore() {
         Map<String, Agrupamento> grupos = new HashMap<>();
+        Map<String, String> caminhos = new HashMap<>();
         for (LinhaImportacao linha : linhas) {
-            Agrupamento pai = grupos.get(numeroDoPai(linha.item()));
+            String numeroPai = numeroDoPai(linha.item());
+            Agrupamento pai = grupos.get(numeroPai);
+            String caminhoPai = caminhos.get(numeroPai);
             if (linha.isAgrupamento()) {
                 grupos.put(linha.item(), adicionarGrupo(linha.descricao(), linha.item(), pai));
+                caminhos.put(
+                        linha.item(),
+                        caminhoPai == null ? linha.descricao() : caminhoPai + SEPARADOR_MACROETAPA + linha.descricao());
             } else {
                 AtividadeObra etapa = adicionarEtapa(linha.descricao(), pai);
                 etapa.atualizarDadosOrcamento(
@@ -43,7 +49,7 @@ public class EapCsvBuilder extends ImportacaoObraBuilder {
                         null,
                         linha.codigo(),
                         null,
-                        null,
+                        caminhoPai,
                         linha.unidade(),
                         linha.quantidade(),
                         null,

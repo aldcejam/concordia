@@ -138,7 +138,7 @@ test('UC01 (3a): exibe o relatório de erros quando a planilha é inválida', as
   await expect(page.getByRole('button', { name: 'Enviar outro arquivo' })).toBeVisible();
 });
 
-test('UC01: recusa arquivos que não são planilhas Excel sem chamar a API', async ({ page }) => {
+test('UC01: recusa arquivos que não são Excel nem CSV sem chamar a API', async ({ page }) => {
   let chamadas = 0;
   await page.route('**/api/obras/importacoes/**', (route) => {
     chamadas++;
@@ -146,7 +146,7 @@ test('UC01: recusa arquivos que não são planilhas Excel sem chamar a API', asy
   });
 
   await page.goto('/obras/nova');
-  await enviarPlanilha(page, 'orcamento.csv');
+  await enviarPlanilha(page, 'orcamento.pdf');
 
   await expect(page.getByText('Formato não suportado')).toBeVisible();
   expect(chamadas).toBe(0);

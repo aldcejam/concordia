@@ -20,6 +20,9 @@ import java.util.List;
  * em CSV) só implementa os ganchos {@link #montarResumo()} e {@link #montarArvore()}.
  */
 public abstract class ImportacaoObraBuilder implements ICronogramaBuilder {
+    /** Separa os nomes dos grupos no caminho da macroetapa de cada etapa (ex.: "SERVIÇOS PRELIMINARES › CANTEIRO"). */
+    protected static final String SEPARADOR_MACROETAPA = " › ";
+
     private static final double INTERVALO_POSICAO = 1000.0;
 
     private final DadosObraImportacao dados;
