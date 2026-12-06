@@ -2,7 +2,6 @@ package br.com.concordia.apps.concordia.services.hot.importacao;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
-import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.LinhaImportacao;
@@ -22,10 +21,7 @@ import java.util.Map;
 public class EapCsvBuilder extends ImportacaoObraBuilder {
     public static final String FORMATO = "EAP em CSV";
 
-    private static final double INTERVALO_POSICAO = 1000.0;
-
     private final List<LinhaImportacao> linhas;
-    private ResumoImportacao resumo;
 
     public EapCsvBuilder(List<LinhaImportacao> linhas, DadosObraImportacao dados, Empresa empresa) {
         super(dados, empresa);
@@ -33,31 +29,15 @@ public class EapCsvBuilder extends ImportacaoObraBuilder {
     }
 
     @Override
-    public ResumoImportacao validar() {
-        if (resumo == null) {
-            resumo = montarResumo();
-        }
-        return resumo;
-    }
-
-    @Override
-    public void buildArvoreCronogramas() {
-        if (obra == null) {
-            throw new IllegalStateException("Cabeçalho do projeto deve ser construído antes da árvore de etapas.");
-        }
+    protected void montarArvore() {
         Map<String, Agrupamento> grupos = new HashMap<>();
-        int posicao = 0;
         for (LinhaImportacao linha : linhas) {
             Agrupamento pai = grupos.get(numeroDoPai(linha.item()));
-            double ordem = ++posicao * INTERVALO_POSICAO;
             if (linha.isAgrupamento()) {
-                AgrupamentoObra grupo = new AgrupamentoObra(obra, linha.descricao(), linha.item(), pai, ordem);
-                obra.adicionarCronograma(grupo, pai);
-                grupos.put(linha.item(), grupo);
+                grupos.put(linha.item(), adicionarGrupo(linha.descricao(), linha.item(), pai));
             } else {
-                AtividadeObra item =
-                        new AtividadeObra(obra, linha.descricao(), linha.descricao(), pai, ordem, null, null);
-                item.atualizarDadosOrcamento(
+                AtividadeObra etapa = adicionarEtapa(linha.descricao(), pai);
+                etapa.atualizarDadosOrcamento(
                         linha.descricao(),
                         linha.item(),
                         null,
@@ -70,13 +50,13 @@ public class EapCsvBuilder extends ImportacaoObraBuilder {
                         null,
                         null,
                         null);
-                obra.adicionarCronograma(item, pai);
             }
         }
     }
 
     /** Monta a árvore do resumo e acumula os erros de estrutura (item duplicado, pai ausente ou que não é grupo). */
-    private ResumoImportacao montarResumo() {
+    @Override
+    protected ResumoImportacao montarResumo() {
         List<ErroImportacao> erros = new ArrayList<>();
         Map<String, Linha> porNumero = new HashMap<>();
         List<Linha> raizes = new ArrayList<>();

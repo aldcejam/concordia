@@ -4,7 +4,6 @@ import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
 import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
-import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ItemPlanilha;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.NoEapResumo;
@@ -26,14 +25,13 @@ import java.util.Set;
 public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
     public static final String COMPOSICAO_PROPRIA = "Composição Própria";
 
-    private static final double INTERVALO_POSICAO = 1000.0;
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
     private static final BigDecimal TOLERANCIA_TOTAL_SECAO = BigDecimal.ONE;
     private static final String SEPARADOR_MACROETAPA = " › ";
 
     private final PlanilhaOrcamento planilha;
 
-    private Montagem montagem;
+    private List<No> raizes = List.of();
 
     public PlanilhaSinapiBuilder(PlanilhaOrcamento planilha, DadosObraImportacao dados, Empresa empresa) {
         super(dados, empresa);
@@ -41,21 +39,17 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
     }
 
     @Override
-    public ResumoImportacao validar() {
-        if (montagem == null) {
-            montagem = montar(planilha);
-        }
+    protected ResumoImportacao montarResumo() {
+        Montagem montagem = montar(planilha);
+        raizes = montagem.raizes();
         return montagem.resumo();
     }
 
     @Override
-    public void buildArvoreCronogramas() {
-        if (obra == null || montagem == null) {
-            throw new IllegalStateException("Cabeçalho do projeto deve ser construído antes da árvore de etapas.");
-        }
-        int[] posicao = new int[] {0};
-        for (PlanilhaSinapiBuilder.No raiz : montagem.raizes()) {
-            persistir(obra, raiz, null, List.of(), montagem.resumo().percentualBdi(), posicao);
+    protected void montarArvore() {
+        BigDecimal bdi = validar().percentualBdi();
+        for (No raiz : raizes) {
+            adicionar(raiz, null, List.of(), bdi);
         }
     }
 
@@ -68,14 +62,11 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
                 || item.codigoComposicao().isBlank();
     }
 
-    private void persistir(
-            ProjetoObra obra, No no, Agrupamento pai, List<String> caminho, BigDecimal bdi, int[] posicao) {
-        double ordem = ++posicao[0] * INTERVALO_POSICAO;
+    private void adicionar(No no, Agrupamento pai, List<String> caminho, BigDecimal bdi) {
         if (no.item != null) {
             ItemPlanilha item = no.item;
-            AtividadeObra itemSinapi =
-                    new AtividadeObra(obra, item.descricao(), item.descricao(), pai, ordem, null, null);
-            itemSinapi.atualizarDadosOrcamento(
+            AtividadeObra etapa = adicionarEtapa(item.descricao(), pai);
+            etapa.atualizarDadosOrcamento(
                     item.descricao(),
                     item.codigoEap(),
                     no.banco,
@@ -88,17 +79,14 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
                     item.valorUnitarioBase(),
                     bdi,
                     item.valorTotal());
-            obra.adicionarCronograma(itemSinapi, pai);
             return;
         }
 
-        AgrupamentoObra secao = new AgrupamentoObra(obra, no.nome, no.codigo, pai, ordem);
-        obra.adicionarCronograma(secao, pai);
-
-        ArrayList<String> caminhoFilhos = new ArrayList<>(caminho);
+        AgrupamentoObra secao = adicionarGrupo(no.nome, no.codigo, pai);
+        List<String> caminhoFilhos = new ArrayList<>(caminho);
         caminhoFilhos.add(no.nome);
-        for (PlanilhaSinapiBuilder.No filho : no.filhos) {
-            persistir(obra, filho, secao, caminhoFilhos, bdi, posicao);
+        for (No filho : no.filhos) {
+            adicionar(filho, secao, caminhoFilhos, bdi);
         }
     }
 

@@ -9,7 +9,7 @@
 | Aplicação / Domínio | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java` | `ObraService.resumir()`, `ObraService.importar()` | Pede o conteúdo ao `LeitorArquivoImportacao` e o transforma no builder com `switch` exaustivo sobre o tipo selado `ConteudoImportacao` (`EapCsv` → `EapCsvBuilder`); conduz o Director e persiste a obra |
 | Strategy de Leitura | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/LeitorArquivoImportacao.java`, `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/port/IImportacaoObraParser.java` | `LeitorArquivoImportacao.ler()`, `IImportacaoObraParser.extensoes()` | Contexto do Strategy: recebe todos os parsers da porta única e usa o que aceita a extensão; sem parser, `400` "Formato de arquivo não suportado" listando as extensões registradas |
 | Porta e Parser CSV | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/parsers/obra/csv/ObraCsvParser.java` | `ObraCsvParser.extensoes()` (`.csv`), `ObraCsvParser.ler()` | Implementa `IImportacaoObraParser`: lê o stream UTF-8, remove BOM, valida o cabeçalho de 5 colunas e devolve `EapCsv` |
-| Builder | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportacaoObraBuilder.java`, `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java` | `EapCsvBuilder.validar()`, `buildArvoreCronogramas()` | A base cria a obra (descrição, UF, fuso, empresa); o `EapCsvBuilder` monta o resumo (acumulando erros de estrutura) e a árvore |
+| Builder | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportacaoObraBuilder.java`, `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java` | `ImportacaoObraBuilder.validar()`, `buildCabecalhoProjeto()`, `buildArvoreCronogramas()` (`final`); `EapCsvBuilder.montarResumo()`, `montarArvore()` | Template Method dentro do Builder: a base guarda o resumo, cria a obra, confere a ordem e posiciona grupos e etapas (`adicionarGrupo`, `adicionarEtapa`); o `EapCsvBuilder` só implementa os ganchos: resumo com erros de estrutura e a árvore pela numeração |
 | Planilha de Exemplo | `docs/exemplo_importacao_obra.csv` | Arquivo CSV de referência | Exemplo compatível com o cabeçalho e a hierarquia esperados |
 
 ## 2. Percurso Técnico, Transações e Eventos
@@ -20,7 +20,7 @@
 ## 3. Guardrails e Restrições Técnicas (O que NÃO fazer)
 
 - **Formato decidido fora do controller:** o controller não conhece parser nem builder; não reintroduza rotas por formato. Um formato novo é um adaptador de `IImportacaoObraParser`, um tipo em `ConteudoImportacao` e o seu builder.
-- **Erros de estrutura no relatório:** duplicidade e precedência ficam em `EapCsvBuilder.validar()` como `ErroImportacao`, para aparecerem na pré-visualização em vez de interromper com exceção.
+- **Erros de estrutura no relatório:** duplicidade e precedência ficam em `EapCsvBuilder.montarResumo()` (chamado pelo `validar()` da base) como `ErroImportacao`, para aparecerem na pré-visualização em vez de interromper com exceção.
 
 ## 4. Diagramas
 

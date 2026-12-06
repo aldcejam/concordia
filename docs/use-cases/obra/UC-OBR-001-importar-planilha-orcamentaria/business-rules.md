@@ -26,7 +26,7 @@ Quando um arquivo Excel (`.xlsx` ou `.xls`, até 20 MB) é submetido, o sistema 
 
 - **Classificação:** `Política de Produto`
 - **Consumidores (Casos de Uso):** [UC-OBR-001](./README.md)
-- **Referências:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java` (`PlanilhaSinapiBuilder.montar()`, `PlanilhaSinapiBuilder.isComposicaoPropria()`, `PlanilhaSinapiBuilder.validarValores()`, `PlanilhaSinapiBuilder.conferirTotalInformado()`, `ObraService.importar()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoPlanilhaTest.java`
+- **Referências:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java` (`PlanilhaSinapiBuilder.montarResumo()` (gancho do Template Method em `ImportacaoObraBuilder`), `PlanilhaSinapiBuilder.isComposicaoPropria()`, `PlanilhaSinapiBuilder.validarValores()`, `PlanilhaSinapiBuilder.conferirTotalInformado()`, `ObraService.importar()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoPlanilhaTest.java`
 
 ### Enunciado
 Durante a validação e montagem da EAP a partir da planilha lida, o sistema aplica as seguintes regras de classificação, avisos e bloqueios:
