@@ -33,42 +33,41 @@ public abstract class VerificadorAtrasosERecomendacao<A extends Atividade> {
     }
 
     public final PlanoReprogramacao analisarAtraso(UUID projetoId, Object input) {
-        return tx.execute(status -> analisar(projetoId, input));
-    }
+        return tx.execute(status -> {
+            Projeto projeto = carregarProjeto(projetoId);
+            @SuppressWarnings("unchecked")
+            List<A> atividades =
+                    projeto.listarAtividades().stream().map(r -> (A) r).toList();
+            if (atividades.isEmpty()) {
+                throw new IllegalArgumentException("O projeto não possui atividades cadastradas para análise.");
+            }
 
-    @SuppressWarnings("unchecked")
-    private PlanoReprogramacao analisar(UUID projetoId, Object input) {
-        Projeto projeto = carregarProjeto(projetoId);
-        List<A> atividades = projeto.listarAtividades().stream().map(r -> (A) r).toList();
-        if (atividades.isEmpty()) {
-            throw new IllegalArgumentException("O projeto não possui atividades cadastradas para análise.");
-        }
+            ContextoAtraso ctx = montarContexto(projeto, input);
+            A atrasada = identificarAtividadeAtrasada(atividades, ctx.atividadeAtrasadaId());
+            List<A> livres = dependencias.buscarCandidatasIndependentes(atrasada);
 
-        ContextoAtraso ctx = montarContexto(projeto, input);
-        A atrasada = identificarAtividadeAtrasada(atividades, ctx.atividadeAtrasadaId());
-        List<A> livres = dependencias.buscarCandidatasIndependentes(atrasada);
+            String codigoAtrasada = atrasada.getCodigo() != null ? atrasada.getCodigo() : "";
+            if (livres.isEmpty()) {
+                return new PlanoReprogramacao(
+                        atrasada.getId(),
+                        codigoAtrasada,
+                        atrasada.getNome(),
+                        ctx.motivo(),
+                        ctx.diasAtraso(),
+                        "O projeto não possui outras atividades disponíveis no cronograma para adiantamento.",
+                        List.of());
+            }
 
-        String codigoAtrasada = atrasada.getCodigo() != null ? atrasada.getCodigo() : "";
-        if (livres.isEmpty()) {
+            ResultadoRecomendacao recomendacao = regraRecomendacao.recomendar(atrasada, livres, ctx);
             return new PlanoReprogramacao(
                     atrasada.getId(),
                     codigoAtrasada,
                     atrasada.getNome(),
                     ctx.motivo(),
                     ctx.diasAtraso(),
-                    "O projeto não possui outras atividades disponíveis no cronograma para adiantamento.",
-                    List.of());
-        }
-
-        ResultadoRecomendacao recomendacao = regraRecomendacao.recomendar(atrasada, livres, ctx);
-        return new PlanoReprogramacao(
-                atrasada.getId(),
-                codigoAtrasada,
-                atrasada.getNome(),
-                ctx.motivo(),
-                ctx.diasAtraso(),
-                recomendacao.parecer(),
-                recomendacao.sugestoes());
+                    recomendacao.parecer(),
+                    recomendacao.sugestoes());
+        });
     }
 
     public final void aplicarAdiantamento(UUID projetoId, UUID atrasadaId, UUID escolhidaId) {
