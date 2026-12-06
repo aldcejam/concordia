@@ -48,7 +48,7 @@ public class GlobalExceptionHandler {
     /** Restrições de Bean Validation em parâmetros de serviços {@code @Validated} (ex.: o arquivo de importação). */
     @ExceptionHandler(ConstraintViolationException.class)
     public ProblemDetail handleConstraintViolation(ConstraintViolationException ex) {
-        var detalhe = ex.getConstraintViolations().stream()
+        String detalhe = ex.getConstraintViolations().stream()
                 .map(ConstraintViolation::getMessage)
                 .distinct()
                 .sorted()

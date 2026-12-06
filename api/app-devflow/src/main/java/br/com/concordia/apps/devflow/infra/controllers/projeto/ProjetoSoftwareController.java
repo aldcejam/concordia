@@ -1,6 +1,7 @@
 package br.com.concordia.apps.devflow.infra.controllers.projeto;
 
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
 import br.com.concordia.apps.devflow.infra.controllers.projeto.http.AplicarAdiantamentoRequest;
 import br.com.concordia.apps.devflow.infra.controllers.projeto.http.ApontamentoHorasRequest;
 import br.com.concordia.apps.devflow.infra.controllers.projeto.http.AtrasoSprintRequest;
@@ -21,9 +22,14 @@ import br.com.concordia.apps.devflow.services.hot.reprogramacao.VerificadorAtras
 import br.com.concordia.apps.devflow.services.projeto.ProjetoSoftwareService;
 import br.com.concordia.apps.devflow.services.projeto.dtos.AtrasoSprintInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogInput;
+import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.EpicoInput;
+import br.com.concordia.apps.devflow.services.projeto.dtos.EpicoOutput;
+import br.com.concordia.apps.devflow.services.projeto.dtos.ImportacaoBacklogOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.ProjetoSoftwareInput;
+import br.com.concordia.apps.devflow.services.projeto.dtos.ProjetoSoftwareOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.UserStoryInput;
+import br.com.concordia.apps.devflow.services.projeto.dtos.UserStoryOutput;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -59,7 +65,7 @@ public class ProjetoSoftwareController {
 
     @PostMapping
     public ResponseEntity<ProjetoSoftwareResponse> criar(@RequestBody @Valid ProjetoSoftwareRequest request) {
-        var output = service.criar(
+        ProjetoSoftwareOutput output = service.criar(
                 new ProjetoSoftwareInput(request.descricao(), request.velocityPontos(), request.repositorio()));
         return ResponseEntity.created(URI.create("/api/devflow/projetos/" + output.id()))
                 .body(ProjetoSoftwareResponse.from(output));
@@ -78,14 +84,14 @@ public class ProjetoSoftwareController {
 
     @PostMapping("/importacoes")
     public ResponseEntity<ImportacaoBacklogResponse> importar(@RequestBody @Valid BacklogImportacaoRequest request) {
-        var output = service.importarBacklog(request.toModelo());
+        ImportacaoBacklogOutput output = service.importarBacklog(request.toModelo());
         return ResponseEntity.created(URI.create("/api/devflow/projetos/" + output.projetoId()))
                 .body(ImportacaoBacklogResponse.from(output));
     }
 
     @PostMapping("/{id}/epicos")
     public ResponseEntity<EpicoResponse> criarEpico(@PathVariable UUID id, @RequestBody @Valid EpicoRequest request) {
-        var output = service.criarEpico(
+        EpicoOutput output = service.criarEpico(
                 id, new EpicoInput(request.chave(), request.nome(), request.objetivo(), request.posicao()));
         return ResponseEntity.created(URI.create("/api/devflow/projetos/%s/epicos/%s".formatted(id, output.id())))
                 .body(EpicoResponse.from(output));
@@ -100,7 +106,7 @@ public class ProjetoSoftwareController {
     @PostMapping("/{id}/itens")
     public ResponseEntity<UserStoryResponse> criarItem(
             @PathVariable UUID id, @RequestBody @Valid UserStoryRequest request) {
-        var output = service.criarItem(
+        UserStoryOutput output = service.criarItem(
                 id,
                 new UserStoryInput(
                         request.chave(),
@@ -157,7 +163,7 @@ public class ProjetoSoftwareController {
     @PostMapping("/{id}/dependencias")
     public ResponseEntity<DependenciaBacklogResponse> criarDependencia(
             @PathVariable UUID id, @RequestBody @Valid DependenciaBacklogRequest request) {
-        var output = service.criarDependencia(
+        DependenciaBacklogOutput output = service.criarDependencia(
                 id,
                 new DependenciaBacklogInput(
                         request.idPredecessora(), request.idSucessora(), request.tipo(), request.obrigatoria()));
@@ -175,7 +181,7 @@ public class ProjetoSoftwareController {
     @PostMapping("/{id}/analise-atraso")
     public ResponseEntity<ReprogramacaoSprintResponse> analisarAtraso(
             @PathVariable UUID id, @RequestBody @Valid AtrasoSprintRequest request) {
-        var plano = verificadorAtrasos.analisarAtraso(
+        PlanoReprogramacao plano = verificadorAtrasos.analisarAtraso(
                 id, new AtrasoSprintInput(request.itemId(), request.motivo(), request.diasAtraso()));
         return ResponseEntity.ok(ReprogramacaoSprintResponse.from(plano));
     }

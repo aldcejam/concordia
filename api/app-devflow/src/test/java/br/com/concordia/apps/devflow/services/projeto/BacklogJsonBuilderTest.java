@@ -39,10 +39,10 @@ class BacklogJsonBuilderTest {
 
     @Test
     void directorMontaProjetoEpicosItensEDependencias() {
-        var builder = new BacklogJsonBuilder(backlog(List.of(
+        BacklogJsonBuilder builder = new BacklogJsonBuilder(backlog(List.of(
                 item("DB-1", 3, List.of()), item("API-1", 5, List.of("DB-1")), item("UI-1", 8, List.of("API-1")))));
 
-        var projeto = (ProjetoDevFlow) new ImportadorCronogramaDirector().construirCronograma(builder);
+        ProjetoDevFlow projeto = (ProjetoDevFlow) new ImportadorCronogramaDirector().construirCronograma(builder);
 
         assertThat(projeto.getVelocityPontos()).isEqualTo(21);
         assertThat(projeto.getCronogramas())
@@ -60,7 +60,7 @@ class BacklogJsonBuilderTest {
 
     @Test
     void recusaDependenciaDeChaveInexistente() {
-        var builder = new BacklogJsonBuilder(backlog(List.of(item("API-1", 5, List.of("DB-9")))));
+        BacklogJsonBuilder builder = new BacklogJsonBuilder(backlog(List.of(item("API-1", 5, List.of("DB-9")))));
         assertThatThrownBy(() -> new ImportadorCronogramaDirector().construirCronograma(builder))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("DB-9");
@@ -68,7 +68,8 @@ class BacklogJsonBuilderTest {
 
     @Test
     void recusaCicloNoBacklog() {
-        var builder = new BacklogJsonBuilder(backlog(List.of(item("A", 1, List.of("B")), item("B", 1, List.of("A")))));
+        BacklogJsonBuilder builder =
+                new BacklogJsonBuilder(backlog(List.of(item("A", 1, List.of("B")), item("B", 1, List.of("A")))));
         assertThatThrownBy(() -> new ImportadorCronogramaDirector().construirCronograma(builder))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("ciclo");

@@ -5,9 +5,11 @@ import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.DependenciaRe
 import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.DependenciaResponse;
 import br.com.concordia.apps.concordia.services.obra.DependenciaEtapaService;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaInput;
+import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaOutput;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -45,7 +47,7 @@ public class DependenciaEtapaController {
     @PostMapping
     public ResponseEntity<DependenciaResponse> criarDependencia(
             @PathVariable UUID id, @RequestBody @Valid DependenciaRequest request, UriComponentsBuilder uriBuilder) {
-        var output = service.criar(
+        DependenciaOutput output = service.criar(
                 id,
                 new DependenciaInput(
                         request.predecessoraId(),
@@ -53,7 +55,7 @@ public class DependenciaEtapaController {
                         request.tipo(),
                         request.desfasamentoDias(),
                         request.obrigatoria()));
-        var uri = uriBuilder
+        URI uri = uriBuilder
                 .path("/api/obras/{id}/dependencias/{dependenciaId}")
                 .buildAndExpand(id, output.id())
                 .encode()
@@ -66,7 +68,7 @@ public class DependenciaEtapaController {
             @PathVariable UUID id,
             @PathVariable UUID dependenciaId,
             @RequestBody @Valid DependenciaParcialRequest request) {
-        var output = service.atualizar(
+        DependenciaOutput output = service.atualizar(
                 id,
                 dependenciaId,
                 new DependenciaInput(null, null, request.tipo(), request.desfasamentoDias(), request.obrigatoria()));

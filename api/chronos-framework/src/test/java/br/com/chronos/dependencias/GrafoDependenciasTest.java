@@ -2,15 +2,14 @@ package br.com.chronos.dependencias;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import br.com.chronos.entities.valueobjects.GrafoDependencias;
+import br.com.chronos.entities.valueobjects.GrafoDependencias.Aresta;
+import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
+import br.com.chronos.services.frozen.dependencias.TipoDependencia;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
-
-import br.com.chronos.entities.valueobjects.GrafoDependencias;
-import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
-import br.com.chronos.services.frozen.dependencias.TipoDependencia;
-import br.com.chronos.entities.valueobjects.GrafoDependencias.Aresta;
 
 class GrafoDependenciasTest {
     private final UUID a = UUID.randomUUID();
@@ -20,21 +19,21 @@ class GrafoDependenciasTest {
 
     @Test
     void detectaCicloIndiretoEDevolveOCaminho() {
-        var grafo = new GrafoDependencias(List.of(new Aresta(a, b), new Aresta(b, c)));
+        GrafoDependencias grafo = new GrafoDependencias(List.of(new Aresta(a, b), new Aresta(b, c)));
 
         assertThat(grafo.detectarCicloAoAdicionar(c, a)).contains(List.of(c, a, b, c));
     }
 
     @Test
     void detectaCicloDireto() {
-        var grafo = new GrafoDependencias(List.of(new Aresta(a, b)));
+        GrafoDependencias grafo = new GrafoDependencias(List.of(new Aresta(a, b)));
 
         assertThat(grafo.detectarCicloAoAdicionar(b, a)).contains(List.of(b, a, b));
     }
 
     @Test
     void aceitaVinculosParalelosSemCiclo() {
-        var grafo = new GrafoDependencias(List.of(new Aresta(a, b), new Aresta(a, c), new Aresta(b, d)));
+        GrafoDependencias grafo = new GrafoDependencias(List.of(new Aresta(a, b), new Aresta(a, c), new Aresta(b, d)));
 
         assertThat(grafo.detectarCicloAoAdicionar(c, d)).isEmpty();
         assertThat(grafo.detectarCicloAoAdicionar(a, d)).isEmpty();
@@ -42,7 +41,7 @@ class GrafoDependenciasTest {
 
     @Test
     void listaDescendentesDiretosEIndiretos() {
-        var grafo = new GrafoDependencias(List.of(new Aresta(a, b), new Aresta(b, c), new Aresta(d, c)));
+        GrafoDependencias grafo = new GrafoDependencias(List.of(new Aresta(a, b), new Aresta(b, c), new Aresta(d, c)));
 
         assertThat(grafo.buscarDescendentes(a)).containsExactlyInAnyOrder(b, c);
         assertThat(grafo.buscarDescendentes(c)).isEmpty();

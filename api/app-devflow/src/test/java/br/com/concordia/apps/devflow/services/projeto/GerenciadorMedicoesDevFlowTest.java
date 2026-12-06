@@ -10,7 +10,9 @@ import br.com.chronos.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
+import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.port.IProjetoSoftwareRepository;
 import br.com.concordia.apps.devflow.services.hot.medicao.GerenciadorMedicoesDevFlow;
 import br.com.concordia.apps.devflow.services.hot.medicao.RegraStoryPoints;
@@ -32,9 +34,9 @@ class GerenciadorMedicoesDevFlowTest {
     @BeforeEach
     void setUp() {
         dados = new DevFlowTestData(20);
-        var repository = mock(IProjetoSoftwareRepository.class);
+        IProjetoSoftwareRepository repository = mock(IProjetoSoftwareRepository.class);
         when(repository.findById(dados.projeto.getId())).thenReturn(Optional.of(dados.projeto));
-        var dependenciaRepository = mock(IDependenciaRepository.class);
+        IDependenciaRepository dependenciaRepository = mock(IDependenciaRepository.class);
         when(dependenciaRepository.findByProjetoId(dados.projeto.getId())).thenReturn(dependencias);
         gerenciador = new GerenciadorMedicoesDevFlow(
                 new RegraStoryPoints(),
@@ -45,9 +47,9 @@ class GerenciadorMedicoesDevFlowTest {
 
     @Test
     void horasConsumidasViramPercentualEPropagamParaOEpico() {
-        var item = dados.item("DF-1", 5, 40, 20, 2000);
+        AtividadeDevFlow item = dados.item("DF-1", 5, 40, 20, 2000);
 
-        var comprovante = gerenciador.registrarMedicao(
+        ComprovanteMedicao comprovante = gerenciador.registrarMedicao(
                 dados.projeto.getId(), item.getId(), new MedicaoInput(null, BigDecimal.TEN, null, null, null));
 
         assertThat(comprovante.percentualExecutado()).isEqualByComparingTo("50.00");
@@ -56,8 +58,8 @@ class GerenciadorMedicoesDevFlowTest {
 
     @Test
     void itemComPredecessoraPendenteFicaBloqueadoMesmoSemPercentualInformado() {
-        var api = dados.item("API-1", 5, 40, 20, 2000);
-        var tela = dados.item("UI-1", 3, 30, 10, 3000);
+        AtividadeDevFlow api = dados.item("API-1", 5, 40, 20, 2000);
+        AtividadeDevFlow tela = dados.item("UI-1", 3, 30, 10, 3000);
         dependencias.add(new Dependencia(dados.projeto, api, tela, TipoDependencia.FI, 0, true));
 
         assertThatThrownBy(() -> gerenciador.registrarMedicao(

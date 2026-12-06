@@ -18,6 +18,7 @@ import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
@@ -60,13 +61,13 @@ public class BacklogJsonBuilder implements ICronogramaBuilder {
         int posicao = 0;
         for (EpicoImportado e : backlog.epicos() == null ? List.<EpicoImportado>of() : backlog.epicos()) {
             exigirChaveNova(chaves, e.chave());
-            var epico = new AgrupamentoDevFlow(
+            AgrupamentoDevFlow epico = new AgrupamentoDevFlow(
                     projeto, e.nome(), e.chave(), null, ++posicao * INTERVALO_POSICAO, e.objetivo());
             projeto.adicionarCronograma(epico, null);
             epicos++;
             for (ItemImportado i : e.itens() == null ? List.<ItemImportado>of() : e.itens()) {
                 exigirChaveNova(chaves, i.chave());
-                var item = new AtividadeDevFlow(
+                AtividadeDevFlow item = new AtividadeDevFlow(
                         projeto,
                         i.chave(),
                         i.titulo(),
@@ -95,13 +96,13 @@ public class BacklogJsonBuilder implements ICronogramaBuilder {
         for (EpicoImportado e : backlog.epicos() == null ? List.<EpicoImportado>of() : backlog.epicos()) {
             for (ItemImportado i : e.itens() == null ? List.<ItemImportado>of() : e.itens()) {
                 for (String chavePredecessora : i.dependeDe() == null ? List.<String>of() : i.dependeDe()) {
-                    var predecessora = itensPorChave.get(chavePredecessora);
+                    AtividadeDevFlow predecessora = itensPorChave.get(chavePredecessora);
                     if (predecessora == null) {
                         throw new IllegalArgumentException(
                                 "%s depende de %s, que não existe no backlog.".formatted(i.chave(), chavePredecessora));
                     }
-                    var sucessora = itensPorChave.get(i.chave());
-                    var ciclo = new GrafoDependencias(arestas)
+                    AtividadeDevFlow sucessora = itensPorChave.get(i.chave());
+                    Optional<List<UUID>> ciclo = new GrafoDependencias(arestas)
                             .detectarCicloAoAdicionar(idSintetico(chavePredecessora), idSintetico(i.chave()));
                     if (ciclo.isPresent()) {
                         throw new IllegalArgumentException(

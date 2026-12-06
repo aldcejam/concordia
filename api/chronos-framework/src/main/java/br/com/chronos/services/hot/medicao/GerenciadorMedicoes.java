@@ -10,6 +10,7 @@ import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
 import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
 import java.time.OffsetDateTime;
+import java.util.List;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -38,9 +39,9 @@ public abstract class GerenciadorMedicoes<A extends Atividade> {
 
             regraProgresso.validarMedicao(atividade, input);
             BigDecimal percentual = regraProgresso.calcularPercentual(atividade, input);
-            
+
             if (percentual != null && percentual.signum() > 0) {
-                var pendentes = dependencias.validarPrecedencias(atividade);
+                List<String> pendentes = dependencias.validarPrecedencias(atividade);
                 if (!pendentes.isEmpty()) {
                     throw new ConflitoException(
                             "Atividade bloqueada: aguarda %s. Conclua as predecessoras ou ajuste as dependências antes de medir."

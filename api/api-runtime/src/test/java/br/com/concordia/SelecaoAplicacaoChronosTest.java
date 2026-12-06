@@ -57,7 +57,7 @@ class SelecaoAplicacaoChronosTest {
 
     @Test
     void concordiaNaoInstanciaNadaDoDevFlow() {
-        try (var ctx = subir("concordia")) {
+        try (ConfigurableApplicationContext ctx = subir("concordia")) {
             assertThat(pacotesDosBeans(ctx))
                     .anyMatch(n -> n.startsWith(PACOTE_CONCORDIA))
                     .noneMatch(n -> n.startsWith(PACOTE_DEVFLOW));
@@ -69,7 +69,7 @@ class SelecaoAplicacaoChronosTest {
 
     @Test
     void devflowNaoInstanciaNadaDoConcordia() {
-        try (var ctx = subir("devflow")) {
+        try (ConfigurableApplicationContext ctx = subir("devflow")) {
             assertThat(pacotesDosBeans(ctx))
                     .anyMatch(n -> n.startsWith(PACOTE_DEVFLOW))
                     .noneMatch(n -> n.startsWith(PACOTE_CONCORDIA));

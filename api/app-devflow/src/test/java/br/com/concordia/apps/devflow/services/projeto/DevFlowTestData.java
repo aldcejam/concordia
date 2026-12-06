@@ -23,7 +23,7 @@ final class DevFlowTestData {
     }
 
     AtividadeDevFlow item(String chave, int pontos, int valor, double horas, double posicao) {
-        var item = new AtividadeDevFlow(
+        AtividadeDevFlow item = new AtividadeDevFlow(
                 projeto,
                 chave,
                 "Item " + chave,

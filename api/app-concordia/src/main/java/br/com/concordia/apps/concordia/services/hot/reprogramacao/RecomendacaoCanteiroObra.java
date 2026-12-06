@@ -52,7 +52,7 @@ public class RecomendacaoCanteiroObra implements IRegraRecomendacaoAdiantamento<
     }
 
     private RespostaIa priorizarMaiorValorRS(List<AtividadeObra> candidatas) {
-        var sugestoes = candidatas.stream()
+        List<SugestaoIaResultado> sugestoes = candidatas.stream()
                 .sorted(Comparator.<AtividadeObra, BigDecimal>comparing(item ->
                                 item.getValorTotalOrcado() == null ? BigDecimal.ZERO : item.getValorTotalOrcado())
                         .reversed()

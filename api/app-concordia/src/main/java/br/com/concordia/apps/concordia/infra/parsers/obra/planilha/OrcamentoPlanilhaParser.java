@@ -23,6 +23,7 @@ import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellType;
 import org.apache.poi.ss.usermodel.Row;
 import org.apache.poi.ss.usermodel.Sheet;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.CellReference;
 import org.springframework.stereotype.Component;
@@ -132,7 +133,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     @Override
     public PlanilhaOrcamento ler(InputStream conteudo) {
         List<Linha> linhas;
-        try (var workbook = WorkbookFactory.create(conteudo)) {
+        try (Workbook workbook = WorkbookFactory.create(conteudo)) {
             if (workbook.getNumberOfSheets() == 0) {
                 return invalida("A planilha não possui abas.");
             }
@@ -158,15 +159,15 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         List<ErroImportacao> erros = new ArrayList<>();
         List<SecaoPlanilha> secoes = new ArrayList<>();
         List<ItemPlanilha> itens = new ArrayList<>();
-        var cabecalho = lerCabecalhoAnalitico(linhas);
+        Map<String, String> cabecalho = lerCabecalhoAnalitico(linhas);
 
         String codigoBloco = null;
         for (int i = 0; i < linhas.size(); i++) {
-            var linha = linhas.get(i);
-            var colunaA = linha.valor("A");
+            OrcamentoPlanilhaParser.Linha linha = linhas.get(i);
+            String colunaA = linha.valor("A");
 
             if (CODIGO_EAP.matcher(colunaA).matches()) {
-                var descricao = linha.valor("D");
+                String descricao = linha.valor("D");
                 if (descricao.equalsIgnoreCase("Descrição")) {
                     codigoBloco = colunaA;
                 } else if (!descricao.isEmpty() && !descricao.equalsIgnoreCase("Descrição Total")) {
@@ -192,12 +193,12 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
 
     private Optional<ItemPlanilha> lerComposicao(
             List<Linha> linhas, int indice, String codigoEap, List<ErroImportacao> erros) {
-        var linha = linhas.get(indice);
+        OrcamentoPlanilhaParser.Linha linha = linhas.get(indice);
         int errosAntes = erros.size();
 
         Linha totais = null;
         for (int j = indice + 1; j < linhas.size(); j++) {
-            var candidata = linhas.get(j);
+            OrcamentoPlanilhaParser.Linha candidata = linhas.get(j);
             if (CODIGO_EAP.matcher(candidata.valor("A")).matches()) {
                 break;
             }
@@ -207,15 +208,15 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
             }
         }
 
-        var descricao = linha.valor("D");
+        String descricao = linha.valor("D");
         if (descricao.isEmpty()) {
             erros.add(ErroImportacao.naLinha(linha.numero(), "D", "Item %s sem descrição.".formatted(codigoEap)));
         }
-        var unidade = linha.valor("G");
+        String unidade = linha.valor("G");
         if (unidade.isEmpty()) {
             erros.add(ErroImportacao.naLinha(linha.numero(), "G", "Item %s sem unidade.".formatted(codigoEap)));
         }
-        var valorBase = numero(linha, "I", "valor unitário", codigoEap, erros);
+        BigDecimal valorBase = numero(linha, "I", "valor unitário", codigoEap, erros);
         if (totais == null) {
             erros.add(ErroImportacao.naLinha(
                     linha.numero(),
@@ -224,14 +225,14 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
                             .formatted(codigoEap)));
             return Optional.empty();
         }
-        var quantidade = numero(totais, "H", "quantidade", codigoEap, erros);
-        var total = numero(totais, "J", "preço total", codigoEap, erros);
+        BigDecimal quantidade = numero(totais, "H", "quantidade", codigoEap, erros);
+        BigDecimal total = numero(totais, "J", "preço total", codigoEap, erros);
         if (erros.size() > errosAntes) {
             return Optional.empty();
         }
 
-        var totalArredondado = total.setScale(2, RoundingMode.HALF_UP);
-        var unitario = quantidade.signum() == 0
+        BigDecimal totalArredondado = total.setScale(2, RoundingMode.HALF_UP);
+        BigDecimal unitario = quantidade.signum() == 0
                 ? BigDecimal.ZERO
                 : totalArredondado.divide(quantidade, 2, RoundingMode.HALF_UP);
         return Optional.of(new ItemPlanilha(
@@ -252,9 +253,9 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     private static Map<String, String> lerCabecalhoAnalitico(List<Linha> linhas) {
         Map<String, String> cabecalho = new HashMap<>();
         for (int i = 0; i + 1 < linhas.size() && i < 10; i++) {
-            for (var celula : linhas.get(i).celulas().entrySet()) {
-                var rotulo = normalizar(celula.getValue());
-                var abaixo = linhas.get(i + 1).valor(celula.getKey());
+            for (Map.Entry<String, String> celula : linhas.get(i).celulas().entrySet()) {
+                String rotulo = normalizar(celula.getValue());
+                String abaixo = linhas.get(i + 1).valor(celula.getKey());
                 if (abaixo.isEmpty()) {
                     continue;
                 }
@@ -276,7 +277,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         int indiceCabecalho = -1;
         Map<Coluna, String> colunas = Map.of();
         for (int i = 0; i < Math.min(linhas.size(), LINHAS_BUSCA_CABECALHO); i++) {
-            var reconhecidas = reconhecerColunas(linhas.get(i));
+            Map<OrcamentoPlanilhaParser.Coluna, String> reconhecidas = reconhecerColunas(linhas.get(i));
             if (reconhecidas.containsKey(Coluna.ITEM) && reconhecidas.containsKey(Coluna.DESCRICAO)) {
                 indiceCabecalho = i;
                 colunas = reconhecidas;
@@ -288,9 +289,9 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
                     + "Item e Descrição, nem os blocos de composição de uma planilha analítica.");
         }
 
-        var linhaCabecalho = linhas.get(indiceCabecalho).numero();
+        int linhaCabecalho = linhas.get(indiceCabecalho).numero();
         List<String> ausentes = new ArrayList<>();
-        for (var obrigatoria : List.of(Coluna.UNIDADE, Coluna.QUANTIDADE)) {
+        for (OrcamentoPlanilhaParser.Coluna obrigatoria : List.of(Coluna.UNIDADE, Coluna.QUANTIDADE)) {
             if (!colunas.containsKey(obrigatoria)) {
                 ausentes.add(obrigatoria.rotulo);
             }
@@ -306,24 +307,24 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
             return new PlanilhaOrcamento(FORMATO_SINTETICO, null, null, List.of(), List.of(), erros);
         }
 
-        var bdi = procurarBdi(linhas.subList(0, indiceCabecalho));
-        var nomeObra = procurarRotulo(linhas.subList(0, indiceCabecalho), "obra");
+        BigDecimal bdi = procurarBdi(linhas.subList(0, indiceCabecalho));
+        String nomeObra = procurarRotulo(linhas.subList(0, indiceCabecalho), "obra");
         List<SecaoPlanilha> secoes = new ArrayList<>();
         List<ItemPlanilha> itens = new ArrayList<>();
 
-        for (var linha : linhas.subList(indiceCabecalho + 1, linhas.size())) {
-            var codigo = linha.valor(colunas.get(Coluna.ITEM));
+        for (OrcamentoPlanilhaParser.Linha linha : linhas.subList(indiceCabecalho + 1, linhas.size())) {
+            String codigo = linha.valor(colunas.get(Coluna.ITEM));
             if (!CODIGO_EAP.matcher(codigo).matches()) {
                 continue; // linhas vazias, subtotais e rodapés
             }
-            var descricao = linha.valor(colunas.get(Coluna.DESCRICAO));
+            String descricao = linha.valor(colunas.get(Coluna.DESCRICAO));
             if (descricao.isEmpty()) {
                 erros.add(ErroImportacao.naLinha(
                         linha.numero(), colunas.get(Coluna.DESCRICAO), "Item %s sem descrição.".formatted(codigo)));
                 continue;
             }
-            var unidade = linha.valor(colunas.get(Coluna.UNIDADE));
-            var quantidadeTexto = linha.valor(colunas.get(Coluna.QUANTIDADE));
+            String unidade = linha.valor(colunas.get(Coluna.UNIDADE));
+            String quantidadeTexto = linha.valor(colunas.get(Coluna.QUANTIDADE));
             if (unidade.isEmpty() && quantidadeTexto.isEmpty()) {
                 secoes.add(new SecaoPlanilha(
                         linha.numero(), codigo, descricao, decimalOuNulo(valorDe(linha, colunas, Coluna.TOTAL))));
@@ -348,16 +349,17 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
             erros.add(ErroImportacao.naLinha(
                     linha.numero(), colunas.get(Coluna.UNIDADE), "Item %s sem unidade.".formatted(codigo)));
         }
-        var quantidade = numero(linha, colunas.get(Coluna.QUANTIDADE), "quantidade", codigo, erros);
-        var unitarioSemBdi = numeroOpcional(linha, colunas.get(Coluna.VALOR_UNITARIO), "valor unitário", codigo, erros);
-        var unitarioComBdi =
+        BigDecimal quantidade = numero(linha, colunas.get(Coluna.QUANTIDADE), "quantidade", codigo, erros);
+        BigDecimal unitarioSemBdi =
+                numeroOpcional(linha, colunas.get(Coluna.VALOR_UNITARIO), "valor unitário", codigo, erros);
+        BigDecimal unitarioComBdi =
                 numeroOpcional(linha, colunas.get(Coluna.VALOR_UNITARIO_BDI), "valor com BDI", codigo, erros);
-        var total = numeroOpcional(linha, colunas.get(Coluna.TOTAL), "total", codigo, erros);
+        BigDecimal total = numeroOpcional(linha, colunas.get(Coluna.TOTAL), "total", codigo, erros);
         if (erros.size() > errosAntes) {
             return Optional.empty();
         }
 
-        var unitario = unitarioComBdi != null ? unitarioComBdi : unitarioSemBdi;
+        BigDecimal unitario = unitarioComBdi != null ? unitarioComBdi : unitarioSemBdi;
         if (unitarioComBdi == null && unitarioSemBdi != null && bdi != null && !colunas.containsKey(Coluna.TOTAL)) {
             unitario = unitarioSemBdi.multiply(BigDecimal.ONE.add(bdi.movePointLeft(2)));
         }
@@ -391,12 +393,12 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
 
     private static Map<Coluna, String> reconhecerColunas(Linha linha) {
         Map<Coluna, String> reconhecidas = new EnumMap<>(Coluna.class);
-        for (var celula : linha.celulas().entrySet()) {
-            var texto = normalizar(celula.getValue());
+        for (Map.Entry<String, String> celula : linha.celulas().entrySet()) {
+            String texto = normalizar(celula.getValue());
             if (texto.isEmpty()) {
                 continue;
             }
-            for (var sinonimo : SINONIMOS.entrySet()) {
+            for (Map.Entry<OrcamentoPlanilhaParser.Coluna, Set<String>> sinonimo : SINONIMOS.entrySet()) {
                 if (sinonimo.getValue().contains(texto)) {
                     reconhecidas.putIfAbsent(sinonimo.getKey(), celula.getKey());
                     break;
@@ -407,29 +409,30 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     }
 
     private static String valorDe(Linha linha, Map<Coluna, String> colunas, Coluna coluna) {
-        var letra = colunas.get(coluna);
+        String letra = colunas.get(coluna);
         return letra == null ? "" : linha.valor(letra);
     }
 
     /** Procura "BDI" antes do cabeçalho: aceita "BDI: 25%", o valor à direita ou logo abaixo do rótulo. */
     private static BigDecimal procurarBdi(List<Linha> linhas) {
         for (int i = 0; i < linhas.size(); i++) {
-            for (var celula : linhas.get(i).celulas().entrySet()) {
-                var texto = celula.getValue();
-                var normalizado = normalizar(texto);
+            for (Map.Entry<String, String> celula : linhas.get(i).celulas().entrySet()) {
+                String texto = celula.getValue();
+                String normalizado = normalizar(texto);
                 if (!normalizado.startsWith("bdi") && !normalizado.startsWith("b d i")) {
                     continue;
                 }
-                var valorNaCelula = texto.contains(":") ? percentual(texto.substring(texto.indexOf(':') + 1)) : null;
+                BigDecimal valorNaCelula =
+                        texto.contains(":") ? percentual(texto.substring(texto.indexOf(':') + 1)) : null;
                 if (valorNaCelula != null) {
                     return valorNaCelula;
                 }
-                var direita = percentual(linhas.get(i).valor(proximaColuna(celula.getKey())));
+                BigDecimal direita = percentual(linhas.get(i).valor(proximaColuna(celula.getKey())));
                 if (direita != null) {
                     return direita;
                 }
                 if (i + 1 < linhas.size()) {
-                    var abaixo = percentual(linhas.get(i + 1).valor(celula.getKey()));
+                    BigDecimal abaixo = percentual(linhas.get(i + 1).valor(celula.getKey()));
                     if (abaixo != null) {
                         return abaixo;
                     }
@@ -440,9 +443,9 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     }
 
     private static String procurarRotulo(List<Linha> linhas, String rotulo) {
-        for (var linha : linhas) {
-            for (var celula : linha.celulas().entrySet()) {
-                var texto = celula.getValue();
+        for (OrcamentoPlanilhaParser.Linha linha : linhas) {
+            for (Map.Entry<String, String> celula : linha.celulas().entrySet()) {
+                String texto = celula.getValue();
                 if (!normalizar(texto).startsWith(rotulo)) {
                     continue;
                 }
@@ -450,7 +453,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
                         && !texto.substring(texto.indexOf(':') + 1).isBlank()) {
                     return texto.substring(texto.indexOf(':') + 1).trim();
                 }
-                var direita = linha.valor(proximaColuna(celula.getKey()));
+                String direita = linha.valor(proximaColuna(celula.getKey()));
                 if (!direita.isEmpty()) {
                     return direita;
                 }
@@ -466,7 +469,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         for (Row row : sheet) {
             Map<String, String> celulas = new HashMap<>();
             for (Cell cell : row) {
-                var texto = texto(cell);
+                String texto = texto(cell);
                 if (!texto.isEmpty()) {
                     celulas.put(CellReference.convertNumToColString(cell.getColumnIndex()), texto);
                 }
@@ -477,7 +480,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     }
 
     private static String texto(Cell cell) {
-        var tipo = cell.getCellType() == CellType.FORMULA ? cell.getCachedFormulaResultType() : cell.getCellType();
+        CellType tipo = cell.getCellType() == CellType.FORMULA ? cell.getCachedFormulaResultType() : cell.getCellType();
         return switch (tipo) {
             case STRING -> cell.getStringCellValue();
             case NUMERIC ->
@@ -491,7 +494,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
 
     private static BigDecimal numero(
             Linha linha, String coluna, String campo, String codigo, List<ErroImportacao> erros) {
-        var texto = linha.valor(coluna);
+        String texto = linha.valor(coluna);
         if (texto.isEmpty()) {
             erros.add(ErroImportacao.naLinha(
                     linha.numero(), coluna, "Item %s: %s não informado(a).".formatted(codigo, campo)));
@@ -505,11 +508,11 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         if (coluna == null) {
             return null;
         }
-        var texto = linha.valor(coluna);
+        String texto = linha.valor(coluna);
         if (texto.isEmpty()) {
             return null;
         }
-        var valor = decimalOuNulo(texto);
+        BigDecimal valor = decimalOuNulo(texto);
         if (valor == null) {
             erros.add(ErroImportacao.naLinha(
                     linha.numero(),
@@ -525,7 +528,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         if (texto == null) {
             return null;
         }
-        var limpo = texto.replace("R$", "")
+        String limpo = texto.replace("R$", "")
                 .replace("%", "")
                 .replace(" ", "")
                 .replace(" ", "")
@@ -544,7 +547,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     }
 
     private static BigDecimal percentual(String texto) {
-        var valor = decimalOuNulo(texto);
+        BigDecimal valor = decimalOuNulo(texto);
         if (valor == null) {
             return null;
         }
@@ -553,7 +556,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     }
 
     private static String normalizar(String texto) {
-        var semAcento = Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
+        String semAcento = Normalizer.normalize(texto, Normalizer.Form.NFD).replaceAll("\\p{M}", "");
         return semAcento.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9]+", " ").trim();
     }
 

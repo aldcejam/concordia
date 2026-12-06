@@ -15,7 +15,9 @@ import br.com.concordia.apps.concordia.services.hot.criacao.FabricaCronogramaObr
 import br.com.concordia.apps.concordia.services.hot.medicao.RegraFinanceiraObra;
 import br.com.concordia.apps.concordia.services.hot.reprogramacao.RecomendacaoCanteiroObra;
 import br.com.concordia.apps.concordia.services.hot.reprogramacao.VerificadorAtrasosObra;
+import br.com.concordia.apps.concordia.services.obra.dtos.EtapaOutput;
 import java.time.ZoneId;
+import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,11 +33,11 @@ class ObraServiceReordenacaoTest {
     @BeforeEach
     void setUp() {
         obraRepository = mock(IObraRepository.class);
-        var empresaRepository = mock(IEmpresaRepository.class);
-        var obraMapper = mock(IObraMapper.class);
-        var deps = mock(IDependenciaRepository.class);
-        var regraProgresso = new RegraFinanceiraObra();
-        var cronograma =
+        IEmpresaRepository empresaRepository = mock(IEmpresaRepository.class);
+        IObraMapper obraMapper = mock(IObraMapper.class);
+        IDependenciaRepository deps = mock(IDependenciaRepository.class);
+        RegraFinanceiraObra regraProgresso = new RegraFinanceiraObra();
+        GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma =
                 new GerenciadorCronograma<>(new FabricaCronogramaObra(empresaRepository), obraRepository, deps);
         obraService = new ObraService(obraRepository, empresaRepository, obraMapper, deps, regraProgresso, cronograma);
         verificadorAtrasos = new VerificadorAtrasosObra(
@@ -53,17 +55,17 @@ class ObraServiceReordenacaoTest {
         UUID idEtapa2 = UUID.randomUUID();
         UUID idEtapa3 = UUID.randomUUID();
 
-        var item1 = new AtividadeObra(obra, "Demolição", "Demolição", null, 1000.0, null, 10);
+        AtividadeObra item1 = new AtividadeObra(obra, "Demolição", "Demolição", null, 1000.0, null, 10);
         ReflectionTestUtils.setField(item1, "id", idEtapa1);
         item1.atualizarDadosOrcamento("Demolição", "1.1", null, null, null, "1.0", "UN", null, null, null, null, null);
         obra.adicionarCronograma(item1, null);
 
-        var item2 = new AtividadeObra(obra, "Alvenaria", "Alvenaria", null, 2000.0, null, 20);
+        AtividadeObra item2 = new AtividadeObra(obra, "Alvenaria", "Alvenaria", null, 2000.0, null, 20);
         ReflectionTestUtils.setField(item2, "id", idEtapa2);
         item2.atualizarDadosOrcamento("Alvenaria", "1.2", null, null, null, "1.0", "UN", null, null, null, null, null);
         obra.adicionarCronograma(item2, null);
 
-        var item3 = new AtividadeObra(obra, "Pintura", "Pintura", null, 3000.0, null, 15);
+        AtividadeObra item3 = new AtividadeObra(obra, "Pintura", "Pintura", null, 3000.0, null, 15);
         ReflectionTestUtils.setField(item3, "id", idEtapa3);
         item3.atualizarDadosOrcamento("Pintura", "1.3", null, null, null, "1.0", "UN", null, null, null, null, null);
         obra.adicionarCronograma(item3, null);
@@ -71,7 +73,7 @@ class ObraServiceReordenacaoTest {
         when(obraRepository.findById(obraId)).thenReturn(Optional.of(obra));
 
         verificadorAtrasos.aplicarAdiantamento(obraId, idEtapa1, idEtapa3);
-        var resultado = obraService.listarEtapas(obraId);
+        List<EtapaOutput> resultado = obraService.listarEtapas(obraId);
 
         assertEquals(3, resultado.size());
         assertEquals("Demolição", resultado.get(0).nome());

@@ -24,13 +24,13 @@ public class EmpresaService {
 
     @Transactional
     public EmpresaOutput criar(EmpresaInput input) {
-        var empresa = mapper.toEntity(input);
+        Empresa empresa = mapper.toEntity(input);
         return mapper.toOutputDto(repository.save(empresa));
     }
 
     @Transactional(readOnly = true)
     public EmpresaOutput consultar(UUID id) {
-        var empresa = repository
+        Empresa empresa = repository
                 .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Empresa com ID %s não foi encontrada".formatted(id)));
         return mapper.toOutputDto(empresa);
@@ -38,14 +38,14 @@ public class EmpresaService {
 
     @Transactional
     public EmpresaOutput atualizar(UUID id, EmpresaInput input) {
-        var empresa = findEmpresa(id);
+        Empresa empresa = findEmpresa(id);
         empresa.atualizar(input.nome(), input.cnpj(), input.razaoSocial());
         return mapper.toOutputDto(empresa);
     }
 
     @Transactional
     public EmpresaOutput atualizarParcial(UUID id, EmpresaInput input) {
-        var empresa = findEmpresa(id);
+        Empresa empresa = findEmpresa(id);
         empresa.atualizarParcial(input.nome(), input.cnpj(), input.razaoSocial());
         return mapper.toOutputDto(empresa);
     }
@@ -60,7 +60,7 @@ public class EmpresaService {
 
     @Transactional(readOnly = true)
     public List<EmpresaOutput> listar() {
-        var empresas = repository.findAll();
+        List<Empresa> empresas = repository.findAll();
         return mapper.toOutputDto(empresas);
     }
 

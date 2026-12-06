@@ -53,14 +53,14 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
         if (obra == null || montagem == null) {
             throw new IllegalStateException("Cabeçalho do projeto deve ser construído antes da árvore de etapas.");
         }
-        var posicao = new int[] {0};
-        for (var raiz : montagem.raizes()) {
+        int[] posicao = new int[] {0};
+        for (PlanilhaSinapiBuilder.No raiz : montagem.raizes()) {
             persistir(obra, raiz, null, List.of(), montagem.resumo().percentualBdi(), posicao);
         }
     }
 
     public static boolean isComposicaoPropria(ItemPlanilha item) {
-        var banco = item.banco() == null ? "" : item.banco().trim().toLowerCase(Locale.ROOT);
+        String banco = item.banco() == null ? "" : item.banco().trim().toLowerCase(Locale.ROOT);
         return banco.isEmpty()
                 || banco.startsWith("própri")
                 || banco.startsWith("propri")
@@ -70,10 +70,11 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
 
     private void persistir(
             ProjetoObra obra, No no, Agrupamento pai, List<String> caminho, BigDecimal bdi, int[] posicao) {
-        var ordem = ++posicao[0] * INTERVALO_POSICAO;
+        double ordem = ++posicao[0] * INTERVALO_POSICAO;
         if (no.item != null) {
-            var item = no.item;
-            var itemSinapi = new AtividadeObra(obra, item.descricao(), item.descricao(), pai, ordem, null, null);
+            ItemPlanilha item = no.item;
+            AtividadeObra itemSinapi =
+                    new AtividadeObra(obra, item.descricao(), item.descricao(), pai, ordem, null, null);
             itemSinapi.atualizarDadosOrcamento(
                     item.descricao(),
                     item.codigoEap(),
@@ -91,12 +92,12 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
             return;
         }
 
-        var secao = new AgrupamentoObra(obra, no.nome, no.codigo, pai, ordem);
+        AgrupamentoObra secao = new AgrupamentoObra(obra, no.nome, no.codigo, pai, ordem);
         obra.adicionarCronograma(secao, pai);
 
-        var caminhoFilhos = new ArrayList<>(caminho);
+        ArrayList<String> caminhoFilhos = new ArrayList<>(caminho);
         caminhoFilhos.add(no.nome);
-        for (var filho : no.filhos) {
+        for (PlanilhaSinapiBuilder.No filho : no.filhos) {
             persistir(obra, filho, secao, caminhoFilhos, bdi, posicao);
         }
     }
@@ -116,15 +117,15 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
         Set<String> codigosUsados = new HashSet<>();
         List<No> raizes = new ArrayList<>();
 
-        for (var secao : planilha.secoes()) {
+        for (SecaoPlanilha secao : planilha.secoes()) {
             if (!codigosUsados.add(secao.codigoEap())) {
                 erros.add(ErroImportacao.naLinha(
                         secao.linha(), "A", "Código EAP %s está duplicado.".formatted(secao.codigoEap())));
                 continue;
             }
-            var no = No.secao(secao);
+            PlanilhaSinapiBuilder.No no = No.secao(secao);
             secoes.put(secao.codigoEap(), no);
-            var pai = ancestral(secao.codigoEap(), secoes);
+            PlanilhaSinapiBuilder.No pai = ancestral(secao.codigoEap(), secoes);
             if (pai == null) {
                 raizes.add(no);
             } else {
@@ -133,7 +134,7 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
         }
 
         int composicoesProprias = 0;
-        for (var item : planilha.itens()) {
+        for (ItemPlanilha item : planilha.itens()) {
             if (!codigosUsados.add(item.codigoEap())) {
                 erros.add(ErroImportacao.naLinha(
                         item.linha(), "A", "Código EAP %s está duplicado.".formatted(item.codigoEap())));
@@ -141,11 +142,11 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
             }
             validarValores(item, erros);
 
-            var no = No.item(item);
+            PlanilhaSinapiBuilder.No no = No.item(item);
             if (isComposicaoPropria(item)) {
                 composicoesProprias++;
             }
-            var pai = ancestral(item.codigoEap(), secoes);
+            PlanilhaSinapiBuilder.No pai = ancestral(item.codigoEap(), secoes);
             if (pai == null) {
                 avisos.add("Item %s (linha %d) não pertence a nenhuma macroetapa da planilha."
                         .formatted(item.codigoEap(), item.linha()));
@@ -155,8 +156,8 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
             }
         }
 
-        var totalComBdi = raizes.stream().map(No::somarTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
-        var totalSemBdi = planilha.itens().stream()
+        BigDecimal totalComBdi = raizes.stream().map(No::somarTotal).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal totalSemBdi = planilha.itens().stream()
                 .map(item -> valorSemBdi(item, planilha.percentualBdi()))
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
@@ -167,15 +168,15 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
                     .formatted(composicoesProprias));
         }
 
-        var eap = raizes.stream().map(No::paraResumo).toList();
-        var somaPesos = eap.stream()
+        List<NoEapResumo> eap = raizes.stream().map(No::paraResumo).toList();
+        BigDecimal somaPesos = eap.stream()
                 .map(NoEapResumo::pesoPercentual)
                 .reduce(BigDecimal.ZERO, BigDecimal::add)
                 .setScale(2, RoundingMode.HALF_UP);
         int macroetapas = (int) raizes.stream().filter(no -> no.item == null).count();
         int subetapas = secoes.size() - macroetapas;
 
-        var resumo = new ResumoImportacao(
+        ResumoImportacao resumo = new ResumoImportacao(
                 planilha.formato(),
                 planilha.nomeObra(),
                 planilha.percentualBdi(),
@@ -207,7 +208,7 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
         if (secao.valorInformado == null) {
             return;
         }
-        var diferenca = secao.valorInformado.subtract(secao.valorTotal).abs();
+        BigDecimal diferenca = secao.valorInformado.subtract(secao.valorTotal).abs();
         if (diferenca.compareTo(TOLERANCIA_TOTAL_SECAO) > 0) {
             avisos.add("Seção %s: total informado na planilha (R$ %s) difere da soma dos itens (R$ %s)."
                     .formatted(
@@ -221,7 +222,7 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
         if (item.valorUnitarioBase() != null && item.quantidade() != null) {
             return item.valorUnitarioBase().multiply(item.quantidade());
         }
-        var total = item.valorTotal() == null ? BigDecimal.ZERO : item.valorTotal();
+        BigDecimal total = item.valorTotal() == null ? BigDecimal.ZERO : item.valorTotal();
         if (bdi == null) {
             return total;
         }
@@ -229,10 +230,10 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
     }
 
     private static No ancestral(String codigo, Map<String, No> secoes) {
-        var atual = codigo;
+        String atual = codigo;
         while (atual.contains(".")) {
             atual = atual.substring(0, atual.lastIndexOf('.'));
-            var encontrada = secoes.get(atual);
+            PlanilhaSinapiBuilder.No encontrada = secoes.get(atual);
             if (encontrada != null) {
                 return encontrada;
             }
@@ -265,7 +266,7 @@ public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
         }
 
         static No item(ItemPlanilha item) {
-            var banco = item.banco() == null || item.banco().isBlank() ? COMPOSICAO_PROPRIA : item.banco();
+            String banco = item.banco() == null || item.banco().isBlank() ? COMPOSICAO_PROPRIA : item.banco();
             return new No(item.codigoEap(), item.descricao(), item, banco, null);
         }
 

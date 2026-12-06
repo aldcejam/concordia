@@ -51,12 +51,11 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade> {
             UUID projetoId, String nome, @Nullable String codigo, @Nullable UUID paiId, @Nullable Double posicao) {
         P projeto = carregar(projetoId);
         Agrupamento pai = localizarGrupoPai(projeto, paiId);
-        var grupo = fabrica.criarGrupo(projeto, nome, codigo, pai, posicao);
+        Agrupamento grupo = fabrica.criarGrupo(projeto, nome, codigo, pai, posicao);
         return anexar(projeto, grupo, pai);
     }
 
-    public void moverCronograma(
-            Cronograma cronograma, @Nullable Cronograma referencia, Double novaPosicao) {
+    public void moverCronograma(Cronograma cronograma, @Nullable Cronograma referencia, Double novaPosicao) {
         cronograma.moverParaLogoApos(referencia, novaPosicao);
     }
 
@@ -74,7 +73,8 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade> {
             TipoDependencia tipo,
             int desfasamentoDias,
             boolean obrigatoria) {
-        var dependencia = new Dependencia(projeto, predecessora, sucessora, tipo, desfasamentoDias, obrigatoria);
+        Dependencia dependencia =
+                new Dependencia(projeto, predecessora, sucessora, tipo, desfasamentoDias, obrigatoria);
         return dependenciaRepository != null ? dependenciaRepository.save(dependencia) : dependencia;
     }
 
@@ -89,7 +89,7 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade> {
         if (paiId == null) {
             return null;
         }
-        var cronograma = projeto.getCronogramas().stream()
+        Cronograma cronograma = projeto.getCronogramas().stream()
                 .filter(c -> c.getId().equals(paiId))
                 .findFirst()
                 .orElseThrow(() -> new EntityNotFoundException(

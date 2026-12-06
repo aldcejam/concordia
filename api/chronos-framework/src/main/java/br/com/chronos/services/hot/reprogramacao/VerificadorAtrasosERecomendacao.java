@@ -5,6 +5,7 @@ import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.dtos.ContextoAtraso;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
+import br.com.chronos.services.hot.reprogramacao.dtos.ResultadoRecomendacao;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.List;
 import java.util.UUID;
@@ -23,7 +24,9 @@ public abstract class VerificadorAtrasosERecomendacao<A extends Atividade> {
     }
 
     protected VerificadorAtrasosERecomendacao(
-            IRegraRecomendacaoAdiantamento<A> regraRecomendacao, GerenciadorDependencias dependencias, TransactionOperations tx) {
+            IRegraRecomendacaoAdiantamento<A> regraRecomendacao,
+            GerenciadorDependencias dependencias,
+            TransactionOperations tx) {
         this.regraRecomendacao = regraRecomendacao;
         this.dependencias = dependencias;
         this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
@@ -57,7 +60,7 @@ public abstract class VerificadorAtrasosERecomendacao<A extends Atividade> {
                     List.of());
         }
 
-        var recomendacao = regraRecomendacao.recomendar(atrasada, livres, ctx);
+        ResultadoRecomendacao recomendacao = regraRecomendacao.recomendar(atrasada, livres, ctx);
         return new PlanoReprogramacao(
                 atrasada.getId(),
                 codigoAtrasada,

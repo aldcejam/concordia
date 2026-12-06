@@ -70,7 +70,7 @@ public abstract class Atividade extends Cronograma {
             String observacao,
             String motivoAtraso,
             Integer diasAtraso) {
-        var medicao =
+        Medicao medicao =
                 new Medicao(this, percentualExecutado, quantidadeExecutada, observacao, motivoAtraso, diasAtraso);
         medicoes.add(medicao);
         return medicao;
@@ -81,7 +81,7 @@ public abstract class Atividade extends Cronograma {
             return false;
         }
         if (!medicoes.isEmpty()) {
-            var ultima = medicoes.get(medicoes.size() - 1);
+            Medicao ultima = medicoes.get(medicoes.size() - 1);
             if (ultima.getDiasAtraso() != null && ultima.getDiasAtraso() > 0) {
                 return true;
             }

@@ -47,15 +47,16 @@ public class EapCsvBuilder extends ImportacaoObraBuilder {
         }
         Map<String, Agrupamento> grupos = new HashMap<>();
         int posicao = 0;
-        for (var linha : linhas) {
-            var pai = grupos.get(numeroDoPai(linha.item()));
+        for (LinhaImportacao linha : linhas) {
+            Agrupamento pai = grupos.get(numeroDoPai(linha.item()));
             double ordem = ++posicao * INTERVALO_POSICAO;
             if (linha.isAgrupamento()) {
-                var grupo = new AgrupamentoObra(obra, linha.descricao(), linha.item(), pai, ordem);
+                AgrupamentoObra grupo = new AgrupamentoObra(obra, linha.descricao(), linha.item(), pai, ordem);
                 obra.adicionarCronograma(grupo, pai);
                 grupos.put(linha.item(), grupo);
             } else {
-                var item = new AtividadeObra(obra, linha.descricao(), linha.descricao(), pai, ordem, null, null);
+                AtividadeObra item =
+                        new AtividadeObra(obra, linha.descricao(), linha.descricao(), pai, ordem, null, null);
                 item.atualizarDadosOrcamento(
                         linha.descricao(),
                         linha.item(),
@@ -86,18 +87,18 @@ public class EapCsvBuilder extends ImportacaoObraBuilder {
         if (linhas.isEmpty()) {
             erros.add(ErroImportacao.geral("Nenhuma linha da EAP foi encontrada no arquivo."));
         }
-        for (var linha : linhas) {
+        for (LinhaImportacao linha : linhas) {
             if (porNumero.containsKey(linha.item())) {
                 erros.add(ErroImportacao.naLinha(
                         linha.numeroLinha(), "item", "Item %s está duplicado.".formatted(linha.item())));
                 continue;
             }
-            var no = new Linha(linha);
-            var numeroPai = numeroDoPai(linha.item());
+            EapCsvBuilder.Linha no = new Linha(linha);
+            String numeroPai = numeroDoPai(linha.item());
             if (numeroPai == null) {
                 raizes.add(no);
             } else {
-                var pai = porNumero.get(numeroPai);
+                EapCsvBuilder.Linha pai = porNumero.get(numeroPai);
                 if (pai == null) {
                     erros.add(ErroImportacao.naLinha(
                             linha.numeroLinha(),
@@ -126,7 +127,7 @@ public class EapCsvBuilder extends ImportacaoObraBuilder {
             }
         }
 
-        var eap = raizes.stream().map(Linha::paraResumo).toList();
+        List<NoEapResumo> eap = raizes.stream().map(Linha::paraResumo).toList();
         return new ResumoImportacao(
                 FORMATO,
                 null,

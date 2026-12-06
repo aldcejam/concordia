@@ -5,8 +5,10 @@ import br.com.concordia.apps.concordia.infra.controllers.empresa.dtos.EmpresaReq
 import br.com.concordia.apps.concordia.infra.controllers.empresa.dtos.EmpresaResponse;
 import br.com.concordia.apps.concordia.infra.controllers.empresa.mappers.IEmpresaInfraMapper;
 import br.com.concordia.apps.concordia.services.empresa.EmpresaService;
+import br.com.concordia.apps.concordia.services.empresa.dtos.EmpresaOutput;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
+import java.net.URI;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.ResponseEntity;
@@ -37,9 +39,9 @@ public class EmpresaController {
     @PostMapping
     public ResponseEntity<EmpresaResponse> criar(
             @RequestBody @Valid EmpresaRequest request, UriComponentsBuilder uriBuilder) {
-        var output = service.criar(mapper.toInputDto(request));
+        EmpresaOutput output = service.criar(mapper.toInputDto(request));
 
-        var uri = uriBuilder
+        URI uri = uriBuilder
                 .path("/api/empresas/{id}")
                 .buildAndExpand(output.id())
                 .encode()

@@ -18,7 +18,7 @@ public final class RegraLiberacao {
      * </ul>
      */
     public static boolean estaSatisfeita(TipoDependencia tipo, BigDecimal percentualPredecessora) {
-        var percentual = percentualPredecessora == null ? BigDecimal.ZERO : percentualPredecessora;
+        BigDecimal percentual = percentualPredecessora == null ? BigDecimal.ZERO : percentualPredecessora;
         return switch (tipo) {
             case FI -> percentual.compareTo(CONCLUIDO) >= 0;
             case II -> percentual.signum() > 0;

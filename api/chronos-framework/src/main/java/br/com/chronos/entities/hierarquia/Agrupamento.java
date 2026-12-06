@@ -1,5 +1,6 @@
 package br.com.chronos.entities.hierarquia;
 
+import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
@@ -10,8 +11,6 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.ArrayList;
 import java.util.List;
-
-import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -73,7 +72,7 @@ public abstract class Agrupamento extends Cronograma {
         }
         BigDecimal somaPesos = BigDecimal.ZERO;
         BigDecimal somaPonderada = BigDecimal.ZERO;
-        for (var filho : filhos) {
+        for (Cronograma filho : filhos) {
             BigDecimal pesoFilho = filho.calcularPeso(regra);
             BigDecimal progressoFilho = filho.calcularProgresso(regra);
             if (pesoFilho != null && pesoFilho.signum() > 0) {
@@ -84,7 +83,8 @@ public abstract class Agrupamento extends Cronograma {
         if (somaPesos.signum() > 0) {
             return somaPonderada.divide(somaPesos, 4, RoundingMode.HALF_UP);
         }
-        BigDecimal somaSimples = filhos.stream().map(f -> f.calcularProgresso(regra)).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal somaSimples =
+                filhos.stream().map(f -> f.calcularProgresso(regra)).reduce(BigDecimal.ZERO, BigDecimal::add);
         return somaSimples.divide(BigDecimal.valueOf(filhos.size()), 4, RoundingMode.HALF_UP);
     }
 

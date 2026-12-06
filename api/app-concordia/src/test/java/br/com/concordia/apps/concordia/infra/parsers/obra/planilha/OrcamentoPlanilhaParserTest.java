@@ -5,14 +5,19 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ItemPlanilha;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.PlanilhaOrcamento;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.SecaoPlanilha;
 import java.io.ByteArrayInputStream;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.apache.poi.xssf.usermodel.XSSFCell;
+import org.apache.poi.xssf.usermodel.XSSFRow;
+import org.apache.poi.xssf.usermodel.XSSFSheet;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Test;
 
@@ -25,8 +30,8 @@ class OrcamentoPlanilhaParserTest {
     void leAPlanilhaAnaliticaDeExemploDoRepositorio() throws IOException {
         assumeTrue(Files.exists(PLANILHA_EXEMPLO), "planilha de exemplo disponível apenas no repositório completo");
 
-        try (var conteudo = Files.newInputStream(PLANILHA_EXEMPLO)) {
-            var planilha = parser.ler(conteudo);
+        try (InputStream conteudo = Files.newInputStream(PLANILHA_EXEMPLO)) {
+            PlanilhaOrcamento planilha = parser.ler(conteudo);
 
             assertThat(planilha.erros()).isEmpty();
             assertThat(planilha.formato()).isEqualTo(OrcamentoPlanilhaParser.FORMATO_ANALITICO);
@@ -35,7 +40,7 @@ class OrcamentoPlanilhaParserTest {
             assertThat(planilha.itens()).hasSize(160);
             assertThat(planilha.secoes()).extracting(SecaoPlanilha::codigoEap).contains("1", "1.1");
 
-            var placa = planilha.itens().get(0);
+            ItemPlanilha placa = planilha.itens().get(0);
             assertThat(placa.codigoEap()).isEqualTo("1.1.1");
             assertThat(placa.codigoComposicao()).isEqualTo("103689");
             assertThat(placa.banco()).isEqualTo("SINAPI");
@@ -47,7 +52,7 @@ class OrcamentoPlanilhaParserTest {
 
     @Test
     void leBlocoAnaliticoMinimo() {
-        var planilha = parser.ler(xlsx(new String[][] {
+        PlanilhaOrcamento planilha = parser.ler(xlsx(new String[][] {
             {"", "", "", "Obra", "", "", "B.D.I."},
             {"", "", "", "ESCOLA MODELO", "", "", "25,00%"},
             {"1", "", "", "SERVIÇOS PRELIMINARES", "", "", "", "", "", "1000"},
@@ -69,7 +74,7 @@ class OrcamentoPlanilhaParserTest {
 
     @Test
     void relataQuantidadeMalFormatadaComLinhaEColuna() {
-        var planilha = parser.ler(xlsx(new String[][] {
+        PlanilhaOrcamento planilha = parser.ler(xlsx(new String[][] {
             {"1", "", "", "SERVIÇOS PRELIMINARES"},
             {"1.1", "Código", "Banco", "Descrição", "Tipo", "", "Und", "Quant.", "Valor Unit", "Total"},
             {"Composição", "SERV01", "SINAPI", "LOCAÇÃO DA OBRA", "SERP", "", "m²", "1", "80", "80"},
@@ -86,7 +91,7 @@ class OrcamentoPlanilhaParserTest {
 
     @Test
     void leSinteticaComCabecalhosSinonimosEIgnoraRodape() {
-        var planilha = parser.ler(xlsx(new String[][] {
+        PlanilhaOrcamento planilha = parser.ler(xlsx(new String[][] {
             {"Obra:", "PRAÇA CENTRAL"},
             {"BDI: 20%"},
             {},
@@ -103,7 +108,7 @@ class OrcamentoPlanilhaParserTest {
         assertThat(planilha.percentualBdi()).isEqualByComparingTo("20");
         assertThat(planilha.secoes()).extracting(SecaoPlanilha::codigoEap).containsExactly("1");
         assertThat(planilha.itens()).extracting(ItemPlanilha::codigoEap).containsExactly("1.1", "1.2");
-        var calcada = planilha.itens().get(0);
+        ItemPlanilha calcada = planilha.itens().get(0);
         assertThat(calcada.valorUnitario()).isEqualByComparingTo("30");
         assertThat(calcada.valorUnitarioBase()).isEqualByComparingTo("25");
         assertThat(calcada.valorTotal()).isEqualByComparingTo(new BigDecimal("3000"));
@@ -112,7 +117,7 @@ class OrcamentoPlanilhaParserTest {
 
     @Test
     void relataColunasObrigatoriasAusentes() {
-        var planilha = parser.ler(xlsx(new String[][] {
+        PlanilhaOrcamento planilha = parser.ler(xlsx(new String[][] {
             {"Item", "Descrição", "Valor Unitário"},
             {"1.1", "CALÇADA", "25"},
         }));
@@ -124,7 +129,8 @@ class OrcamentoPlanilhaParserTest {
 
     @Test
     void rejeitaArquivoQueNaoEPlanilha() {
-        var planilha = parser.ler(new ByteArrayInputStream("item;descricao".getBytes(StandardCharsets.UTF_8)));
+        PlanilhaOrcamento planilha =
+                parser.ler(new ByteArrayInputStream("item;descricao".getBytes(StandardCharsets.UTF_8)));
 
         assertThat(planilha.erros())
                 .extracting(ErroImportacao::mensagem)
@@ -135,7 +141,7 @@ class OrcamentoPlanilhaParserTest {
 
     @Test
     void rejeitaPlanilhaSemCabecalhoReconhecido() {
-        var planilha = parser.ler(xlsx(new String[][] {{"foo", "bar"}, {"1", "2"}}));
+        PlanilhaOrcamento planilha = parser.ler(xlsx(new String[][] {{"foo", "bar"}, {"1", "2"}}));
 
         assertThat(planilha.erros())
                 .extracting(ErroImportacao::mensagem)
@@ -154,17 +160,17 @@ class OrcamentoPlanilhaParserTest {
 
     /** Monta um .xlsx em memória; textos numéricos viram células numéricas, como no Excel. */
     private static ByteArrayInputStream xlsx(String[][] linhas) {
-        try (var workbook = new XSSFWorkbook();
-                var saida = new ByteArrayOutputStream()) {
-            var sheet = workbook.createSheet("Orçamento");
+        try (XSSFWorkbook workbook = new XSSFWorkbook();
+                ByteArrayOutputStream saida = new ByteArrayOutputStream()) {
+            XSSFSheet sheet = workbook.createSheet("Orçamento");
             for (int i = 0; i < linhas.length; i++) {
-                var row = sheet.createRow(i);
+                XSSFRow row = sheet.createRow(i);
                 for (int j = 0; j < linhas[i].length; j++) {
-                    var valor = linhas[i][j];
+                    String valor = linhas[i][j];
                     if (valor.isEmpty()) {
                         continue;
                     }
-                    var cell = row.createCell(j);
+                    XSSFCell cell = row.createCell(j);
                     if (valor.matches("-?\\d+(\\.\\d+)?") && !valor.contains(".") && j > 0) {
                         cell.setCellValue(Double.parseDouble(valor));
                     } else {

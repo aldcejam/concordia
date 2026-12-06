@@ -65,9 +65,9 @@ public class ProjetoSoftwareService {
     /** Importa um backlog: o Director conduz o BacklogJsonBuilder e as dependências são gravadas após o projeto. */
     @Transactional
     public ImportacaoBacklogOutput importarBacklog(BacklogImportado backlog) {
-        var builder = new BacklogJsonBuilder(backlog);
-        var projeto = (ProjetoDevFlow) director.construirCronograma(builder);
-        var salvo = repository.save(projeto);
+        BacklogJsonBuilder builder = new BacklogJsonBuilder(backlog);
+        ProjetoDevFlow projeto = (ProjetoDevFlow) director.construirCronograma(builder);
+        ProjetoDevFlow salvo = repository.save(projeto);
         builder.getDependencias().forEach(dependenciaRepository::save);
         return new ImportacaoBacklogOutput(
                 salvo.getId(),
@@ -87,7 +87,7 @@ public class ProjetoSoftwareService {
 
     @Transactional
     public EpicoOutput criarEpico(UUID projetoId, EpicoInput input) {
-        var epico = (AgrupamentoDevFlow)
+        AgrupamentoDevFlow epico = (AgrupamentoDevFlow)
                 cronograma.criarGrupo(projetoId, input.nome(), input.chave(), null, input.posicao());
         epico.definirObjetivo(input.objetivo());
         return toOutput(epico);
@@ -103,24 +103,24 @@ public class ProjetoSoftwareService {
 
     @Transactional
     public UserStoryOutput criarItem(UUID projetoId, UserStoryInput input) {
-        var item = cronograma.adicionarAtividade(projetoId, input, input.idEpico());
+        AtividadeDevFlow item = cronograma.adicionarAtividade(projetoId, input, input.idEpico());
         return toOutput(item, (ProjetoDevFlow) item.getProjeto());
     }
 
     public List<UserStoryOutput> listarItens(UUID projetoId) {
-        var projeto = obter(projetoId);
+        ProjetoDevFlow projeto = obter(projetoId);
         return projeto.getItensBacklog().stream().map(i -> toOutput(i, projeto)).toList();
     }
 
     public UserStoryOutput consultarItem(UUID projetoId, UUID itemId) {
-        var projeto = obter(projetoId);
+        ProjetoDevFlow projeto = obter(projetoId);
         return toOutput(obterItem(projeto, itemId), projeto);
     }
 
     @Transactional
     public UserStoryOutput atualizarCriterios(UUID projetoId, UUID itemId, boolean atendidos) {
-        var projeto = obter(projetoId);
-        var item = obterItem(projeto, itemId);
+        ProjetoDevFlow projeto = obter(projetoId);
+        AtividadeDevFlow item = obterItem(projeto, itemId);
         item.marcarCriterios(atendidos);
         repository.save(projeto);
         return toOutput(item, projeto);
@@ -128,10 +128,10 @@ public class ProjetoSoftwareService {
 
     @Transactional
     public DependenciaBacklogOutput criarDependencia(UUID projetoId, DependenciaBacklogInput input) {
-        var projeto = obter(projetoId);
-        var predecessora = obterItem(projeto, input.idPredecessora());
-        var sucessora = obterItem(projeto, input.idSucessora());
-        var existentes = dependenciaRepository.findByProjetoId(projetoId);
+        ProjetoDevFlow projeto = obter(projetoId);
+        AtividadeDevFlow predecessora = obterItem(projeto, input.idPredecessora());
+        AtividadeDevFlow sucessora = obterItem(projeto, input.idSucessora());
+        List<Dependencia> existentes = dependenciaRepository.findByProjetoId(projetoId);
         boolean duplicada = existentes.stream()
                 .anyMatch(d -> d.getPredecessora().getId().equals(predecessora.getId())
                         && d.getSucessora().getId().equals(sucessora.getId()));
@@ -139,7 +139,7 @@ public class ProjetoSoftwareService {
             throw new ConflitoException(
                     "%s já depende de %s.".formatted(sucessora.getCodigo(), predecessora.getCodigo()));
         }
-        var grafo = new GrafoDependencias(existentes.stream()
+        GrafoDependencias grafo = new GrafoDependencias(existentes.stream()
                 .map(d -> new GrafoDependencias.Aresta(
                         d.getPredecessora().getId(), d.getSucessora().getId()))
                 .toList());
@@ -147,7 +147,7 @@ public class ProjetoSoftwareService {
             throw new ConflitoException("Dependência recusada: %s → %s fecharia um ciclo no backlog."
                     .formatted(predecessora.getCodigo(), sucessora.getCodigo()));
         });
-        var dependencia = cronograma.cadastrarDependencia(
+        Dependencia dependencia = cronograma.cadastrarDependencia(
                 projeto,
                 predecessora,
                 sucessora,

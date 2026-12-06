@@ -4,6 +4,7 @@ import br.com.concordia.apps.concordia.port.IImportacaoObraParser;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ConteudoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
 import java.io.IOException;
+import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.util.List;
 import java.util.Locale;
@@ -23,10 +24,10 @@ public class LeitorArquivoImportacao {
     }
 
     public ConteudoImportacao ler(ArquivoImportacao arquivo) {
-        var parser = parserPara(arquivo.nome())
+        IImportacaoObraParser parser = parserPara(arquivo.nome())
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Formato de arquivo não suportado: envie um arquivo %s.".formatted(extensoesAceitas())));
-        try (var conteudo = arquivo.conteudo()) {
+        try (InputStream conteudo = arquivo.conteudo()) {
             return parser.ler(conteudo);
         } catch (IOException e) {
             throw new UncheckedIOException("Não foi possível ler o arquivo enviado.", e);
@@ -34,14 +35,15 @@ public class LeitorArquivoImportacao {
     }
 
     private Optional<IImportacaoObraParser> parserPara(String nome) {
-        var minusculo = nome.toLowerCase(Locale.ROOT);
+        String minusculo = nome.toLowerCase(Locale.ROOT);
         return parsers.stream()
                 .filter(parser -> parser.extensoes().stream().anyMatch(minusculo::endsWith))
                 .findFirst();
     }
 
     private String extensoesAceitas() {
-        var extensoes = parsers.stream().flatMap(p -> p.extensoes().stream()).toList();
+        List<String> extensoes =
+                parsers.stream().flatMap(p -> p.extensoes().stream()).toList();
         if (extensoes.size() <= 1) {
             return String.join("", extensoes);
         }

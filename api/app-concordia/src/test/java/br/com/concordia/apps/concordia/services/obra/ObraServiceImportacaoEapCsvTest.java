@@ -16,8 +16,10 @@ import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.LinhaImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.NoEapResumo;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ResumoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.ResultadoImportacao;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.time.ZoneId;
@@ -66,18 +68,18 @@ class ObraServiceImportacaoEapCsvTest {
     void criaObraComAEapPelaNumeracao() {
         lidas = exemplo();
 
-        var resultado = service.importar(csv(), DADOS);
+        ResultadoImportacao resultado = service.importar(csv(), DADOS);
 
-        var obra = salvas.getFirst();
+        ProjetoObra obra = salvas.getFirst();
         assertThat(resultado.descricaoObra()).isEqualTo("Obra do CSV");
         assertThat(resultado.resumo().formato()).isEqualTo(EapCsvBuilder.FORMATO);
         assertThat(obra.getCronogramas())
                 .extracting(Cronograma::getNome)
                 .containsExactly("SERVIÇOS PRELIMINARES", "CANTEIRO", "PLACA", "INSTALAÇÕES");
 
-        var raiz = (Agrupamento) obra.getCronogramas().get(0);
-        var canteiro = (Agrupamento) obra.getCronogramas().get(1);
-        var placa = (AtividadeObra) obra.getCronogramas().get(2);
+        Agrupamento raiz = (Agrupamento) obra.getCronogramas().get(0);
+        Agrupamento canteiro = (Agrupamento) obra.getCronogramas().get(1);
+        AtividadeObra placa = (AtividadeObra) obra.getCronogramas().get(2);
         assertThat(raiz.getPai()).isNull();
         assertThat(canteiro.getPai()).isSameAs(raiz);
         assertThat(placa.getPai()).isSameAs(canteiro);
@@ -90,7 +92,7 @@ class ObraServiceImportacaoEapCsvTest {
     void preVisualizaSemPersistir() {
         lidas = exemplo();
 
-        var resumo = service.resumir(csv());
+        ResumoImportacao resumo = service.resumir(csv());
 
         assertThat(resumo.valida()).isTrue();
         assertThat(resumo.totalItens()).isEqualTo(1);
@@ -117,7 +119,8 @@ class ObraServiceImportacaoEapCsvTest {
     @Test
     void exigeDescricaoPorqueOCsvNaoTemNomeDaObra() {
         lidas = exemplo();
-        var semDescricao = new DadosObraImportacao(null, UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
+        DadosObraImportacao semDescricao =
+                new DadosObraImportacao(null, UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
 
         assertThatThrownBy(() -> service.importar(csv(), semDescricao))
                 .isInstanceOfSatisfying(

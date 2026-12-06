@@ -12,8 +12,8 @@ import br.com.chronos.services.hot.importacao.ICronogramaBuilder;
 import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
 import br.com.chronos.services.hot.medicao.GerenciadorMedicoes;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
+import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
-
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -23,6 +23,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 import org.springframework.test.util.ReflectionTestUtils;
@@ -31,14 +34,16 @@ class ChronosFrameworkTest {
 
     @Test
     void agrupamentoCalculaMediaPonderadaEPropagaAvancoAscendente() {
-        var projeto = new Projeto("Projeto Composite") {};
-        var macro = new Agrupamento(projeto, "Macro", "1", null, 1000.0) {};
-        var sub = new Agrupamento(projeto, "Sub", "1.1", macro, 2000.0) {};
+        Projeto projeto = new Projeto("Projeto Composite") {};
+        Agrupamento macro = new Agrupamento(projeto, "Macro", "1", null, 1000.0) {};
+        Agrupamento sub = new Agrupamento(projeto, "Sub", "1.1", macro, 2000.0) {};
         projeto.adicionarCronograma(macro, null);
         projeto.adicionarCronograma(sub, macro);
 
-        var e1 = novaAtividadeComPeso(projeto, "Atividade 1", sub, 3000.0, new BigDecimal("75"));
-        var e2 = novaAtividadeComPeso(projeto, "Atividade 2", sub, 4000.0, new BigDecimal("25"));
+        ChronosFrameworkTest.AtividadePonderada e1 =
+                novaAtividadeComPeso(projeto, "Atividade 1", sub, 3000.0, new BigDecimal("75"));
+        ChronosFrameworkTest.AtividadePonderada e2 =
+                novaAtividadeComPeso(projeto, "Atividade 2", sub, 4000.0, new BigDecimal("25"));
         projeto.adicionarCronograma(e1, sub);
         projeto.adicionarCronograma(e2, sub);
 
@@ -70,20 +75,19 @@ class ChronosFrameworkTest {
 
     @Test
     void gerenciadorMedicoesComStrategyFakeExecutaInversaoDeControleEHook() {
-        var projetoId = UUID.randomUUID();
-        var atividadeId = UUID.randomUUID();
-        var projeto = new Projeto("Projeto Genérico") {};
+        UUID projetoId = UUID.randomUUID();
+        UUID atividadeId = UUID.randomUUID();
+        Projeto projeto = new Projeto("Projeto Genérico") {};
         ReflectionTestUtils.setField(projeto, "id", projetoId);
 
-        var atividade =
-                new Atividade(
-                        projeto,
-                        "Capítulo 1",
-                        "Capítulo 1",
-                        null,
-                        1000.0,
-                        OffsetDateTime.now().minusDays(10),
-                        5) {};
+        Atividade atividade = new Atividade(
+                projeto,
+                "Capítulo 1",
+                "Capítulo 1",
+                null,
+                1000.0,
+                OffsetDateTime.now().minusDays(10),
+                5) {};
         ReflectionTestUtils.setField(atividade, "id", atividadeId);
         projeto.adicionarCronograma(atividade, null);
 
@@ -102,9 +106,9 @@ class ChronosFrameworkTest {
             }
         };
 
-        var hookChamado = new AtomicBoolean(false);
-        var salvou = new AtomicBoolean(false);
-        var gerenciador =
+        AtomicBoolean hookChamado = new AtomicBoolean(false);
+        AtomicBoolean salvou = new AtomicBoolean(false);
+        GerenciadorMedicoes<Atividade> gerenciador =
                 new GerenciadorMedicoes<>(
                         regraFake, new GerenciadorDependencias(Mockito.mock(IDependenciaRepository.class))) {
                     @Override
@@ -123,7 +127,7 @@ class ChronosFrameworkTest {
                     }
                 };
 
-        var comprovante = gerenciador.registrarMedicao(
+        ComprovanteMedicao comprovante = gerenciador.registrarMedicao(
                 projetoId, atividadeId, new MedicaoInput(BigDecimal.ZERO, new BigDecimal("4"), null, "Atraso", 2));
 
         assertThat(comprovante.percentualExecutado()).isEqualByComparingTo("40");
@@ -159,7 +163,7 @@ class ChronosFrameworkTest {
             }
         };
 
-        var resultado = new ImportadorCronogramaDirector().construirCronograma(builder);
+        Projeto resultado = new ImportadorCronogramaDirector().construirCronograma(builder);
 
         assertThat(resultado).isSameAs(produto);
         assertThat(passos).containsExactly("cabecalho", "arvore", "dependencias", "produto");
@@ -169,8 +173,8 @@ class ChronosFrameworkTest {
     void frameworkChronosNaoDependeDasAplicacoes() throws IOException {
         Path chronosRoot = Path.of("src/main/java/br/com/chronos");
         assertThat(chronosRoot).exists();
-        var importDoProjeto = java.util.regex.Pattern.compile("(?m)^import\\s+(static\\s+)?(br\\.com\\.[\\w.]+)");
-        try (var paths = Files.walk(chronosRoot)) {
+        Pattern importDoProjeto = java.util.regex.Pattern.compile("(?m)^import\\s+(static\\s+)?(br\\.com\\.[\\w.]+)");
+        try (Stream<Path> paths = Files.walk(chronosRoot)) {
             List<Path> arquivosJava =
                     paths.filter(p -> p.toString().endsWith(".java")).toList();
             assertThat(arquivosJava).isNotEmpty();
@@ -179,7 +183,7 @@ class ChronosFrameworkTest {
                 assertThat(conteudo)
                         .as("Arquivo do framework %s deve declarar um pacote br.com.chronos", arquivo)
                         .containsPattern("(?m)^package\\s+br\\.com\\.chronos(\\.|;)");
-                var m = importDoProjeto.matcher(conteudo);
+                Matcher m = importDoProjeto.matcher(conteudo);
                 while (m.find()) {
                     assertThat(m.group(2))
                             .as("Arquivo do framework %s só pode importar o próprio framework", arquivo)
@@ -192,13 +196,13 @@ class ChronosFrameworkTest {
     @Test
     void hierarquiaDoCronogramaNoFrameworkSoTemClassesAbstratas() throws IOException {
         Path chronosRoot = Path.of("src/main/java/br/com/chronos");
-        var heranca = java.util.regex.Pattern.compile(
-                "class\\s+(\\w+)\\s+extends\\s+(Cronograma|Agrupamento|Atividade)\\b");
-        try (var paths = Files.walk(chronosRoot)) {
+        Pattern heranca =
+                java.util.regex.Pattern.compile("class\\s+(\\w+)\\s+extends\\s+(Cronograma|Agrupamento|Atividade)\\b");
+        try (Stream<Path> paths = Files.walk(chronosRoot)) {
             for (Path arquivo :
                     paths.filter(p -> p.toString().endsWith(".java")).toList()) {
                 String conteudo = Files.readString(arquivo);
-                var m = heranca.matcher(conteudo);
+                Matcher m = heranca.matcher(conteudo);
                 while (m.find()) {
                     assertThat(conteudo)
                             .as(

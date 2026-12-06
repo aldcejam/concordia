@@ -20,11 +20,15 @@ import br.com.concordia.apps.concordia.services.obra.ObraService;
 import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
+import br.com.concordia.apps.concordia.services.obra.dtos.EtapaOutput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ObraOutput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ResultadoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.SugestaoAtrasoInput;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.io.IOException;
+import java.net.URI;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.UUID;
@@ -69,9 +73,9 @@ public class ObraController {
     @PostMapping
     public ResponseEntity<ObraResponse> criar(
             @RequestBody @Valid ObraRequest request, UriComponentsBuilder uriBuilder) {
-        var output = service.criar(mapper.toInputDto(request));
+        ObraOutput output = service.criar(mapper.toInputDto(request));
 
-        var uri = uriBuilder
+        URI uri = uriBuilder
                 .path("/api/obras/{id}")
                 .buildAndExpand(output.id())
                 .encode()
@@ -122,7 +126,7 @@ public class ObraController {
     @PostMapping("/{id}/etapas")
     public ResponseEntity<EtapaResponse> criarEtapa(
             @PathVariable UUID id, @RequestBody @Valid EtapaRequest request, UriComponentsBuilder uriBuilder) {
-        var output = service.criarEtapa(
+        EtapaOutput output = service.criarEtapa(
                 id,
                 new EtapaInput(
                         request.nome(),
@@ -142,7 +146,7 @@ public class ObraController {
                         request.valorUnitarioBase(),
                         request.percentualBdi(),
                         request.valorTotalOrcado()));
-        var uri = uriBuilder
+        URI uri = uriBuilder
                 .path("/api/obras/{id}/etapas/{etapaId}")
                 .buildAndExpand(id, output.id())
                 .encode()
@@ -153,7 +157,7 @@ public class ObraController {
     @PatchMapping("/{id}/etapas/{etapaId}/orcamento")
     public ResponseEntity<EtapaResponse> atualizarDadosOrcamento(
             @PathVariable UUID id, @PathVariable UUID etapaId, @RequestBody @Valid EtapaRequest request) {
-        var output = service.atualizarOrcamentoEtapa(
+        EtapaOutput output = service.atualizarOrcamentoEtapa(
                 id,
                 etapaId,
                 new EtapaInput(
@@ -218,8 +222,8 @@ public class ObraController {
             @RequestParam(value = "fusoHorario", defaultValue = "America/Sao_Paulo") String fusoHorario,
             @RequestParam(value = "idEmpresa", required = false) UUID idEmpresa)
             throws IOException {
-        var dados = new DadosObraImportacao(descricao, uf, zona(fusoHorario), idEmpresa);
-        var resultado = service.importar(arquivo(arquivo), dados);
+        DadosObraImportacao dados = new DadosObraImportacao(descricao, uf, zona(fusoHorario), idEmpresa);
+        ResultadoImportacao resultado = service.importar(arquivo(arquivo), dados);
         return ResponseEntity.status(HttpStatus.CREATED).body(ImportacaoPlanilhaResponse.from(resultado));
     }
 
@@ -241,7 +245,7 @@ public class ObraController {
     @PostMapping("/{id}/analise-atraso")
     public ResponseEntity<ReprogramacaoSimplificadaResponse> analisarAtraso(
             @PathVariable UUID id, @RequestBody @Valid SugestaoAtrasoRequest request) {
-        var input = new SugestaoAtrasoInput(request.etapaId(), request.motivo(), request.diasAtraso());
+        SugestaoAtrasoInput input = new SugestaoAtrasoInput(request.etapaId(), request.motivo(), request.diasAtraso());
         return ResponseEntity.ok(ReprogramacaoSimplificadaResponse.from(verificadorAtrasos.analisarAtraso(id, input)));
     }
 

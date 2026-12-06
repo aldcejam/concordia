@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /** As aplicações instanciadas sobre o ChronosFramework não se conhecem: cada uma depende só do núcleo. */
@@ -44,10 +45,10 @@ class ArquiteturaAplicacoesTest {
 
     @Test
     void cadaAplicacaoDependeApenasDoFramework() throws IOException {
-        for (var entrada : REGRAS.entrySet()) {
+        for (Map.Entry<String, ArquiteturaAplicacoesTest.RegraIsolamento> entrada : REGRAS.entrySet()) {
             Path raiz = entrada.getValue().raiz();
             assertThat(raiz).exists();
-            try (var paths = Files.walk(raiz)) {
+            try (Stream<Path> paths = Files.walk(raiz)) {
                 List<Path> arquivos =
                         paths.filter(p -> p.toString().endsWith(".java")).toList();
                 assertThat(arquivos).isNotEmpty();

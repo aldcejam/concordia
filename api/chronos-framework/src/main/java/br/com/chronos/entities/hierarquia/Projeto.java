@@ -94,13 +94,14 @@ public abstract class Projeto {
     }
 
     public <A extends Atividade> BigDecimal calcularProgressoGlobal(@NonNull IRegraCalculoProgresso<A> regra) {
-        var raizes = cronogramas.stream().filter(c -> c.getPai() == null).toList();
+        List<Cronograma> raizes =
+                cronogramas.stream().filter(c -> c.getPai() == null).toList();
         if (raizes.isEmpty()) {
             return BigDecimal.ZERO;
         }
         BigDecimal somaPesos = BigDecimal.ZERO;
         BigDecimal somaPonderada = BigDecimal.ZERO;
-        for (var raiz : raizes) {
+        for (Cronograma raiz : raizes) {
             BigDecimal peso = raiz.calcularPeso(regra);
             BigDecimal progresso = raiz.calcularProgresso(regra);
             if (peso != null && peso.signum() > 0) {
@@ -111,7 +112,8 @@ public abstract class Projeto {
         if (somaPesos.signum() > 0) {
             return somaPonderada.divide(somaPesos, 4, RoundingMode.HALF_UP);
         }
-        BigDecimal somaSimples = raizes.stream().map(c -> c.calcularProgresso(regra)).reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal somaSimples =
+                raizes.stream().map(c -> c.calcularProgresso(regra)).reduce(BigDecimal.ZERO, BigDecimal::add);
         return somaSimples.divide(BigDecimal.valueOf(raizes.size()), 4, RoundingMode.HALF_UP);
     }
 }

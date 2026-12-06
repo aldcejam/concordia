@@ -32,8 +32,8 @@ public class ObraCsvParser implements IImportacaoObraParser {
 
     @Override
     public EapCsv ler(InputStream conteudo) {
-        try (var reader = new BufferedReader(new InputStreamReader(conteudo, StandardCharsets.UTF_8))) {
-            var cabecalho = reader.readLine();
+        try (BufferedReader reader = new BufferedReader(new InputStreamReader(conteudo, StandardCharsets.UTF_8))) {
+            String cabecalho = reader.readLine();
             if (cabecalho == null) {
                 throw new IllegalArgumentException("O arquivo CSV está vazio.");
             }
@@ -56,7 +56,8 @@ public class ObraCsvParser implements IImportacaoObraParser {
     }
 
     private void validarCabecalho(List<String> colunas) {
-        var normalizadas = colunas.stream().map(c -> c.trim().toLowerCase()).toList();
+        List<String> normalizadas =
+                colunas.stream().map(c -> c.trim().toLowerCase()).toList();
         if (!normalizadas.equals(CABECALHO)) {
             throw new IllegalArgumentException(
                     "Cabeçalho inválido. Esperado: %s".formatted(String.join(String.valueOf(SEPARADOR), CABECALHO)));
@@ -69,11 +70,11 @@ public class ObraCsvParser implements IImportacaoObraParser {
                     .formatted(numeroLinha, CABECALHO.size(), colunas.size()));
         }
 
-        var item = obrigatorio(numeroLinha, "item", colunas.get(0));
-        var descricao = obrigatorio(numeroLinha, "descricao", colunas.get(2));
-        var codigo = opcional(colunas.get(1));
-        var unidade = opcional(colunas.get(3));
-        var quantidade = decimal(numeroLinha, opcional(colunas.get(4)));
+        String item = obrigatorio(numeroLinha, "item", colunas.get(0));
+        String descricao = obrigatorio(numeroLinha, "descricao", colunas.get(2));
+        String codigo = opcional(colunas.get(1));
+        String unidade = opcional(colunas.get(3));
+        BigDecimal quantidade = decimal(numeroLinha, opcional(colunas.get(4)));
 
         if (codigo != null && (unidade == null || quantidade == null)) {
             throw new IllegalArgumentException(
@@ -84,7 +85,7 @@ public class ObraCsvParser implements IImportacaoObraParser {
     }
 
     private static String obrigatorio(int numeroLinha, String coluna, String valor) {
-        var limpo = opcional(valor);
+        String limpo = opcional(valor);
         if (limpo == null) {
             throw new IllegalArgumentException("Linha %d: a coluna '%s' é obrigatória.".formatted(numeroLinha, coluna));
         }
@@ -100,7 +101,7 @@ public class ObraCsvParser implements IImportacaoObraParser {
         if (valor == null) {
             return null;
         }
-        var normalizado = valor.contains(",") ? valor.replace(".", "").replace(',', '.') : valor;
+        String normalizado = valor.contains(",") ? valor.replace(".", "").replace(',', '.') : valor;
         try {
             return new BigDecimal(normalizado);
         } catch (NumberFormatException e) {
@@ -116,7 +117,7 @@ public class ObraCsvParser implements IImportacaoObraParser {
     /** Divide a linha pelo separador, respeitando campos entre aspas ("" escapa uma aspa). */
     private static List<String> dividir(String linha) {
         List<String> campos = new ArrayList<>();
-        var atual = new StringBuilder();
+        StringBuilder atual = new StringBuilder();
         boolean entreAspas = false;
         for (int i = 0; i < linha.length(); i++) {
             char c = linha.charAt(i);

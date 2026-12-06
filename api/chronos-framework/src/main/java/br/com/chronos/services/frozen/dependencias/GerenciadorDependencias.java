@@ -1,14 +1,14 @@
 package br.com.chronos.services.frozen.dependencias;
 
+import br.com.chronos.entities.dependencia.Dependencia;
+import br.com.chronos.entities.hierarquia.Atividade;
+import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.entities.valueobjects.GrafoDependencias;
+import br.com.chronos.port.IDependenciaRepository;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
-
-import br.com.chronos.entities.dependencia.Dependencia;
-import br.com.chronos.entities.hierarquia.Atividade;
-import br.com.chronos.port.IDependenciaRepository;
 
 /** Frozen: valida precedências construtivas e filtra atividades independentes no grafo de dependências. */
 public class GerenciadorDependencias {
@@ -19,7 +19,7 @@ public class GerenciadorDependencias {
     }
 
     public List<String> validarPrecedencias(Atividade atividade) {
-        var projeto = atividade.getProjeto();
+        Projeto projeto = atividade.getProjeto();
         if (projeto == null || projeto.getId() == null) {
             return List.of();
         }
@@ -36,7 +36,7 @@ public class GerenciadorDependencias {
 
     @SuppressWarnings("unchecked")
     public <A extends Atividade> List<A> buscarCandidatasIndependentes(A atrasada) {
-        var projeto = atrasada.getProjeto();
+        Projeto projeto = atrasada.getProjeto();
         if (projeto == null) {
             return List.of();
         }
@@ -44,7 +44,7 @@ public class GerenciadorDependencias {
                 projeto.getId() == null ? List.of() : dependenciaRepository.findByProjetoId(projeto.getId());
 
         UUID idAtrasada = atrasada.getId();
-        var grafo = new GrafoDependencias(dependencias.stream()
+        GrafoDependencias grafo = new GrafoDependencias(dependencias.stream()
                 .map(d -> new GrafoDependencias.Aresta(
                         d.getPredecessora().getId(), d.getSucessora().getId()))
                 .toList());

@@ -45,10 +45,10 @@ public class OpenAiReprogramacaoClient implements IIaReprogramacaoClient {
         }
 
         try {
-            var systemPrompt = buildSystemPrompt();
-            var userPrompt = buildUserPrompt(etapaAtrasada, motivo, diasAtraso, outrasEtapas);
+            String systemPrompt = buildSystemPrompt();
+            String userPrompt = buildUserPrompt(etapaAtrasada, motivo, diasAtraso, outrasEtapas);
 
-            var request = new OpenAiChatRequest(
+            OpenAiChatRequest request = new OpenAiChatRequest(
                     properties.getResolvedModel(),
                     List.of(new OpenAiChatMessage("system", systemPrompt), new OpenAiChatMessage("user", userPrompt)),
                     null,
@@ -173,8 +173,8 @@ public class OpenAiReprogramacaoClient implements IIaReprogramacaoClient {
     private String buildUserPrompt(
             EtapaCandidata atrasada, String motivo, int diasAtraso, List<EtapaCandidata> outrasEtapas) {
 
-        var sb = new StringBuilder();
-        for (var item : outrasEtapas) {
+        StringBuilder sb = new StringBuilder();
+        for (EtapaCandidata item : outrasEtapas) {
             sb.append("- ID: ")
                     .append(item.id())
                     .append(" | Código: ")

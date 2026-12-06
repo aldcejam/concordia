@@ -7,6 +7,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -40,7 +41,7 @@ class ArquiteturaDtosTest {
         List<ArquivoJava> resultado = new ArrayList<>();
         for (Path raiz : RAIZES) {
             assertThat(raiz).exists();
-            try (var paths = Files.walk(raiz)) {
+            try (Stream<Path> paths = Files.walk(raiz)) {
                 paths.filter(p -> p.toString().endsWith(".java")).forEach(p -> resultado.add(new ArquivoJava(raiz, p)));
             }
         }

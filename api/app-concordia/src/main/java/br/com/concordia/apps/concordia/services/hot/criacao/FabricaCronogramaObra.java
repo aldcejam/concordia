@@ -41,7 +41,7 @@ public class FabricaCronogramaObra implements IFabricaCronograma<ProjetoObra, At
         if (!(dados instanceof EtapaInput request)) {
             throw new IllegalArgumentException("Dados inválidos para criação de AtividadeObra.");
         }
-        var item = new AtividadeObra(
+        AtividadeObra item = new AtividadeObra(
                 projeto,
                 request.nome(),
                 request.descricao(),

@@ -34,7 +34,7 @@ public final class GrafoDependencias {
             return Optional.of(List.of(predecessora, predecessora));
         }
         return buscarCaminho(sucessora, predecessora).map(caminho -> {
-            var ciclo = new ArrayList<UUID>(caminho.size() + 1);
+            ArrayList<UUID> ciclo = new ArrayList<>(caminho.size() + 1);
             ciclo.add(predecessora);
             ciclo.addAll(caminho);
             return ciclo;
@@ -45,18 +45,18 @@ public final class GrafoDependencias {
     public Optional<List<UUID>> buscarCaminho(UUID origem, UUID destino) {
         Map<UUID, UUID> anterior = new HashMap<>();
         Set<UUID> visitados = new HashSet<>(Set.of(origem));
-        var fila = new ArrayDeque<UUID>(List.of(origem));
+        ArrayDeque<UUID> fila = new ArrayDeque<>(List.of(origem));
         while (!fila.isEmpty()) {
-            var atual = fila.poll();
+            UUID atual = fila.poll();
             if (atual.equals(destino)) {
-                var caminho = new ArrayList<UUID>();
-                for (var no = destino; no != null; no = anterior.get(no)) {
+                ArrayList<UUID> caminho = new ArrayList<>();
+                for (UUID no = destino; no != null; no = anterior.get(no)) {
                     caminho.add(no);
                 }
                 Collections.reverse(caminho);
                 return Optional.of(caminho);
             }
-            for (var proxima : sucessoras.getOrDefault(atual, Set.of())) {
+            for (UUID proxima : sucessoras.getOrDefault(atual, Set.of())) {
                 if (visitados.add(proxima)) {
                     anterior.put(proxima, atual);
                     fila.add(proxima);
@@ -69,9 +69,9 @@ public final class GrafoDependencias {
     /** Todas as atividades que dependem, direta ou indiretamente, da atividade informada. */
     public Set<UUID> buscarDescendentes(UUID atividade) {
         Set<UUID> encontrados = new LinkedHashSet<>();
-        var fila = new ArrayDeque<UUID>(List.of(atividade));
+        ArrayDeque<UUID> fila = new ArrayDeque<>(List.of(atividade));
         while (!fila.isEmpty()) {
-            for (var proxima : sucessoras.getOrDefault(fila.poll(), Set.of())) {
+            for (UUID proxima : sucessoras.getOrDefault(fila.poll(), Set.of())) {
                 if (encontrados.add(proxima)) {
                     fila.add(proxima);
                 }

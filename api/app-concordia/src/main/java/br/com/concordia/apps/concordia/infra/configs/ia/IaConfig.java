@@ -15,10 +15,10 @@ public class IaConfig {
 
     @Bean
     public RestClient iaRestClient(ConcordiaIaProperties properties) {
-        var requestFactory = new JdkClientHttpRequestFactory();
+        JdkClientHttpRequestFactory requestFactory = new JdkClientHttpRequestFactory();
         requestFactory.setReadTimeout(Duration.ofSeconds(properties.timeoutSeconds()));
 
-        var builder = RestClient.builder()
+        RestClient.Builder builder = RestClient.builder()
                 .baseUrl(properties.getResolvedBaseUrl())
                 .requestFactory(requestFactory)
                 .defaultHeader(HttpHeaders.CONTENT_TYPE, MediaType.APPLICATION_JSON_VALUE);

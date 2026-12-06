@@ -29,12 +29,12 @@ public abstract class ImportacaoObraBuilder implements ICronogramaBuilder {
 
     @Override
     public void buildCabecalhoProjeto() {
-        var resumo = validar();
-        var descricao = dados.descricao() == null || dados.descricao().isBlank()
+        ResumoImportacao resumo = validar();
+        String descricao = dados.descricao() == null || dados.descricao().isBlank()
                 ? resumo.nomeObra()
                 : dados.descricao().trim();
         if (descricao == null || descricao.isBlank()) {
-            var erros = new ArrayList<>(resumo.erros());
+            ArrayList<ErroImportacao> erros = new ArrayList<>(resumo.erros());
             erros.add(ErroImportacao.geral("Informe a descrição da obra: o arquivo não contém o nome da obra."));
             throw new PlanilhaInvalidaException(erros);
         }

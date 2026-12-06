@@ -2,6 +2,7 @@ package br.com.concordia.apps.concordia.services.obra;
 
 import br.com.chronos.entities.Medicao;
 import br.com.chronos.entities.dependencia.Dependencia;
+import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
@@ -100,7 +101,7 @@ public class ObraService {
 
     @Transactional(readOnly = true)
     public ObraOutput consultar(UUID id) {
-        var obra = obraRepository
+        ProjetoObra obra = obraRepository
                 .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Obra com ID %s não foi encontrada".formatted(id)));
         return mapper.toOutputDto(obra);
@@ -108,7 +109,7 @@ public class ObraService {
 
     @Transactional
     public ObraOutput atualizar(UUID id, ObraInput request) {
-        var obra = obterObra(id);
+        ProjetoObra obra = obterObra(id);
         Empresa empresa = obterEmpresa(request.idEmpresa());
         obra.atualizar(request.descricao(), request.uf(), request.fusoHorario(), empresa);
 
@@ -117,7 +118,7 @@ public class ObraService {
 
     @Transactional
     public ObraOutput atualizarParcial(UUID id, ObraInput request) {
-        var obra = obterObra(id);
+        ProjetoObra obra = obterObra(id);
         Empresa empresa = obterEmpresa(request.idEmpresa());
         obra.atualizarParcial(request.descricao(), request.uf(), request.fusoHorario(), empresa);
 
@@ -134,7 +135,7 @@ public class ObraService {
 
     @Transactional(readOnly = true)
     public List<ObraOutput> listar() {
-        var obras = obraRepository.findAll();
+        List<ProjetoObra> obras = obraRepository.findAll();
         return mapper.toOutputDto(obras);
     }
 
@@ -152,17 +153,17 @@ public class ObraService {
      */
     @Transactional
     public ResultadoImportacao importar(@Valid ArquivoImportacao arquivo, DadosObraImportacao dados) {
-        var builder = builder(arquivo, dados, obterEmpresa(dados.idEmpresa()));
-        var resumo = builder.validar();
-        var obra = (ProjetoObra) director.construirCronograma(builder);
-        var salva = obraRepository.save(obra);
+        ImportacaoObraBuilder builder = builder(arquivo, dados, obterEmpresa(dados.idEmpresa()));
+        ResumoImportacao resumo = builder.validar();
+        ProjetoObra obra = (ProjetoObra) director.construirCronograma(builder);
+        ProjetoObra salva = obraRepository.save(obra);
         return new ResultadoImportacao(salva.getId(), salva.getDescricao(), resumo);
     }
 
     @Transactional(readOnly = true)
     public List<EtapaOutput> listarEtapas(UUID obraId) {
-        var obra = obterObra(obraId);
-        var contexto = contexto(obra);
+        ProjetoObra obra = obterObra(obraId);
+        ObraService.ContextoEtapas contexto = contexto(obra);
         return obra.getItensSinapi().stream()
                 .map(item -> toEtapaOutput(item, contexto))
                 .toList();
@@ -170,14 +171,14 @@ public class ObraService {
 
     @Transactional
     public EtapaOutput criarEtapa(UUID obraId, EtapaInput request) {
-        var item = cronograma.adicionarAtividade(obraId, request, request.idItemPai());
+        AtividadeObra item = cronograma.adicionarAtividade(obraId, request, request.idItemPai());
         return toEtapaOutput(item, contexto((ProjetoObra) item.getProjeto()));
     }
 
     @Transactional
     public EtapaOutput atualizarOrcamentoEtapa(UUID obraId, UUID etapaId, EtapaInput request) {
-        var obra = obterObra(obraId);
-        var item = obra.getItensSinapi().stream()
+        ProjetoObra obra = obterObra(obraId);
+        AtividadeObra item = obra.getItensSinapi().stream()
                 .filter(eap -> eap.getId().equals(etapaId))
                 .findFirst()
                 .orElseThrow(() ->
@@ -200,8 +201,8 @@ public class ObraService {
 
     @Transactional(readOnly = true)
     public EtapaOutput consultarEtapa(UUID obraId, UUID etapaId) {
-        var obra = obterObra(obraId);
-        var item = obra.getItensSinapi().stream()
+        ProjetoObra obra = obterObra(obraId);
+        AtividadeObra item = obra.getItensSinapi().stream()
                 .filter(eap -> eap.getId().equals(etapaId))
                 .findFirst()
                 .orElseThrow(() ->
@@ -249,7 +250,8 @@ public class ObraService {
                     .filter(d -> !RegraLiberacao.estaSatisfeita(
                             d.getTipo(), d.getPredecessora().obterPercentualAtual()))
                     .map(d -> {
-                        var item = itensPorEtapa.get(d.getPredecessora().getId());
+                        AtividadeObra item =
+                                itensPorEtapa.get(d.getPredecessora().getId());
                         return item == null || item.getCodigo() == null
                                 ? d.getPredecessora().getDescricao()
                                 : item.getCodigo();
@@ -258,8 +260,8 @@ public class ObraService {
         }
 
         VinculoEtapaOutput vinculo(Dependencia dependencia, boolean ladoPredecessora) {
-            var outra = ladoPredecessora ? dependencia.getPredecessora() : dependencia.getSucessora();
-            var item = itensPorEtapa.get(outra.getId());
+            Atividade outra = ladoPredecessora ? dependencia.getPredecessora() : dependencia.getSucessora();
+            AtividadeObra item = itensPorEtapa.get(outra.getId());
             return new VinculoEtapaOutput(
                     dependencia.getId(),
                     outra.getId(),
@@ -274,8 +276,8 @@ public class ObraService {
     }
 
     private ContextoEtapas contexto(ProjetoObra obra) {
-        var itens = obra.getItensSinapi();
-        var dependencias =
+        List<AtividadeObra> itens = obra.getItensSinapi();
+        List<Dependencia> dependencias =
                 obra.getId() == null ? List.<Dependencia>of() : dependenciaRepository.findByProjetoId(obra.getId());
         return new ContextoEtapas(
                 obra,
@@ -287,15 +289,16 @@ public class ObraService {
     }
 
     private EtapaOutput toEtapaOutput(AtividadeObra item, ContextoEtapas contexto) {
-        var peso = regraProgresso.calcularPeso(item, contexto.obra());
-        var predecessoras = contexto.porSucessora().getOrDefault(item.getId(), List.of()).stream()
+        BigDecimal peso = regraProgresso.calcularPeso(item, contexto.obra());
+        List<VinculoEtapaOutput> predecessoras = contexto.porSucessora().getOrDefault(item.getId(), List.of()).stream()
                 .map(d -> contexto.vinculo(d, true))
                 .toList();
-        var sucessoras = contexto.porPredecessora().getOrDefault(item.getId(), List.of()).stream()
+        List<VinculoEtapaOutput> sucessoras = contexto.porPredecessora().getOrDefault(item.getId(), List.of()).stream()
                 .map(d -> contexto.vinculo(d, false))
                 .toList();
-        var medicoes = item.getMedicoes().stream().map(this::toMedicaoOutput).toList();
-        var ultimaMedicao = item.getMedicoes().isEmpty()
+        List<MedicaoOutput> medicoes =
+                item.getMedicoes().stream().map(this::toMedicaoOutput).toList();
+        Medicao ultimaMedicao = item.getMedicoes().isEmpty()
                 ? null
                 : item.getMedicoes().get(item.getMedicoes().size() - 1);
 

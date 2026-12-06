@@ -26,7 +26,7 @@ public class RecomendacaoSprintAgil implements IRegraRecomendacaoAdiantamento<At
     public ResultadoRecomendacao recomendar(
             AtividadeDevFlow atrasada, List<AtividadeDevFlow> livres, ContextoAtraso ctx) {
         int velocity = ((ProjetoDevFlow) atrasada.getProjeto()).getVelocityPontos();
-        var ordenadas = livres.stream()
+        List<AtividadeDevFlow> ordenadas = livres.stream()
                 .sorted(Comparator.comparing(AtividadeDevFlow::valorPorPonto)
                         .reversed()
                         .thenComparing(Comparator.comparing(AtividadeDevFlow::getValorNegocio)

@@ -39,7 +39,7 @@ public class DependenciaEtapaService {
 
     @Transactional(readOnly = true)
     public List<DependenciaOutput> listar(UUID obraId) {
-        var etapas = etapasPorId(obterObra(obraId));
+        Map<UUID, AtividadeObra> etapas = etapasPorId(obterObra(obraId));
         return repository.findByProjetoId(obraId).stream()
                 .sorted(Comparator.comparing((Dependencia d) -> posicao(etapas, d.getSucessora()))
                         .thenComparing(d -> posicao(etapas, d.getPredecessora())))
@@ -49,15 +49,15 @@ public class DependenciaEtapaService {
 
     @Transactional
     public DependenciaOutput criar(UUID obraId, DependenciaInput input) {
-        var obra = obterObra(obraId);
-        var etapas = etapasPorId(obra);
-        var predecessora = obterEtapa(etapas, input.predecessoraId(), "predecessora");
-        var sucessora = obterEtapa(etapas, input.sucessoraId(), "sucessora");
+        ProjetoObra obra = obterObra(obraId);
+        Map<UUID, AtividadeObra> etapas = etapasPorId(obra);
+        AtividadeObra predecessora = obterEtapa(etapas, input.predecessoraId(), "predecessora");
+        AtividadeObra sucessora = obterEtapa(etapas, input.sucessoraId(), "sucessora");
         if (predecessora == sucessora) {
             throw new IllegalArgumentException("Uma etapa não pode depender de si mesma.");
         }
 
-        var existentes = repository.findByProjetoId(obraId);
+        List<Dependencia> existentes = repository.findByProjetoId(obraId);
         boolean duplicada = existentes.stream()
                 .anyMatch(d -> d.getPredecessora().getId().equals(predecessora.getId())
                         && d.getSucessora().getId().equals(sucessora.getId()));
@@ -66,7 +66,7 @@ public class DependenciaEtapaService {
                     "Já existe um vínculo em que %s depende de %s.".formatted(rotulo(sucessora), rotulo(predecessora)));
         }
 
-        var grafo = new GrafoDependencias(existentes.stream()
+        GrafoDependencias grafo = new GrafoDependencias(existentes.stream()
                 .map(d ->
                         new Aresta(d.getPredecessora().getId(), d.getSucessora().getId()))
                 .toList());
@@ -79,7 +79,7 @@ public class DependenciaEtapaService {
                                     .collect(Collectors.joining(" → "))));
         });
 
-        var dependencia = new Dependencia(
+        Dependencia dependencia = new Dependencia(
                 obra,
                 predecessora,
                 sucessora,
@@ -91,8 +91,8 @@ public class DependenciaEtapaService {
 
     @Transactional
     public DependenciaOutput atualizar(UUID obraId, UUID dependenciaId, DependenciaInput input) {
-        var etapas = etapasPorId(obterObra(obraId));
-        var dependencia = obterDependencia(obraId, dependenciaId);
+        Map<UUID, AtividadeObra> etapas = etapasPorId(obterObra(obraId));
+        Dependencia dependencia = obterDependencia(obraId, dependenciaId);
         dependencia.atualizar(
                 input.tipo() == null ? dependencia.getTipo() : input.tipo(),
                 input.desfasamentoDias() == null
@@ -140,7 +140,7 @@ public class DependenciaEtapaService {
         if (id == null) {
             throw new IllegalArgumentException("Informe a etapa %s.".formatted(papel));
         }
-        var item = etapas.get(id);
+        AtividadeObra item = etapas.get(id);
         if (item == null) {
             throw new EntityNotFoundException("Etapa %s com ID %s não foi encontrada na obra".formatted(papel, id));
         }
@@ -148,7 +148,7 @@ public class DependenciaEtapaService {
     }
 
     private static double posicao(Map<UUID, AtividadeObra> etapas, Atividade etapa) {
-        var item = etapas.get(etapa.getId());
+        AtividadeObra item = etapas.get(etapa.getId());
         return item == null ? Double.MAX_VALUE : item.getPosicao();
     }
 

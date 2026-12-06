@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
+import br.com.concordia.apps.concordia.services.hot.importacao.dtos.LinhaImportacao;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;
@@ -18,7 +19,7 @@ class ObraCsvParserTest {
 
     @Test
     void leAgrupamentosEItensComAspasEDecimalBrasileiro() {
-        var input = ler("""
+        EapCsv input = ler("""
                 ﻿item;codigo;descricao;unidade;quantidade
                 1;;SERVIÇOS PRELIMINARES;;
 
@@ -28,12 +29,12 @@ class ObraCsvParserTest {
 
         assertThat(input.linhas()).hasSize(3);
 
-        var agrupamento = input.linhas().get(0);
+        LinhaImportacao agrupamento = input.linhas().get(0);
         assertThat(agrupamento.isAgrupamento()).isTrue();
         assertThat(agrupamento.item()).isEqualTo("1");
         assertThat(agrupamento.quantidade()).isNull();
 
-        var item = input.linhas().get(1);
+        LinhaImportacao item = input.linhas().get(1);
         assertThat(item.numeroLinha()).isEqualTo(4);
         assertThat(item.item()).isEqualTo("1.1");
         assertThat(item.codigo()).isEqualTo("103689");

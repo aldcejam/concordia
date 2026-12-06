@@ -97,7 +97,7 @@ class ObraServiceImportacaoPlanilhaTest {
 
     @Test
     void resumeArvoreCustosEPesos() {
-        var resumo = resumir(exemplo());
+        ResumoImportacao resumo = resumir(exemplo());
 
         assertThat(resumo.valida()).isTrue();
         assertThat(resumo.totalItens()).isEqualTo(3);
@@ -107,7 +107,7 @@ class ObraServiceImportacaoPlanilhaTest {
         assertThat(resumo.valorTotalSemBdi()).isEqualByComparingTo("800");
         assertThat(resumo.somaPesos()).isEqualByComparingTo("100");
 
-        var preliminares = resumo.eap().get(0);
+        NoEapResumo preliminares = resumo.eap().get(0);
         assertThat(preliminares.pesoPercentual()).isEqualByComparingTo("30");
         assertThat(preliminares.quantidadeItens()).isEqualTo(2);
         assertThat(preliminares.filhos().get(0).codigoEap()).isEqualTo("1.1");
@@ -119,17 +119,17 @@ class ObraServiceImportacaoPlanilhaTest {
 
     @Test
     void cadastraItensSemBancoComoComposicaoPropria() {
-        var resumo = resumir(exemplo());
+        ResumoImportacao resumo = resumir(exemplo());
 
         assertThat(resumo.composicoesProprias()).isEqualTo(2);
-        var pavimentacao = resumo.eap().get(1).filhos().get(0);
+        NoEapResumo pavimentacao = resumo.eap().get(1).filhos().get(0);
         assertThat(pavimentacao.banco()).isEqualTo(PlanilhaSinapiBuilder.COMPOSICAO_PROPRIA);
         assertThat(resumo.avisos()).anyMatch(aviso -> aviso.contains("composição própria"));
     }
 
     @Test
     void avisaQuandoTotalInformadoDivergeDaSomaDosItens() {
-        var dados = planilha(
+        PlanilhaOrcamento dados = planilha(
                 List.of(new SecaoPlanilha(1, "1", "SERVIÇOS", new BigDecimal("999"))),
                 List.of(item(2, "1.1", "SINAPI", "1", "100")));
 
@@ -138,11 +138,11 @@ class ObraServiceImportacaoPlanilhaTest {
 
     @Test
     void relataCodigosDuplicados() {
-        var dados = planilha(
+        PlanilhaOrcamento dados = planilha(
                 List.of(new SecaoPlanilha(1, "1", "SERVIÇOS", null)),
                 List.of(item(2, "1.1", "SINAPI", "1", "100"), item(3, "1.1", "SINAPI", "2", "100")));
 
-        var resumo = resumir(dados);
+        ResumoImportacao resumo = resumir(dados);
 
         assertThat(resumo.valida()).isFalse();
         assertThat(resumo.erros()).containsExactly(ErroImportacao.naLinha(3, "A", "Código EAP 1.1 está duplicado."));
@@ -150,9 +150,9 @@ class ObraServiceImportacaoPlanilhaTest {
 
     @Test
     void persisteObraComMacroetapasSubetapasEItens() {
-        var resultado = importar(exemplo(), DADOS);
+        ResultadoImportacao resultado = importar(exemplo(), DADOS);
 
-        var obra = salvas.getFirst();
+        ProjetoObra obra = salvas.getFirst();
         assertThat(resultado.descricaoObra()).isEqualTo("OBRA DA PLANILHA");
         assertThat(obra.getItensSinapi()).hasSize(3);
         assertThat(obra.getCronogramas())
@@ -160,7 +160,7 @@ class ObraServiceImportacaoPlanilhaTest {
                 .containsExactly("1", "1.1", "1.1.1", "1.1.2", "2", "2.1");
         assertThat(obra.getCronogramas()).extracting(Cronograma::getPosicao).isSorted();
 
-        var placa = (AtividadeObra) obra.getCronogramas().get(2);
+        AtividadeObra placa = (AtividadeObra) obra.getCronogramas().get(2);
         assertThat(placa.getPai().getCodigo()).isEqualTo("1.1");
         assertThat(placa.getMacroetapa()).isEqualTo("SERVIÇOS PRELIMINARES › CANTEIRO");
         assertThat(placa.getPercentualBdi()).isEqualByComparingTo("25");
@@ -169,7 +169,7 @@ class ObraServiceImportacaoPlanilhaTest {
 
     @Test
     void usaDescricaoInformadaPeloUsuario() {
-        var dados =
+        DadosObraImportacao dados =
                 new DadosObraImportacao("  Minha obra  ", UnidadeFederativa.PB, ZoneId.of("America/Fortaleza"), null);
 
         assertThat(importar(exemplo(), dados).descricaoObra()).isEqualTo("Minha obra");
@@ -177,7 +177,7 @@ class ObraServiceImportacaoPlanilhaTest {
 
     @Test
     void naoPersistePlanilhaComErros() {
-        var comErro = new PlanilhaOrcamento(
+        PlanilhaOrcamento comErro = new PlanilhaOrcamento(
                 "Teste",
                 "OBRA",
                 null,
@@ -196,7 +196,7 @@ class ObraServiceImportacaoPlanilhaTest {
 
     @Test
     void exigeDescricaoQuandoPlanilhaNaoTemNomeDaObra() {
-        var semNome = new PlanilhaOrcamento(
+        PlanilhaOrcamento semNome = new PlanilhaOrcamento(
                 "Teste", null, null, List.of(), List.of(item(1, "1", "SINAPI", "1", "10")), List.of());
 
         assertThatThrownBy(() -> importar(semNome, DADOS))
