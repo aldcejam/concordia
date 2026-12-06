@@ -15,7 +15,7 @@ import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
 /** Template Method: fixa o fluxo de registro de medição e delega validação/cálculo ao PV2 e persistência às subclasses. */
-public abstract class GerenciadorMedicoes<A extends Atividade> {
+public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade> {
 
     private final IRegraCalculoProgresso<A> regraProgresso;
     private final GerenciadorDependencias dependencias;
@@ -34,7 +34,7 @@ public abstract class GerenciadorMedicoes<A extends Atividade> {
 
     public final ComprovanteMedicao registrarMedicao(UUID projetoId, UUID atividadeId, MedicaoInput input) {
         return tx.execute(status -> {
-            Projeto projeto = carregarProjeto(projetoId);
+            P projeto = carregarProjeto(projetoId);
             A atividade = localizarAtividade(projeto, atividadeId);
 
             regraProgresso.validarMedicao(atividade, input);
@@ -82,9 +82,9 @@ public abstract class GerenciadorMedicoes<A extends Atividade> {
                         "Atividade com ID %s não foi encontrada no projeto".formatted(atividadeId)));
     }
 
-    protected abstract Projeto carregarProjeto(UUID id);
+    protected abstract P carregarProjeto(UUID id);
 
-    protected abstract void salvarProjeto(Projeto projeto);
+    protected abstract void salvarProjeto(P projeto);
 
     protected void aoDetectarAtraso(A atividade, Medicao medicao) {}
 }

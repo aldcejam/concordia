@@ -36,7 +36,8 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProjetoSoftwareService {
 
     private final IProjetoSoftwareRepository repository;
-    private final GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow> cronograma;
+    private final GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+            cronograma;
     private final IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso;
     private final GerenciadorDependencias etapas;
     private final IDependenciaRepository dependenciaRepository;
@@ -44,7 +45,7 @@ public class ProjetoSoftwareService {
 
     public ProjetoSoftwareService(
             IProjetoSoftwareRepository repository,
-            GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow> cronograma,
+            GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> cronograma,
             IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso,
             GerenciadorDependencias etapas,
             IDependenciaRepository dependenciaRepository,

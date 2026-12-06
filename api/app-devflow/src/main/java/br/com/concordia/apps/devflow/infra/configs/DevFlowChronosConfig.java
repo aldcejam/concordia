@@ -13,6 +13,8 @@ import br.com.concordia.apps.devflow.services.hot.medicao.GerenciadorMedicoesDev
 import br.com.concordia.apps.devflow.services.hot.medicao.RegraStoryPoints;
 import br.com.concordia.apps.devflow.services.hot.reprogramacao.RecomendacaoSprintAgil;
 import br.com.concordia.apps.devflow.services.hot.reprogramacao.VerificadorAtrasosDevFlow;
+import br.com.concordia.apps.devflow.services.projeto.dtos.ProjetoSoftwareInput;
+import br.com.concordia.apps.devflow.services.projeto.dtos.UserStoryInput;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -61,10 +63,11 @@ public class DevFlowChronosConfig {
     }
 
     @Bean
-    public GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow> gerenciadorCronogramaDevFlow(
-            FabricaCronogramaDevFlow fabrica,
-            IProjetoSoftwareRepository repository,
-            IDependenciaRepository dependenciaRepository) {
+    public GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+            gerenciadorCronogramaDevFlow(
+                    FabricaCronogramaDevFlow fabrica,
+                    IProjetoSoftwareRepository repository,
+                    IDependenciaRepository dependenciaRepository) {
         return new GerenciadorCronograma<>(fabrica, repository, dependenciaRepository);
     }
 }

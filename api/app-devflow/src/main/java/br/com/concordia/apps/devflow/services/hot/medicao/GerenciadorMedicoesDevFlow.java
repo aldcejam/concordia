@@ -1,6 +1,5 @@
 package br.com.concordia.apps.devflow.services.hot.medicao;
 
-import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.GerenciadorMedicoes;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
@@ -12,7 +11,7 @@ import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
 /** Template Method Concreto: conecta o fluxo de medição do núcleo à persistência do ProjetoDevFlow. */
-public class GerenciadorMedicoesDevFlow extends GerenciadorMedicoes<AtividadeDevFlow> {
+public class GerenciadorMedicoesDevFlow extends GerenciadorMedicoes<ProjetoDevFlow, AtividadeDevFlow> {
 
     private final IProjetoSoftwareRepository repository;
 
@@ -26,7 +25,7 @@ public class GerenciadorMedicoesDevFlow extends GerenciadorMedicoes<AtividadeDev
     }
 
     @Override
-    protected Projeto carregarProjeto(UUID id) {
+    protected ProjetoDevFlow carregarProjeto(UUID id) {
         return repository
                 .findById(id)
                 .orElseThrow(() ->
@@ -34,7 +33,7 @@ public class GerenciadorMedicoesDevFlow extends GerenciadorMedicoes<AtividadeDev
     }
 
     @Override
-    protected void salvarProjeto(Projeto projeto) {
-        repository.save((ProjetoDevFlow) projeto);
+    protected void salvarProjeto(ProjetoDevFlow projeto) {
+        repository.save(projeto);
     }
 }

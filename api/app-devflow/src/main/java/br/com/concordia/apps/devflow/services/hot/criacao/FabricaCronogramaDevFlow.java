@@ -11,21 +11,16 @@ import br.com.concordia.apps.devflow.services.projeto.dtos.UserStoryInput;
 import jakarta.annotation.Nullable;
 
 /** ConcreteFactory: instancia ProjetoDevFlow, AgrupamentoDevFlow e AtividadeDevFlow para o GerenciadorCronograma do núcleo. */
-public class FabricaCronogramaDevFlow implements IFabricaCronograma<ProjetoDevFlow, AtividadeDevFlow> {
+public class FabricaCronogramaDevFlow
+        implements IFabricaCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> {
 
     @Override
-    public ProjetoDevFlow criarProjeto(Object dados) {
-        if (!(dados instanceof ProjetoSoftwareInput input)) {
-            throw new IllegalArgumentException("Dados inválidos para criação de ProjetoDevFlow.");
-        }
+    public ProjetoDevFlow criarProjeto(ProjetoSoftwareInput input) {
         return new ProjetoDevFlow(input.descricao(), input.velocityPontos(), input.repositorio());
     }
 
     @Override
-    public AtividadeDevFlow criarAtividade(ProjetoDevFlow projeto, Object dados) {
-        if (!(dados instanceof UserStoryInput input)) {
-            throw new IllegalArgumentException("Dados inválidos para criação de AtividadeDevFlow.");
-        }
+    public AtividadeDevFlow criarAtividade(ProjetoDevFlow projeto, UserStoryInput input) {
         return new AtividadeDevFlow(
                 projeto,
                 input.chave(),

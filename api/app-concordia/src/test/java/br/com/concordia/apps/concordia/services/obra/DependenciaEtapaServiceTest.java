@@ -20,7 +20,9 @@ import br.com.concordia.apps.concordia.services.hot.medicao.GerenciadorMedicoesO
 import br.com.concordia.apps.concordia.services.hot.medicao.RegraFinanceiraObra;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaOutput;
+import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaOutput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
 import java.time.ZoneId;
@@ -59,8 +61,9 @@ class DependenciaEtapaServiceTest {
         DependenciaEtapaServiceTest.DependenciaRepositoryFake dependenciaRepository = new DependenciaRepositoryFake();
         IEmpresaRepository empresaRepository = Mockito.mock(IEmpresaRepository.class);
         RegraFinanceiraObra regraProgresso = new RegraFinanceiraObra();
-        GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma = new GerenciadorCronograma<>(
-                new FabricaCronogramaObra(empresaRepository), obraRepository, dependenciaRepository);
+        GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
+                new GerenciadorCronograma<>(
+                        new FabricaCronogramaObra(empresaRepository), obraRepository, dependenciaRepository);
 
         service = new DependenciaEtapaService(obraRepository, dependenciaRepository);
         obraService = new ObraService(

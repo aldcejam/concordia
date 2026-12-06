@@ -52,7 +52,7 @@ public class ObraService {
     private final IObraMapper mapper;
     private final IDependenciaRepository dependenciaRepository;
     private final IRegraCalculoProgresso<AtividadeObra> regraProgresso;
-    private final GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma;
+    private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma;
     private final ImportadorCronogramaDirector director;
     private final LeitorArquivoImportacao leitor;
 
@@ -62,7 +62,7 @@ public class ObraService {
             IObraMapper mapper,
             IDependenciaRepository dependenciaRepository,
             IRegraCalculoProgresso<AtividadeObra> regraProgresso,
-            GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma) {
+            GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma) {
         this(
                 obraRepository,
                 empresaRepository,
@@ -81,7 +81,7 @@ public class ObraService {
             IObraMapper mapper,
             IDependenciaRepository dependenciaRepository,
             IRegraCalculoProgresso<AtividadeObra> regraProgresso,
-            GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma,
+            GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma,
             ImportadorCronogramaDirector director,
             LeitorArquivoImportacao leitor) {
         this.director = director;

@@ -15,6 +15,8 @@ import br.com.concordia.apps.concordia.services.hot.medicao.GerenciadorMedicoesO
 import br.com.concordia.apps.concordia.services.hot.medicao.RegraFinanceiraObra;
 import br.com.concordia.apps.concordia.services.hot.reprogramacao.RecomendacaoCanteiroObra;
 import br.com.concordia.apps.concordia.services.hot.reprogramacao.VerificadorAtrasosObra;
+import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -66,7 +68,7 @@ public class ConcordiaChronosConfig {
     }
 
     @Bean
-    public GerenciadorCronograma<ProjetoObra, AtividadeObra> gerenciadorCronograma(
+    public GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> gerenciadorCronograma(
             FabricaCronogramaObra fabricaCronograma,
             IObraRepository obraRepository,
             IDependenciaRepository dependenciaRepository) {

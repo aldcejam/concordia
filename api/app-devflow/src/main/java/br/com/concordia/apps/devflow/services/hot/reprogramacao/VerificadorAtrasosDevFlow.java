@@ -1,6 +1,5 @@
 package br.com.concordia.apps.devflow.services.hot.reprogramacao;
 
-import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
 import br.com.chronos.services.hot.reprogramacao.VerificadorAtrasosERecomendacao;
@@ -14,7 +13,8 @@ import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
 /** Template Method Concreto: persistência do ProjetoDevFlow e contexto do atraso na sprint. */
-public class VerificadorAtrasosDevFlow extends VerificadorAtrasosERecomendacao<AtividadeDevFlow> {
+public class VerificadorAtrasosDevFlow
+        extends VerificadorAtrasosERecomendacao<ProjetoDevFlow, AtividadeDevFlow, AtrasoSprintInput> {
 
     private final IProjetoSoftwareRepository repository;
 
@@ -28,7 +28,7 @@ public class VerificadorAtrasosDevFlow extends VerificadorAtrasosERecomendacao<A
     }
 
     @Override
-    protected Projeto carregarProjeto(UUID id) {
+    protected ProjetoDevFlow carregarProjeto(UUID id) {
         return repository
                 .findById(id)
                 .orElseThrow(() ->
@@ -36,15 +36,12 @@ public class VerificadorAtrasosDevFlow extends VerificadorAtrasosERecomendacao<A
     }
 
     @Override
-    protected void salvarProjeto(Projeto projeto) {
-        repository.save((ProjetoDevFlow) projeto);
+    protected void salvarProjeto(ProjetoDevFlow projeto) {
+        repository.save(projeto);
     }
 
     @Override
-    protected ContextoAtraso montarContexto(Projeto projeto, Object input) {
-        if (input instanceof AtrasoSprintInput atraso) {
-            return new ContextoAtraso(atraso.itemId(), atraso.motivo(), atraso.diasAtraso());
-        }
-        throw new IllegalArgumentException("Contexto de atraso inválido para ProjetoDevFlow.");
+    protected ContextoAtraso montarContexto(ProjetoDevFlow projeto, AtrasoSprintInput input) {
+        return new ContextoAtraso(input.itemId(), input.motivo(), input.diasAtraso());
     }
 }

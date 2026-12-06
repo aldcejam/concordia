@@ -16,18 +16,18 @@ import java.util.Set;
 import java.util.UUID;
 
 /** Frozen: organiza a hierarquia do cronograma e delega a instanciação para a IFabricaCronograma. */
-public class GerenciadorCronograma<P extends Projeto, A extends Atividade> {
+public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, DA> {
 
-    private final IFabricaCronograma<P, A> fabrica;
+    private final IFabricaCronograma<P, A, DP, DA> fabrica;
     private final IRepositorioProjeto<P> repositorio;
     private final IDependenciaRepository dependenciaRepository;
 
-    public GerenciadorCronograma(IFabricaCronograma<P, A> fabrica, IRepositorioProjeto<P> repositorio) {
+    public GerenciadorCronograma(IFabricaCronograma<P, A, DP, DA> fabrica, IRepositorioProjeto<P> repositorio) {
         this(fabrica, repositorio, null);
     }
 
     public GerenciadorCronograma(
-            IFabricaCronograma<P, A> fabrica,
+            IFabricaCronograma<P, A, DP, DA> fabrica,
             IRepositorioProjeto<P> repositorio,
             @Nullable IDependenciaRepository dependenciaRepository) {
         this.fabrica = fabrica;
@@ -35,12 +35,12 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade> {
         this.dependenciaRepository = dependenciaRepository;
     }
 
-    public P criarProjeto(Object dados) {
+    public P criarProjeto(DP dados) {
         P projeto = fabrica.criarProjeto(dados);
         return repositorio.save(projeto);
     }
 
-    public A adicionarAtividade(UUID projetoId, Object dados, @Nullable UUID paiId) {
+    public A adicionarAtividade(UUID projetoId, DA dados, @Nullable UUID paiId) {
         P projeto = carregar(projetoId);
         Agrupamento pai = localizarGrupoPai(projeto, paiId);
         A atividade = fabrica.criarAtividade(projeto, dados);

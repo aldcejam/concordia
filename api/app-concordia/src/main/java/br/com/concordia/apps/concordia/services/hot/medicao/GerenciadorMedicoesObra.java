@@ -1,6 +1,5 @@
 package br.com.concordia.apps.concordia.services.hot.medicao;
 
-import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.GerenciadorMedicoes;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
@@ -12,7 +11,7 @@ import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
 /** Template Method Concreto: conecta o fluxo de medição do núcleo à persistência de ProjetoObra. */
-public class GerenciadorMedicoesObra extends GerenciadorMedicoes<AtividadeObra> {
+public class GerenciadorMedicoesObra extends GerenciadorMedicoes<ProjetoObra, AtividadeObra> {
 
     private final IObraRepository obraRepository;
 
@@ -34,14 +33,14 @@ public class GerenciadorMedicoesObra extends GerenciadorMedicoes<AtividadeObra> 
     }
 
     @Override
-    protected Projeto carregarProjeto(UUID id) {
+    protected ProjetoObra carregarProjeto(UUID id) {
         return obraRepository
                 .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Obra com ID %s não foi encontrada".formatted(id)));
     }
 
     @Override
-    protected void salvarProjeto(Projeto projeto) {
-        obraRepository.save((ProjetoObra) projeto);
+    protected void salvarProjeto(ProjetoObra projeto) {
+        obraRepository.save(projeto);
     }
 }

@@ -1,6 +1,5 @@
 package br.com.concordia.apps.concordia.services.hot.reprogramacao;
 
-import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
 import br.com.chronos.services.hot.reprogramacao.VerificadorAtrasosERecomendacao;
@@ -14,7 +13,8 @@ import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
 /** Template Method Concreto: fornece a persistência e o contexto de atraso da obra. */
-public class VerificadorAtrasosObra extends VerificadorAtrasosERecomendacao<AtividadeObra> {
+public class VerificadorAtrasosObra
+        extends VerificadorAtrasosERecomendacao<ProjetoObra, AtividadeObra, SugestaoAtrasoInput> {
 
     private final IObraRepository obraRepository;
 
@@ -36,22 +36,19 @@ public class VerificadorAtrasosObra extends VerificadorAtrasosERecomendacao<Ativ
     }
 
     @Override
-    protected Projeto carregarProjeto(UUID id) {
+    protected ProjetoObra carregarProjeto(UUID id) {
         return obraRepository
                 .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Obra com ID %s não foi encontrada".formatted(id)));
     }
 
     @Override
-    protected void salvarProjeto(Projeto projeto) {
-        obraRepository.save((ProjetoObra) projeto);
+    protected void salvarProjeto(ProjetoObra projeto) {
+        obraRepository.save(projeto);
     }
 
     @Override
-    protected ContextoAtraso montarContexto(Projeto projeto, Object input) {
-        if (input instanceof SugestaoAtrasoInput sugestaoInput) {
-            return new ContextoAtraso(sugestaoInput.etapaId(), sugestaoInput.motivo(), sugestaoInput.diasAtraso());
-        }
-        throw new IllegalArgumentException("Contexto de atraso inválido para ProjetoObra.");
+    protected ContextoAtraso montarContexto(ProjetoObra projeto, SugestaoAtrasoInput input) {
+        return new ContextoAtraso(input.etapaId(), input.motivo(), input.diasAtraso());
     }
 }

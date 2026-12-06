@@ -15,7 +15,9 @@ import br.com.concordia.apps.concordia.services.hot.criacao.FabricaCronogramaObr
 import br.com.concordia.apps.concordia.services.hot.medicao.RegraFinanceiraObra;
 import br.com.concordia.apps.concordia.services.hot.reprogramacao.RecomendacaoCanteiroObra;
 import br.com.concordia.apps.concordia.services.hot.reprogramacao.VerificadorAtrasosObra;
+import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaOutput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Optional;
@@ -37,7 +39,7 @@ class ObraServiceReordenacaoTest {
         IObraMapper obraMapper = mock(IObraMapper.class);
         IDependenciaRepository deps = mock(IDependenciaRepository.class);
         RegraFinanceiraObra regraProgresso = new RegraFinanceiraObra();
-        GerenciadorCronograma<ProjetoObra, AtividadeObra> cronograma =
+        GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
                 new GerenciadorCronograma<>(new FabricaCronogramaObra(empresaRepository), obraRepository, deps);
         obraService = new ObraService(obraRepository, empresaRepository, obraMapper, deps, regraProgresso, cronograma);
         verificadorAtrasos = new VerificadorAtrasosObra(

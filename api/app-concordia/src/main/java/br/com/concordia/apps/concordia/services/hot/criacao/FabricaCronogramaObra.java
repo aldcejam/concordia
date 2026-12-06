@@ -13,7 +13,7 @@ import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityNotFoundException;
 
 /** ConcreteFactory: instancia ProjetoObra, AgrupamentoObra e AtividadeObra para o GerenciadorCronograma do núcleo. */
-public class FabricaCronogramaObra implements IFabricaCronograma<ProjetoObra, AtividadeObra> {
+public class FabricaCronogramaObra implements IFabricaCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> {
 
     private final IEmpresaRepository empresaRepository;
 
@@ -22,10 +22,7 @@ public class FabricaCronogramaObra implements IFabricaCronograma<ProjetoObra, At
     }
 
     @Override
-    public ProjetoObra criarProjeto(Object dados) {
-        if (!(dados instanceof ObraInput request)) {
-            throw new IllegalArgumentException("Dados inválidos para criação de ProjetoObra.");
-        }
+    public ProjetoObra criarProjeto(ObraInput request) {
         Empresa empresa = null;
         if (request.idEmpresa() != null) {
             empresa = empresaRepository
@@ -37,10 +34,7 @@ public class FabricaCronogramaObra implements IFabricaCronograma<ProjetoObra, At
     }
 
     @Override
-    public AtividadeObra criarAtividade(ProjetoObra projeto, Object dados) {
-        if (!(dados instanceof EtapaInput request)) {
-            throw new IllegalArgumentException("Dados inválidos para criação de AtividadeObra.");
-        }
+    public AtividadeObra criarAtividade(ProjetoObra projeto, EtapaInput request) {
         AtividadeObra item = new AtividadeObra(
                 projeto,
                 request.nome(),

@@ -11,8 +11,12 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
-/** Template Method: fixa os fluxos de análise de atraso (PV3) e aplicação de adiantamento na trilha. */
-public abstract class VerificadorAtrasosERecomendacao<A extends Atividade> {
+/**
+ * Template Method: fixa os fluxos de análise de atraso (PV3) e aplicação de adiantamento na trilha.
+ *
+ * @param <I> dados de entrada da análise de atraso na aplicação (ex.: SugestaoAtrasoInput)
+ */
+public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A extends Atividade, I> {
 
     private final IRegraRecomendacaoAdiantamento<A> regraRecomendacao;
     private final GerenciadorDependencias dependencias;
@@ -32,9 +36,9 @@ public abstract class VerificadorAtrasosERecomendacao<A extends Atividade> {
         this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
     }
 
-    public final PlanoReprogramacao analisarAtraso(UUID projetoId, Object input) {
+    public final PlanoReprogramacao analisarAtraso(UUID projetoId, I input) {
         return tx.execute(status -> {
-            Projeto projeto = carregarProjeto(projetoId);
+            P projeto = carregarProjeto(projetoId);
             @SuppressWarnings("unchecked")
             List<A> atividades =
                     projeto.listarAtividades().stream().map(r -> (A) r).toList();
@@ -72,7 +76,7 @@ public abstract class VerificadorAtrasosERecomendacao<A extends Atividade> {
 
     public final void aplicarAdiantamento(UUID projetoId, UUID atrasadaId, UUID escolhidaId) {
         tx.executeWithoutResult(status -> {
-            Projeto projeto = carregarProjeto(projetoId);
+            P projeto = carregarProjeto(projetoId);
             List<Atividade> atividades = projeto.listarAtividades();
 
             Atividade atrasada = atividades.stream()
@@ -120,9 +124,9 @@ public abstract class VerificadorAtrasosERecomendacao<A extends Atividade> {
         return (posAtrasada + proximaPosicao) / 2.0;
     }
 
-    protected abstract Projeto carregarProjeto(UUID id);
+    protected abstract P carregarProjeto(UUID id);
 
-    protected abstract void salvarProjeto(Projeto projeto);
+    protected abstract void salvarProjeto(P projeto);
 
-    protected abstract ContextoAtraso montarContexto(Projeto projeto, Object input);
+    protected abstract ContextoAtraso montarContexto(P projeto, I input);
 }

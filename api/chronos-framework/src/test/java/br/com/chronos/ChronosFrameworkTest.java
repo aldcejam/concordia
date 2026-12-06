@@ -108,7 +108,7 @@ class ChronosFrameworkTest {
 
         AtomicBoolean hookChamado = new AtomicBoolean(false);
         AtomicBoolean salvou = new AtomicBoolean(false);
-        GerenciadorMedicoes<Atividade> gerenciador =
+        GerenciadorMedicoes<Projeto, Atividade> gerenciador =
                 new GerenciadorMedicoes<>(
                         regraFake, new GerenciadorDependencias(Mockito.mock(IDependenciaRepository.class))) {
                     @Override
