@@ -1,0 +1,865 @@
+{
+ "Agrupamento": {
+  "desc": "Nó intermediário da árvore do cronograma (Composite): agrupa atividades e outros grupos.",
+  "faz": [
+   "adiciona e remove filhos",
+   "calcula o progresso ponderado dos filhos",
+   "propaga o avanço para o pai"
+  ]
+ },
+ "AgrupamentoDevFlow": {
+  "desc": "Épico do DevFlow: agrupa histórias e tarefas.",
+  "faz": [
+   "guarda o objetivo do épico",
+   "consolida o avanço dos itens"
+  ]
+ },
+ "AgrupamentoObra": {
+  "desc": "Macroetapa ou subetapa da EAP de uma obra.",
+  "faz": [
+   "agrupa etapas da planilha",
+   "herda o cálculo de progresso do framework"
+  ]
+ },
+ "AplicacaoChronosConfig": {
+  "desc": "Trava de subida: exige que CHRONOS_APLICACAO aponte uma aplicação conhecida.",
+  "faz": [
+   "falha a subida sem aplicação válida"
+  ]
+ },
+ "Atividade": {
+  "desc": "Folha da árvore do cronograma: a unidade de trabalho que recebe medições.",
+  "faz": [
+   "registra medição",
+   "informa o percentual atual",
+   "diz se está atrasada"
+  ]
+ },
+ "AtividadeDevFlow": {
+  "desc": "História ou tarefa do backlog, medida em horas e story points.",
+  "faz": [
+   "marca critérios de aceite",
+   "calcula valor por ponto",
+   "soma horas consumidas"
+  ]
+ },
+ "AtividadeObra": {
+  "desc": "Etapa de serviço da obra, com os dados do orçamento SINAPI.",
+  "faz": [
+   "guarda banco, código, unidade e valores",
+   "muda de posição na trilha herdando a macroetapa"
+  ]
+ },
+ "BacklogJsonBuilder": {
+  "desc": "Monta um projeto do DevFlow a partir do backlog em JSON.",
+  "faz": [
+   "cria projeto, épicos e itens",
+   "cria as dependências entre itens"
+  ]
+ },
+ "ChronosFrameworkConfig": {
+  "desc": "Registra os beans fixos (frozen) do framework, comuns a todas as aplicações.",
+  "faz": [
+   "cria o GerenciadorDependencias",
+   "cria o ImportadorCronogramaDirector"
+  ]
+ },
+ "ConcordiaApiApplication": {
+  "desc": "Ponto de entrada do runtime único da API.",
+  "faz": [
+   "sobe o Spring com o framework",
+   "carrega só a aplicação escolhida em CHRONOS_APLICACAO"
+  ]
+ },
+ "ConcordiaAplicacaoConfig": {
+  "desc": "Liga a aplicação Concordia (obras) ao runtime.",
+  "faz": [
+   "escaneia os pacotes do Concordia",
+   "só ativa com CHRONOS_APLICACAO=concordia"
+  ]
+ },
+ "ConcordiaChronosConfig": {
+  "desc": "Configura o framework para obras: registra os hot spots do Concordia.",
+  "faz": [
+   "registra regras de progresso e de recomendação",
+   "cria gerenciadores tipados para obra"
+  ]
+ },
+ "ConteudoImportacao": {
+  "desc": "Tipo selado do que um parser de importação devolve (planilha ou CSV).",
+  "faz": [
+   "obriga um builder para cada formato (switch exaustivo)"
+  ]
+ },
+ "ControllerDaAplicacao": {
+  "desc": "Fronteira de cada aplicação: recebe o pedido do usuário e chama o framework.",
+  "faz": [
+   "expõe a API da aplicação",
+   "delega ao núcleo"
+  ]
+ },
+ "CpmInfo": {
+  "desc": "Dados de caminho crítico (CPM) embutidos na atividade.",
+  "faz": [
+   "guarda início e fim cedo e tarde",
+   "guarda a folga e se está no caminho crítico"
+  ]
+ },
+ "Cronograma": {
+  "desc": "Nó base da árvore do projeto (Composite): atividade ou grupo.",
+  "faz": [
+   "calcula progresso e peso",
+   "propaga avanço ao pai",
+   "define a posição na trilha"
+  ]
+ },
+ "Dependencia": {
+  "desc": "Vínculo de precedência entre duas atividades do mesmo projeto.",
+  "faz": [
+   "liga predecessora e sucessora",
+   "guarda tipo, defasagem e obrigatoriedade"
+  ]
+ },
+ "DependenciaEtapaController": {
+  "desc": "API REST das dependências entre etapas da obra.",
+  "faz": [
+   "lista, cria, atualiza e remove vínculos"
+  ]
+ },
+ "DependenciaEtapaService": {
+  "desc": "Regras de negócio das dependências entre etapas da obra.",
+  "faz": [
+   "cria e atualiza vínculos sem ciclo",
+   "lista e remove vínculos"
+  ]
+ },
+ "DependenciaRepositoryImpl": {
+  "desc": "Implementa a porta de dependências com Spring Data JPA.",
+  "faz": [
+   "salva, busca e remove dependências"
+  ]
+ },
+ "DependenciasPage": {
+  "desc": "Tela web de dependências entre etapas.",
+  "faz": [
+   "lista os vínculos da obra",
+   "cria e remove vínculos"
+  ]
+ },
+ "DevFlowAplicacaoConfig": {
+  "desc": "Liga a aplicação DevFlow (sprints) ao runtime.",
+  "faz": [
+   "escaneia os pacotes do DevFlow",
+   "só ativa com CHRONOS_APLICACAO=devflow"
+  ]
+ },
+ "DevFlowChronosConfig": {
+  "desc": "Configura o framework para o DevFlow: registra os hot spots de sprints.",
+  "faz": [
+   "registra regras de progresso e de recomendação",
+   "cria gerenciadores tipados para o backlog"
+  ]
+ },
+ "EapCsvBuilder": {
+  "desc": "Monta a obra a partir da EAP em CSV (numeração 1, 1.1, 1.1.1).",
+  "faz": [
+   "valida duplicidade e ordem da numeração",
+   "cria grupos e etapas pela numeração"
+  ]
+ },
+ "Empresa": {
+  "desc": "Empresa contratada responsável pela obra.",
+  "faz": [
+   "guarda nome, CNPJ e razão social"
+  ]
+ },
+ "EmpresaController": {
+  "desc": "API REST de empresas.",
+  "faz": [
+   "cria, consulta, atualiza, lista e remove empresas"
+  ]
+ },
+ "EmpresaRepositoryImpl": {
+  "desc": "Implementa a porta de empresas com Spring Data JPA.",
+  "faz": [
+   "salva, busca, lista e remove empresas"
+  ]
+ },
+ "EmpresaService": {
+  "desc": "Regras de negócio do cadastro de empresas.",
+  "faz": [
+   "cria, consulta, atualiza, lista e remove empresas"
+  ]
+ },
+ "FabricaCronogramaDevFlow": {
+  "desc": "Cria as entidades concretas do DevFlow para o framework.",
+  "faz": [
+   "cria projeto, épico e item do backlog"
+  ]
+ },
+ "FabricaCronogramaObra": {
+  "desc": "Cria as entidades concretas da obra para o framework.",
+  "faz": [
+   "cria a obra com a empresa",
+   "cria macroetapas e etapas"
+  ]
+ },
+ "GerenciadorCronograma": {
+  "desc": "Monta e reorganiza a árvore do cronograma (fixo no framework).",
+  "faz": [
+   "cria projeto, grupos e atividades pela fábrica",
+   "move e remove nós",
+   "cadastra dependências"
+  ]
+ },
+ "GerenciadorDependencias": {
+  "desc": "Aplica as regras de precedência entre atividades.",
+  "faz": [
+   "aponta predecessoras pendentes",
+   "busca atividades livres para adiantar"
+  ]
+ },
+ "GerenciadorMedicoes": {
+  "desc": "Fluxo fixo de registro de medição (Template Method).",
+  "faz": [
+   "valida e calcula pela regra de progresso",
+   "bloqueia se a precedência não permite",
+   "propaga o avanço e detecta atraso"
+  ]
+ },
+ "GerenciadorMedicoesDevFlow": {
+  "desc": "Medição no DevFlow: liga o fluxo fixo ao repositório de projetos.",
+  "faz": [
+   "carrega e salva o projeto de software"
+  ]
+ },
+ "GerenciadorMedicoesObra": {
+  "desc": "Medição na obra: liga o fluxo fixo ao repositório de obras.",
+  "faz": [
+   "carrega e salva a obra"
+  ]
+ },
+ "GrafoDependencias": {
+  "desc": "Grafo predecessora → sucessora do projeto.",
+  "faz": [
+   "detecta ciclo ao adicionar vínculo",
+   "busca caminhos e descendentes"
+  ]
+ },
+ "ICronogramaBuilder": {
+  "desc": "Contrato dos builders de importação (hot spot do framework).",
+  "faz": [
+   "monta o cabeçalho do projeto",
+   "monta a árvore",
+   "monta as dependências"
+  ]
+ },
+ "IDependenciaRepository": {
+  "desc": "Porta de persistência das dependências.",
+  "faz": [
+   "salva, busca por projeto e remove"
+  ]
+ },
+ "IEmpresaInfraMapper": {
+  "desc": "Converte request/response HTTP de empresa (MapStruct).",
+  "faz": [
+   "request → input",
+   "output → response"
+  ]
+ },
+ "IEmpresaMapper": {
+  "desc": "Converte DTOs de empresa para a entidade e vice-versa (MapStruct).",
+  "faz": [
+   "input → entidade",
+   "entidade → output"
+  ]
+ },
+ "IEmpresaRepository": {
+  "desc": "Porta de persistência de empresas.",
+  "faz": [
+   "salva, busca, lista e remove"
+  ]
+ },
+ "IFabricaCronograma": {
+  "desc": "Contrato de criação das entidades concretas (hot spot, Factory).",
+  "faz": [
+   "cria o projeto, o grupo e a atividade da aplicação"
+  ]
+ },
+ "IIaReprogramacaoClient": {
+  "desc": "Porta de saída para o serviço de IA.",
+  "faz": [
+   "pede sugestões de adiantamento"
+  ]
+ },
+ "IImportacaoObraParser": {
+  "desc": "Contrato dos leitores de arquivo de importação (Strategy).",
+  "faz": [
+   "declara as extensões que lê",
+   "lê o arquivo e devolve o conteúdo"
+  ]
+ },
+ "IObraInfraMapper": {
+  "desc": "Converte request/response HTTP de obra (MapStruct).",
+  "faz": [
+   "request → input",
+   "output → response"
+  ]
+ },
+ "IObraMapper": {
+  "desc": "Converte DTOs de obra e etapa para entidades e vice-versa (MapStruct).",
+  "faz": [
+   "input → entidade",
+   "entidade → output"
+  ]
+ },
+ "IObraRepository": {
+  "desc": "Porta de persistência de obras.",
+  "faz": [
+   "salva, busca, lista e remove obras"
+  ]
+ },
+ "IProjetoSoftwareRepository": {
+  "desc": "Porta de persistência dos projetos do DevFlow.",
+  "faz": [
+   "salva, busca e lista projetos"
+  ]
+ },
+ "IRegraCalculoProgresso": {
+  "desc": "Contrato da regra de progresso (hot spot, Strategy).",
+  "faz": [
+   "valida a medição",
+   "calcula o percentual",
+   "calcula o peso da atividade"
+  ]
+ },
+ "IRegraRecomendacaoAdiantamento": {
+  "desc": "Contrato da regra que escolhe o que adiantar (hot spot, Strategy).",
+  "faz": [
+   "ranqueia as candidatas",
+   "monta o parecer"
+  ]
+ },
+ "IRepositorioProjeto": {
+  "desc": "Porta genérica de persistência do projeto.",
+  "faz": [
+   "busca por id",
+   "salva"
+  ]
+ },
+ "IaConfig": {
+  "desc": "Configura o cliente HTTP do serviço de IA.",
+  "faz": [
+   "cria o RestClient da IA"
+  ]
+ },
+ "ImportacaoObraBuilder": {
+  "desc": "Base dos builders de obra (Template Method): fixa os passos, cada formato monta a árvore.",
+  "faz": [
+   "cria a obra (descrição, UF, fuso, empresa)",
+   "recusa arquivo inválido",
+   "posiciona grupos e etapas"
+  ]
+ },
+ "ImportadorCronogramaDirector": {
+  "desc": "Conduz o builder na ordem certa (Director do Builder).",
+  "faz": [
+   "chama cabeçalho, árvore e dependências"
+  ]
+ },
+ "ImportarObraPage": {
+  "desc": "Tela web de importação de obra (Excel ou CSV).",
+  "faz": [
+   "envia o arquivo para pré-visualizar",
+   "confirma a importação"
+  ]
+ },
+ "LeitorArquivoImportacao": {
+  "desc": "Escolhe o parser certo para o arquivo enviado (contexto do Strategy).",
+  "faz": [
+   "acha o parser pela extensão",
+   "recusa formato sem parser (400)"
+  ]
+ },
+ "Medicao": {
+  "desc": "Registro de uma medição de avanço; a última define o percentual atual.",
+  "faz": [
+   "guarda percentual, quantidade e atraso"
+  ]
+ },
+ "ObraController": {
+  "desc": "API REST de obras e etapas.",
+  "faz": [
+   "CRUD de obra e etapas",
+   "importação (pré-visualizar e importar)",
+   "medição, atraso e reordenação"
+  ]
+ },
+ "ObraCsvParser": {
+  "desc": "Lê a EAP de obra em CSV (separado por ;).",
+  "faz": [
+   "valida o cabeçalho",
+   "converte cada linha"
+  ]
+ },
+ "ObraRepositoryImpl": {
+  "desc": "Implementa a porta de obras com Spring Data JPA.",
+  "faz": [
+   "salva, busca, lista e remove obras"
+  ]
+ },
+ "ObraService": {
+  "desc": "Regras de negócio da obra, incluindo a importação.",
+  "faz": [
+   "CRUD de obra e etapas",
+   "lê o arquivo e escolhe o builder",
+   "resume e importa a obra"
+  ]
+ },
+ "OpenAiReprogramacaoClient": {
+  "desc": "Cliente HTTP do serviço de IA (OpenAI).",
+  "faz": [
+   "envia as candidatas",
+   "interpreta a resposta",
+   "devolve 'indisponível' se falhar"
+  ]
+ },
+ "OrcamentoPlanilhaParser": {
+  "desc": "Lê planilha orçamentária Excel (.xlsx/.xls).",
+  "faz": [
+   "reconhece layout analítico (SINAPI) e sintético",
+   "extrai a EAP com valores"
+  ]
+ },
+ "PlanilhaSinapiBuilder": {
+  "desc": "Monta a obra a partir da planilha SINAPI.",
+  "faz": [
+   "valida valores e total",
+   "cria seções e etapas com peso"
+  ]
+ },
+ "Projeto": {
+  "desc": "Raiz do cronograma: o projeto que contém toda a árvore.",
+  "faz": [
+   "adiciona nós e limita a profundidade",
+   "lista as atividades",
+   "calcula o progresso global"
+  ]
+ },
+ "ProjetoDevFlow": {
+  "desc": "Projeto de software do DevFlow, entregue em sprints.",
+  "faz": [
+   "lista o backlog",
+   "soma story points",
+   "guarda a velocity"
+  ]
+ },
+ "ProjetoObra": {
+  "desc": "Obra: o projeto do Concordia.",
+  "faz": [
+   "guarda empresa, UF e fuso",
+   "lista as etapas SINAPI"
+  ]
+ },
+ "ProjetoSoftwareController": {
+  "desc": "API REST do DevFlow.",
+  "faz": [
+   "projetos, épicos e itens",
+   "apontamento e critérios",
+   "dependências, atraso e adiantamento"
+  ]
+ },
+ "ProjetoSoftwareRepositoryImpl": {
+  "desc": "Implementa a porta de projetos do DevFlow com Spring Data JPA.",
+  "faz": [
+   "salva, busca e lista projetos"
+  ]
+ },
+ "ProjetoSoftwareService": {
+  "desc": "Regras de negócio do DevFlow fora dos fluxos fixos.",
+  "faz": [
+   "cadastra e importa o backlog",
+   "critérios de aceite",
+   "dependências entre itens"
+  ]
+ },
+ "RecomendacaoCanteiroObra": {
+  "desc": "Decide quais etapas da obra adiantar quando uma atrasa.",
+  "faz": [
+   "pede sugestões à IA",
+   "sem IA: escolhe as 3 livres de maior valor",
+   "monta o parecer"
+  ]
+ },
+ "RecomendacaoSprintAgil": {
+  "desc": "Decide quais itens adiantar quando um item da sprint atrasa.",
+  "faz": [
+   "ordena por valor por story point",
+   "respeita a velocity da sprint"
+  ]
+ },
+ "RegraFinanceiraObra": {
+  "desc": "Regra de progresso da obra: avanço informado, peso pelo valor.",
+  "faz": [
+   "valida 0–100%",
+   "usa o % informado em campo",
+   "peso = valor da etapa / total"
+  ]
+ },
+ "RegraLiberacao": {
+  "desc": "Diz se a sucessora está liberada pelo tipo de vínculo (FI/II/FF).",
+  "faz": [
+   "FI: predecessora concluída",
+   "II: predecessora iniciada",
+   "FF: não bloqueia"
+  ]
+ },
+ "RegraStoryPoints": {
+  "desc": "Regra de progresso do DevFlow: horas e story points.",
+  "faz": [
+   "% = horas / estimadas",
+   "100% só com critérios atendidos",
+   "peso = pontos / total"
+  ]
+ },
+ "StatusProjeto": {
+  "desc": "Situação do projeto (enum).",
+  "faz": [
+   "em planejamento, em andamento, concluída ou cancelada"
+  ]
+ },
+ "SugestaoAtrasoModal": {
+  "desc": "Modal web de análise de atraso.",
+  "faz": [
+   "envia etapa, motivo e dias",
+   "mostra parecer e sugestões"
+  ]
+ },
+ "TimelinePage": {
+  "desc": "Tela web da trilha da obra.",
+  "faz": [
+   "mostra as etapas em ordem",
+   "abre a análise de atraso",
+   "aplica o adiantamento"
+  ]
+ },
+ "TipoDependencia": {
+  "desc": "Tipos de precedência: FI, II e FF (enum).",
+  "faz": [
+   "define como a predecessora libera a sucessora"
+  ]
+ },
+ "UnidadeFederativa": {
+  "desc": "UF onde fica a obra (enum).",
+  "faz": [
+   "identifica o estado da obra"
+  ]
+ },
+ "VerificadorAtrasosDevFlow": {
+  "desc": "Análise de atraso no DevFlow: liga o fluxo fixo ao projeto de software.",
+  "faz": [
+   "carrega e salva o projeto",
+   "monta o contexto do atraso na sprint"
+  ]
+ },
+ "VerificadorAtrasosERecomendacao": {
+  "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method).",
+  "faz": [
+   "acha a atrasada e as candidatas livres",
+   "pede o ranking à regra",
+   "reposiciona a escolhida"
+  ]
+ },
+ "VerificadorAtrasosObra": {
+  "desc": "Análise de atraso na obra: liga o fluxo fixo à obra.",
+  "faz": [
+   "carrega e salva a obra",
+   "monta o contexto do atraso"
+  ]
+ },
+ "AnalisarAtrasoControlador": {
+  "desc": "Controle do caso Analisar atraso.",
+  "faz": [
+   "recebe a etapa atrasada",
+   "pede as sugestões de adiantamento"
+  ]
+ },
+ "AplicarAdiantamentoControlador": {
+  "desc": "Controle do caso Aplicar adiantamento.",
+  "faz": [
+   "recebe a sugestão escolhida",
+   "reposiciona a etapa na trilha"
+  ]
+ },
+ "ApontarHorasControlador": {
+  "desc": "Controle do caso Apontar horas (DevFlow).",
+  "faz": [
+   "recebe as horas do item",
+   "registra a medição"
+  ]
+ },
+ "CadastrarDependenciaBacklogControlador": {
+  "desc": "Controle do caso Cadastrar dependência do backlog.",
+  "faz": [
+   "recebe predecessora e sucessora",
+   "cria o vínculo sem ciclo"
+  ]
+ },
+ "CadastrarDependenciaControlador": {
+  "desc": "Controle do caso Cadastrar dependência.",
+  "faz": [
+   "recebe predecessora e sucessora",
+   "cria o vínculo sem ciclo"
+  ]
+ },
+ "ConfigurarDependenciasControlador": {
+  "desc": "Controle do caso Configurar dependências da obra.",
+  "faz": [
+   "lista, cria, altera e remove vínculos"
+  ]
+ },
+ "CriarEstruturaControlador": {
+  "desc": "Controle do caso Criar estrutura do cronograma.",
+  "faz": [
+   "cria projeto, grupos e atividades"
+  ]
+ },
+ "GerenciarBacklogControlador": {
+  "desc": "Controle do caso Gerenciar backlog.",
+  "faz": [
+   "cria e lista épicos e itens"
+  ]
+ },
+ "GerenciarEmpresaControlador": {
+  "desc": "Controle do caso Gerenciar empresas.",
+  "faz": [
+   "cria, altera, lista e remove empresas"
+  ]
+ },
+ "GerenciarObraControlador": {
+  "desc": "Controle do caso Gerenciar obras.",
+  "faz": [
+   "cria, altera, lista e remove obras"
+  ]
+ },
+ "ImportarBacklogControlador": {
+  "desc": "Controle do caso Importar backlog.",
+  "faz": [
+   "lê o backlog em JSON",
+   "monta o projeto"
+  ]
+ },
+ "ImportarCronogramaControlador": {
+  "desc": "Controle do caso Importar cronograma.",
+  "faz": [
+   "dirige o builder escolhido"
+  ]
+ },
+ "ImportarObraCsvControlador": {
+  "desc": "Controle do caso Importar obra via CSV.",
+  "faz": [
+   "lê a EAP em CSV",
+   "monta e salva a obra"
+  ]
+ },
+ "ImportarPlanilhaControlador": {
+  "desc": "Controle do caso Importar planilha.",
+  "faz": [
+   "lê a planilha SINAPI",
+   "pré-visualiza e importa a obra"
+  ]
+ },
+ "RegistrarMedicaoControlador": {
+  "desc": "Controle do caso Registrar medição.",
+  "faz": [
+   "recebe o avanço da etapa",
+   "registra e propaga o progresso"
+  ]
+ },
+ "ReordenarEtapaControlador": {
+  "desc": "Controle do caso Reordenar etapa.",
+  "faz": [
+   "move a etapa na trilha"
+  ]
+ },
+ "ReprogramarSprintControlador": {
+  "desc": "Controle do caso Reprogramar sprint.",
+  "faz": [
+   "analisa o atraso do item",
+   "sugere o que adiantar"
+  ]
+ },
+ "VisualizarTrilhaControlador": {
+  "desc": "Controle do caso Visualizar trilha.",
+  "faz": [
+   "carrega as etapas em ordem com o status"
+  ]
+ },
+ "CanalApontamento": {
+  "desc": "Fronteira por onde o usuário aponta horas.",
+  "faz": [
+   "recebe as horas do item"
+  ]
+ },
+ "CanalBacklog": {
+  "desc": "Fronteira de cadastro do backlog.",
+  "faz": [
+   "recebe épicos e itens"
+  ]
+ },
+ "CanalCadastroEmpresa": {
+  "desc": "Fronteira de cadastro de empresas.",
+  "faz": [
+   "recebe os dados da empresa"
+  ]
+ },
+ "CanalCadastroObra": {
+  "desc": "Fronteira de cadastro de obras.",
+  "faz": [
+   "recebe os dados da obra"
+  ]
+ },
+ "CanalDependencias": {
+  "desc": "Fronteira de cadastro de dependências.",
+  "faz": [
+   "recebe predecessora e sucessora"
+  ]
+ },
+ "CanalImportacaoBacklog": {
+  "desc": "Fronteira de importação do backlog.",
+  "faz": [
+   "recebe o arquivo JSON"
+  ]
+ },
+ "CanalMedicao": {
+  "desc": "Fronteira de registro de medição.",
+  "faz": [
+   "recebe o avanço da etapa"
+  ]
+ },
+ "CanalReprogramacao": {
+  "desc": "Fronteira de reprogramação.",
+  "faz": [
+   "recebe o atraso",
+   "devolve as sugestões"
+  ]
+ },
+ "FormularioAtraso": {
+  "desc": "Formulário onde o usuário informa o atraso.",
+  "faz": [
+   "coleta etapa, motivo e dias"
+  ]
+ },
+ "FormularioImportacaoPlanilha": {
+  "desc": "Formulário de envio da planilha.",
+  "faz": [
+   "coleta o arquivo e os dados da obra"
+  ]
+ },
+ "InterfaceCronograma": {
+  "desc": "Ponto de contato da aplicação com o núcleo de cronograma.",
+  "faz": [
+   "cria e organiza a árvore"
+  ]
+ },
+ "InterfaceDependencias": {
+  "desc": "Ponto de contato com o núcleo de dependências.",
+  "faz": [
+   "cria e valida vínculos"
+  ]
+ },
+ "InterfaceImportacao": {
+  "desc": "Ponto de contato com o núcleo de importação.",
+  "faz": [
+   "recebe a fonte externa"
+  ]
+ },
+ "InterfaceMedicao": {
+  "desc": "Ponto de contato com o núcleo de medição.",
+  "faz": [
+   "recebe a medição"
+  ]
+ },
+ "InterfaceReprogramacao": {
+  "desc": "Ponto de contato com o núcleo de reprogramação.",
+  "faz": [
+   "recebe o atraso",
+   "devolve a recomendação"
+  ]
+ },
+ "ServicoIA": {
+  "desc": "Serviço externo de IA (ator secundário).",
+  "faz": [
+   "sugere etapas para adiantar"
+  ]
+ },
+ "TelaDependencias": {
+  "desc": "Tela de dependências entre etapas.",
+  "faz": [
+   "mostra e edita vínculos"
+  ]
+ },
+ "TelaImportacaoObra": {
+  "desc": "Tela de importação de obra.",
+  "faz": [
+   "envia o arquivo",
+   "mostra o resumo"
+  ]
+ },
+ "TelaTrilhaObra": {
+  "desc": "Tela da trilha da obra.",
+  "faz": [
+   "mostra as etapas em ordem com o status"
+  ]
+ },
+ "Epico": {
+  "desc": "Épico do backlog (conceito de análise).",
+  "faz": [
+   "agrupa itens do backlog"
+  ]
+ },
+ "EtapaServico": {
+  "desc": "Etapa de serviço da obra (conceito de análise).",
+  "faz": [
+   "recebe medições",
+   "tem predecessoras"
+  ]
+ },
+ "ItemBacklog": {
+  "desc": "História ou tarefa do backlog (conceito de análise).",
+  "faz": [
+   "recebe horas",
+   "tem critérios de aceite"
+  ]
+ },
+ "Macroetapa": {
+  "desc": "Grupo de etapas da obra (conceito de análise).",
+  "faz": [
+   "agrupa etapas de serviço"
+  ]
+ },
+ "Obra": {
+  "desc": "Obra civil (conceito de análise).",
+  "faz": [
+   "contém a EAP de etapas"
+  ]
+ },
+ "ProjetoSoftware": {
+  "desc": "Projeto de software (conceito de análise).",
+  "faz": [
+   "contém o backlog"
+  ]
+ },
+ "EntityManagerFactory": {
+  "desc": "Fábrica do JPA (externa).",
+  "faz": [
+   "abre a conexão com o banco"
+  ]
+ },
+ "SpringApplication": {
+  "desc": "Classe do Spring Boot que sobe a aplicação (externa).",
+  "faz": [
+   "inicia o contexto Spring"
+  ]
+ }
+}
