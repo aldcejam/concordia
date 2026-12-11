@@ -325,6 +325,11 @@
       "Revisar resumo da EAP, custos, pesos, erros e avisos",
       "Confirmar importação com UF, fuso e empresa",
       "Sistema cria ProjetoObra + agrupamentos + atividades"
+     ],
+     "case": [
+      "Hot spots",
+      "Importação · ICronogramaBuilder",
+      "Obra · UC-OBR-001 Importar planilha"
      ]
     },
     {
@@ -334,6 +339,11 @@
       "Escolher obra",
       "Listar etapas com progresso, peso e orçamento",
       "Ver bloqueios e vínculos de cada etapa"
+     ],
+     "case": [
+      "Hot spots",
+      "Progresso · IRegraCalculoProgresso",
+      "Obra · UC-OBR-002 Visualizar trilha"
      ]
     },
     {
@@ -347,6 +357,11 @@
      ],
      "notes": [
       "Só via API: o web atual não tem tela de medição."
+     ],
+     "case": [
+      "Hot spots",
+      "Progresso · IRegraCalculoProgresso",
+      "Obra · UC-OBR-003 Registrar medição"
      ]
     },
     {
@@ -357,6 +372,11 @@
       "Filtrar candidatas independentes e não bloqueadas",
       "Pedir ranking à IA (fallback local)",
       "Exibir parecer e sugestões"
+     ],
+     "case": [
+      "Hot spots",
+      "Recomendação · IRegraRecomendacaoAdiantamento",
+      "Obra · UC-OBR-004 Analisar atraso"
      ]
     },
     {
@@ -366,6 +386,11 @@
       "Escolher uma sugestão",
       "Mover para logo após a atrasada",
       "Herdar a macroetapa da atrasada"
+     ],
+     "case": [
+      "Frozen spots",
+      "Aplicar adiantamento",
+      "Obra · UC-OBR-005 Reordenar etapa"
      ]
     },
     {
@@ -375,6 +400,11 @@
       "Listar vínculos",
       "Criar vínculo FI/II/FF (recusa ciclos e duplicatas)",
       "Atualizar ou remover vínculo"
+     ],
+     "case": [
+      "Frozen spots",
+      "Cadastrar dependência",
+      "Obra · UC-OBR-006 Configurar dependências"
      ]
     },
     {
@@ -384,6 +414,11 @@
       "CRUD de obra",
       "Criar etapa",
       "Atualizar dados orçamentários da etapa"
+     ],
+     "case": [
+      "Hot spots",
+      "Criação · IFabricaCronograma",
+      "Obra · UC-OBR-007 Gerenciar obras e etapas"
      ]
     },
     {
@@ -395,58 +430,116 @@
      ],
      "notes": [
       "Só via API."
+     ],
+     "case": [
+      "Hot spots",
+      "Importação · ICronogramaBuilder",
+      "Obra · UC-OBR-008 Importar obra via CSV"
      ]
     },
     {
      "id": "emp1",
-     "name": "UC-EMP-001 Gerenciar empresas"
+     "name": "UC-EMP-001 Gerenciar empresas",
+     "case": [
+      "Fora do framework",
+      "Obra · UC-EMP-001 Gerenciar empresas"
+     ]
     },
     {
      "id": "dv1",
      "name": "DevFlow · Gerenciar projeto, épicos e itens",
      "notes": [
       "Sem documento de caso de uso em docs/use-cases."
+     ],
+     "case": [
+      "Hot spots",
+      "Criação · IFabricaCronograma",
+      "DevFlow · Gerenciar projeto, épicos e itens"
      ]
     },
     {
      "id": "dv2",
-     "name": "DevFlow · Importar backlog JSON"
+     "name": "DevFlow · Importar backlog JSON",
+     "case": [
+      "Hot spots",
+      "Importação · ICronogramaBuilder",
+      "DevFlow · Importar backlog JSON"
+     ]
     },
     {
      "id": "dv3",
-     "name": "DevFlow · Apontar horas / critérios de aceite"
+     "name": "DevFlow · Apontar horas / critérios de aceite",
+     "case": [
+      "Hot spots",
+      "Progresso · IRegraCalculoProgresso",
+      "DevFlow · Apontar horas e critérios"
+     ]
     },
     {
      "id": "dv4",
-     "name": "DevFlow · Cadastrar dependências do backlog"
+     "name": "DevFlow · Cadastrar dependências do backlog",
+     "case": [
+      "Frozen spots",
+      "Cadastrar dependência",
+      "DevFlow · Cadastrar dependências do backlog"
+     ]
     },
     {
      "id": "dv5",
-     "name": "DevFlow · Analisar atraso e aplicar adiantamento"
+     "name": "DevFlow · Analisar atraso e aplicar adiantamento",
+     "case": [
+      "Hot spots",
+      "Recomendação · IRegraRecomendacaoAdiantamento",
+      "DevFlow · Analisar atraso e aplicar adiantamento"
+     ]
     },
     {
      "id": "cEst",
-     "name": "Frozen · Criar estrutura do cronograma"
+     "name": "Frozen · Criar estrutura do cronograma",
+     "case": [
+      "Frozen spots",
+      "Criar estrutura do cronograma"
+     ]
     },
     {
      "id": "cMed",
-     "name": "Frozen · Registrar medição"
+     "name": "Frozen · Registrar medição",
+     "case": [
+      "Frozen spots",
+      "Registrar medição"
+     ]
     },
     {
      "id": "cAtr",
-     "name": "Frozen · Analisar atraso"
+     "name": "Frozen · Analisar atraso",
+     "case": [
+      "Frozen spots",
+      "Analisar atraso"
+     ]
     },
     {
      "id": "cAdi",
-     "name": "Frozen · Aplicar adiantamento"
+     "name": "Frozen · Aplicar adiantamento",
+     "case": [
+      "Frozen spots",
+      "Aplicar adiantamento"
+     ]
     },
     {
      "id": "cImp",
-     "name": "Frozen · Importar cronograma"
+     "name": "Frozen · Importar cronograma",
+     "case": [
+      "Frozen spots",
+      "Importar cronograma"
+     ]
     },
     {
      "id": "cDep",
-     "name": "Frozen · Cadastrar dependência"
+     "name": "Frozen · Cadastrar dependência",
+     "case": [
+      "Frozen spots",
+      "Cadastrar dependência"
+     ]
     }
    ],
    "relations": [
