@@ -12,7 +12,6 @@ import jakarta.persistence.EntityNotFoundException;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
-/** Template Method Concreto: fornece a persistência e o contexto de atraso da obra. */
 public class VerificadorAtrasosObra
         extends VerificadorAtrasosERecomendacao<ProjetoObra, AtividadeObra, SugestaoAtrasoInput> {
 

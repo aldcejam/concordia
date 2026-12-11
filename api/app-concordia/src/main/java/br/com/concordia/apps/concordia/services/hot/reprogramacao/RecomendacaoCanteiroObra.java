@@ -18,7 +18,6 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-/** ConcreteStrategy (PV3): consulta a IA e, em fallback, prioriza as etapas livres de maior valor em R$. */
 public class RecomendacaoCanteiroObra implements IRegraRecomendacaoAdiantamento<AtividadeObra> {
 
     private final IIaReprogramacaoClient iaClient;

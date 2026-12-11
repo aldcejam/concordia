@@ -6,7 +6,6 @@ import br.com.chronos.services.hot.reprogramacao.dtos.ResultadoRecomendacao;
 import br.com.chronos.services.hot.reprogramacao.dtos.SugestaoAdiantamento;
 import java.util.List;
 
-/** Strategy (PV3): critério de priorização e recomendação de atividades candidatas ao adiantamento. */
 public interface IRegraRecomendacaoAdiantamento<A extends Atividade> {
     List<SugestaoAdiantamento> ranquearCandidatas(A atrasada, List<A> livres, ContextoAtraso ctx);
 

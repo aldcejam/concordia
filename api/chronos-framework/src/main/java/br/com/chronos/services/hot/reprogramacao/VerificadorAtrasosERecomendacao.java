@@ -11,11 +11,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
-/**
- * Template Method: fixa os fluxos de análise de atraso (PV3) e aplicação de adiantamento na trilha.
- *
- * @param <I> dados de entrada da análise de atraso na aplicação (ex.: SugestaoAtrasoInput)
- */
 public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A extends Atividade, I> {
 
     private final IRegraRecomendacaoAdiantamento<A> regraRecomendacao;

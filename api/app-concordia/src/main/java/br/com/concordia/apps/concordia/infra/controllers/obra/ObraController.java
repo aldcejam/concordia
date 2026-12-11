@@ -196,9 +196,6 @@ public class ObraController {
         return ResponseEntity.ok(EtapaResponse.from(service.consultarEtapa(id, etapaId)));
     }
 
-    /* Importação: uma rota para qualquer formato (planilha Excel ou EAP em CSV). O controller só repassa o arquivo;
-    o ObraService identifica o formato, escolhe parser e builder e cria a obra. */
-
     @Operation(
             operationId = "preVisualizarPlanilha",
             summary = "Valida o arquivo (planilha Excel ou EAP em CSV) e devolve o resumo da EAP sem persistir",
@@ -246,6 +243,7 @@ public class ObraController {
     public ResponseEntity<ReprogramacaoSimplificadaResponse> analisarAtraso(
             @PathVariable UUID id, @RequestBody @Valid SugestaoAtrasoRequest request) {
         SugestaoAtrasoInput input = new SugestaoAtrasoInput(request.etapaId(), request.motivo(), request.diasAtraso());
+        
         return ResponseEntity.ok(ReprogramacaoSimplificadaResponse.from(verificadorAtrasos.analisarAtraso(id, input)));
     }
 
@@ -253,6 +251,7 @@ public class ObraController {
     public ResponseEntity<List<EtapaResponse>> reordenarEtapa(
             @PathVariable UUID id, @RequestBody @Valid ReordenarEtapaRequest request) {
         verificadorAtrasos.aplicarAdiantamento(id, request.etapaAtrasadaId(), request.etapaAdiantadaId());
+        
         return ResponseEntity.ok(
                 service.listarEtapas(id).stream().map(EtapaResponse::from).toList());
     }
