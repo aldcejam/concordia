@@ -1,0 +1,101 @@
+# Sobe as duas aplicações do ChronosFramework ao mesmo tempo, sem o frontend:
+#
+#   docker compose -f compose.apis.yaml up --build
+#
+#   Concordia (obras)  -> http://localhost:8080/swagger   banco "concordia"
+#   DevFlow (sprints)  -> http://localhost:8081/swagger   banco "devflow"
+#
+# As duas usam a mesma imagem (api/Dockerfile); o que muda é CHRONOS_APLICACAO e o banco. O servidor Postgres é
+# um só, com um database por aplicação. O projeto tem o mesmo nome do compose.yaml ("concordia"), então o
+# Postgres e o volume são os mesmos dele: os dados de obra que já existem continuam lá.
+#
+# Perfil dev: o Hibernate cria e atualiza as tabelas (ddl-auto update). O perfil prod usa ddl-auto validate e o
+# projeto não roda migrações, então ele não sobe num banco vazio como o do DevFlow.
+
+name: concordia
+
+x-api: &api
+  build:
+    context: ./api
+  restart: unless-stopped
+  depends_on:
+    postgres-init:
+      condition: service_completed_successfully
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 90s
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-concordia}
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  # O Postgres só cria sozinho o POSTGRES_DB, e só com o volume vazio. Este passo cria o banco do DevFlow
+  # quando ele ainda não existe e termina; as APIs só sobem depois dele.
+  postgres-init:
+    image: postgres:17-alpine
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD:-postgres}
+      DEVFLOW_DB: ${DEVFLOW_DB:-devflow}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        if psql -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$$DEVFLOW_DB'" | grep -q 1; then
+          echo "Banco $$DEVFLOW_DB já existe."
+        else
+          createdb "$$DEVFLOW_DB" && echo "Banco $$DEVFLOW_DB criado."
+        fi
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-concordia:
+    <<: *api
+    ports:
+      - "${CONCORDIA_API_PORT:-8080}:8080"
+    # Repassa as variáveis da IA (OPENAI_API_KEY, OPENAI_BASE_URL, OPENAI_MODEL) definidas no .env.
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      CHRONOS_APLICACAO: concordia
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_JPA_SHOW_SQL: "false"
+      DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB:-concordia}
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+
+  api-devflow:
+    <<: *api
+    ports:
+      - "${DEVFLOW_API_PORT:-8081}:8080"
+    environment:
+      CHRONOS_APLICACAO: devflow
+      SPRING_PROFILES_ACTIVE: dev
+      SPRING_JPA_SHOW_SQL: "false"
+      DB_URL: jdbc:postgresql://postgres:5432/${DEVFLOW_DB:-devflow}
+      DB_USERNAME: ${POSTGRES_USER:-postgres}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:-postgres}
+
+volumes:
+  postgres-data:
