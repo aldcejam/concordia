@@ -3,6 +3,7 @@
 # Frontend
 /web/node_modules/
 /web/dist/
+/web/dist-landing/
 /web/coverage/
 /web/src/api/generated/
 *.tsbuildinfo
