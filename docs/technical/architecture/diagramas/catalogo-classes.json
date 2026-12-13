@@ -68,7 +68,8 @@
   "desc": "Ponto de entrada do runtime único da API.",
   "faz": [
    "sobe o Spring com o framework",
-   "carrega só a aplicação escolhida em CHRONOS_APLICACAO"
+   "importa as três aplicações",
+   "carrega só a escolhida em CHRONOS_APLICACAO"
   ]
  },
  "ConcordiaAplicacaoConfig": {
@@ -223,20 +224,23 @@
   "desc": "Fluxo fixo de registro de medição (Template Method).",
   "faz": [
    "valida e calcula pela regra de progresso",
-   "bloqueia se a precedência não permite",
-   "propaga o avanço e detecta atraso"
+   "bloqueia por precedência quando a medição inicia a execução",
+   "propaga o avanço e pergunta à aplicação se há atraso"
   ]
  },
  "GerenciadorMedicoesDevFlow": {
   "desc": "Medição no DevFlow: liga o fluxo fixo ao repositório de projetos.",
   "faz": [
-   "carrega e salva o projeto de software"
+   "carrega e salva o projeto de software",
+   "apontar horas inicia a execução",
+   "atraso quando as horas estouram a estimativa"
   ]
  },
  "GerenciadorMedicoesObra": {
   "desc": "Medição na obra: liga o fluxo fixo ao repositório de obras.",
   "faz": [
-   "carrega e salva a obra"
+   "carrega e salva a obra",
+   "atraso quando o avanço físico fica abaixo do previsto"
   ]
  },
  "GrafoDependencias": {
@@ -336,7 +340,7 @@
  "IRegraRecomendacaoAdiantamento": {
   "desc": "Contrato da regra que escolhe o que adiantar (hot spot, Strategy).",
   "faz": [
-   "ranqueia as candidatas",
+   "escolhe as candidatas a adiantar",
    "monta o parecer"
   ]
  },
@@ -558,23 +562,23 @@
  "VerificadorAtrasosDevFlow": {
   "desc": "Análise de atraso no DevFlow: liga o fluxo fixo ao projeto de software.",
   "faz": [
-   "carrega e salva o projeto",
-   "monta o contexto do atraso na sprint"
+   "estima os dias pelo prazo ou pelas horas excedentes",
+   "só adianta item não iniciado que cabe na velocity"
   ]
  },
  "VerificadorAtrasosERecomendacao": {
   "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method).",
   "faz": [
    "acha a atrasada e as candidatas livres",
-   "pede o ranking à regra",
-   "reposiciona a escolhida"
+   "pede as sugestões à regra da aplicação",
+   "valida e reposiciona a escolhida"
   ]
  },
  "VerificadorAtrasosObra": {
   "desc": "Análise de atraso na obra: liga o fluxo fixo à obra.",
   "faz": [
-   "carrega e salva a obra",
-   "monta o contexto do atraso"
+   "estima os dias pelo prazo ou pela falta de avanço",
+   "só adianta etapa ainda não iniciada"
   ]
  },
  "AnalisarAtrasoControlador": {
@@ -860,6 +864,216 @@
   "desc": "Classe do Spring Boot que sobe a aplicação (externa).",
   "faz": [
    "inicia o contexto Spring"
+  ]
+ },
+ "AgrupamentoThesisFlow": {
+  "desc": "Bloco do trabalho (parte ou capítulo).",
+  "faz": [
+   "agrupa seções",
+   "guarda a ementa"
+  ]
+ },
+ "ApontarAvancoControlador": {
+  "desc": "Controle de análise do caso Apontar avanço e validar páginas.",
+  "faz": [
+   "registra avanço",
+   "aplica a validação do orientador"
+  ]
+ },
+ "AtividadeThesisFlow": {
+  "desc": "Seção do trabalho: textual, empírica ou de formatação.",
+  "faz": [
+   "guarda meta, natureza e páginas validadas",
+   "diz se é frente teórica independente",
+   "diz se depende de comitê ou cluster"
+  ]
+ },
+ "Bloco": {
+  "desc": "Entidade de análise: parte ou capítulo do trabalho.",
+  "faz": [
+   "agrupa seções",
+   "guarda a ementa"
+  ]
+ },
+ "CadastrarDependenciaPesquisaControlador": {
+  "desc": "Controle de análise do caso Cadastrar dependências da pesquisa.",
+  "faz": [
+   "recusa duplicata e ciclo",
+   "grava o vínculo"
+  ]
+ },
+ "CanalApontamentoPesquisa": {
+  "desc": "Fronteira: apontamento do estudante e validação do orientador.",
+  "faz": [
+   "recebe avanço e páginas validadas"
+  ]
+ },
+ "EstruturaTccBuilder": {
+  "desc": "Builder base da importação do trabalho.",
+  "faz": [
+   "monta cabeçalho, blocos e seções",
+   "cria dependências recusando ciclos",
+   "deixa a leitura para a subclasse"
+  ]
+ },
+ "EstruturaTccJsonBuilder": {
+  "desc": "ConcreteBuilder da estrutura em JSON.",
+  "faz": [
+   "entrega a estrutura recebida na requisição"
+  ]
+ },
+ "FabricaCronogramaThesisFlow": {
+  "desc": "Fábrica concreta do ThesisFlow (Factory Method).",
+  "faz": [
+   "cria o projeto de pesquisa",
+   "cria blocos e seções"
+  ]
+ },
+ "GerenciadorMedicoesThesisFlow": {
+  "desc": "Medição no ThesisFlow: liga o fluxo fixo e acrescenta a validação do orientador.",
+  "faz": [
+   "registra as páginas validadas",
+   "escrever inicia a execução",
+   "atraso pelo ritmo de escrita"
+  ]
+ },
+ "GerenciarPesquisaControlador": {
+  "desc": "Controle de análise do caso Gerenciar projeto, blocos e seções.",
+  "faz": [
+   "cria projeto, bloco e seção"
+  ]
+ },
+ "ImportarSumarioControlador": {
+  "desc": "Controle de análise do caso Importar sumário.",
+  "faz": [
+   "lê o sumário",
+   "monta estrutura e dependências"
+  ]
+ },
+ "IProjetoPesquisaRepository": {
+  "desc": "Porta de persistência dos projetos de pesquisa.",
+  "faz": [
+   "busca, salva e lista ProjetoThesisFlow"
+  ]
+ },
+ "ProjetoPesquisa": {
+  "desc": "Entidade de análise: o trabalho acadêmico.",
+  "faz": [
+   "agrupa blocos e seções"
+  ]
+ },
+ "ProjetoPesquisaController": {
+  "desc": "API REST do ThesisFlow.",
+  "faz": [
+   "projetos, blocos e seções",
+   "apontamentos e validação de páginas",
+   "dependências, atraso e adiantamento"
+  ]
+ },
+ "ProjetoPesquisaService": {
+  "desc": "Serviço de aplicação do ThesisFlow.",
+  "faz": [
+   "cria e lista projetos, blocos e seções",
+   "importa o sumário em Markdown ou JSON",
+   "cadastra dependências sem duplicata nem ciclo"
+  ]
+ },
+ "ProjetoThesisFlow": {
+  "desc": "Trabalho acadêmico (TCC, dissertação) como projeto do cronograma.",
+  "faz": [
+   "guarda autor, orientador e programa",
+   "lista as seções",
+   "soma metas e páginas validadas"
+  ]
+ },
+ "RecomendacaoFrenteTeorica": {
+  "desc": "Regra de recomendação do ThesisFlow (Strategy).",
+  "faz": [
+   "filtra frentes teóricas independentes",
+   "fundamentação e SLR antes de ABNT",
+   "explica o gatilho (comitê, cluster)"
+  ]
+ },
+ "RegraMetaPaginas": {
+  "desc": "Regra de progresso por meta de páginas ou unidades (Strategy).",
+  "faz": [
+   "% = páginas validadas / meta",
+   "empíricas: unidades / meta",
+   "peso = peso estimado / total"
+  ]
+ },
+ "ReprogramarPesquisaControlador": {
+  "desc": "Controle de análise do caso Analisar atraso e aplicar adiantamento.",
+  "faz": [
+   "sugere frentes teóricas",
+   "reposiciona a seção escolhida"
+  ]
+ },
+ "Secao": {
+  "desc": "Entidade de análise: seção controlada do trabalho.",
+  "faz": [
+   "recebe o avanço",
+   "guarda as páginas validadas"
+  ]
+ },
+ "SumarioMarkdownParser": {
+  "desc": "Leitor do sumário em Markdown com metadados.",
+  "faz": [
+   "lê o cabeçalho entre ---",
+   "lê blocos (##) e seções (###)",
+   "aponta a linha do erro"
+  ]
+ },
+ "SumarioMarkdownTccBuilder": {
+  "desc": "ConcreteBuilder do sumário em Markdown.",
+  "faz": [
+   "lê o Markdown pelo SumarioMarkdownParser"
+  ]
+ },
+ "TelaAtrasoPesquisa": {
+  "desc": "Fronteira: análise de atraso do ThesisFlow.",
+  "faz": [
+   "informa o atraso",
+   "escolhe a sugestão"
+  ]
+ },
+ "TelaDependenciasPesquisa": {
+  "desc": "Fronteira: cadastro de dependências entre seções.",
+  "faz": [
+   "recebe predecessora e sucessora"
+  ]
+ },
+ "TelaImportacaoTcc": {
+  "desc": "Fronteira: tela de importação do ThesisFlow.",
+  "faz": [
+   "envia o Markdown ou o JSON"
+  ]
+ },
+ "TelaProjetoPesquisa": {
+  "desc": "Fronteira: telas de projeto e sumário do ThesisFlow.",
+  "faz": [
+   "recebe projeto, bloco e seção"
+  ]
+ },
+ "ThesisFlowAplicacaoConfig": {
+  "desc": "Entrada da aplicação ThesisFlow no runtime.",
+  "faz": [
+   "ativa com CHRONOS_APLICACAO=thesisflow",
+   "varre os pacotes do ThesisFlow"
+  ]
+ },
+ "ThesisFlowChronosConfig": {
+  "desc": "Liga os hot spots do ThesisFlow ao framework.",
+  "faz": [
+   "registra regra de progresso e de recomendação",
+   "registra medição, verificador e fábrica"
+  ]
+ },
+ "VerificadorAtrasosThesisFlow": {
+  "desc": "Análise de atraso no ThesisFlow: liga o fluxo fixo ao projeto de pesquisa.",
+  "faz": [
+   "estima os dias pelo prazo da seção",
+   "só adianta frente teórica sem texto"
   ]
  }
 }

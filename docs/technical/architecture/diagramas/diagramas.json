@@ -1,9 +1,9 @@
 {
  "title": "Concordia · arquitetura atual",
- "summary": "Estado do backend e das telas por caso de uso, na perspectiva do ChronosFramework: os frozen spots (fluxos fixos do núcleo) e os hot spots (o que app-concordia e app-devflow implementam em cada ponto de extensão). Cada caso tem robustez (BCE), classes participantes (VCP) e sequência.",
+ "summary": "Estado do backend e das telas por caso de uso, na perspectiva do ChronosFramework: os frozen spots (fluxos fixos do núcleo) e os hot spots (o que app-concordia, app-devflow e app-thesisflow implementam em cada ponto de extensão). Cada caso tem robustez (BCE), classes participantes (VCP) e sequência.",
  "mode": "current",
  "scope": "api (chronos-framework, app-concordia, app-devflow, api-runtime) · web/src",
- "generatedAt": "2026-11-29",
+ "generatedAt": "2026-12-13",
  "nav": [
   {
    "path": [
@@ -22,7 +22,7 @@
    "path": [
     "Hot spots"
    ],
-   "desc": "Pontos de extensão do framework: o que cada aplicação (Concordia e DevFlow) implementa.",
+   "desc": "Pontos de extensão do framework: o que cada aplicação (Concordia, DevFlow e ThesisFlow) implementa.",
    "razao": "Mostra lado a lado como cada aplicação preenche o mesmo hot spot."
   },
   {
@@ -51,7 +51,7 @@
     "Hot spots",
     "Recomendação · IRegraRecomendacaoAdiantamento"
    ],
-   "desc": "Regra que escolhe quais atividades adiantar quando uma atrasa."
+   "desc": "Regra que escolhe quais atividades adiantar quando uma atrasa; o verificador da aplicação estima os dias e valida a escolhida."
   },
   {
    "path": [
@@ -83,7 +83,7 @@
     "Registrar medição"
    ],
    "desc": "Registra o avanço de uma atividade e propaga o progresso para os grupos.",
-   "razao": "Medir é igual em toda aplicação: só a regra de cálculo muda.",
+   "razao": "Medir é igual em toda aplicação: a regra de cálculo, quando a medição começa a execução e o que conta como atraso mudam.",
    "objetivo": "A aplicação registra uma medição respeitando as precedências e sabe se a atividade atrasou."
   },
   {
@@ -92,7 +92,7 @@
     "Analisar atraso"
    ],
    "desc": "Encontra atividades que podem ser adiantadas para compensar uma atrasada.",
-   "razao": "Separar candidatas seguras (não iniciadas, independentes, liberadas) é regra comum; só o ranking varia.",
+   "razao": "Separar candidatas seguras (não iniciadas, independentes, liberadas) é regra comum; o contexto do atraso e a escolha variam.",
    "objetivo": "A aplicação recebe um plano de reprogramação com parecer e sugestões."
   },
   {
@@ -101,7 +101,7 @@
     "Aplicar adiantamento"
    ],
    "desc": "Reposiciona a atividade escolhida logo após a atrasada.",
-   "razao": "Adiantar é mudar a ordem na trilha sem quebrar a árvore; o cálculo da nova posição é comum.",
+   "razao": "Adiantar é mudar a ordem na trilha sem quebrar a árvore; o cálculo da posição é comum, e cada aplicação diz o que pode ser adiantado.",
    "objetivo": "A aplicação aplica a sugestão escolhida e a trilha reflete a nova ordem."
   },
   {
@@ -285,6 +285,72 @@
    "desc": "Cadastra, consulta, atualiza e remove empresas contratadas.",
    "razao": "A obra referencia a empresa executora; o cadastro é reaproveitado entre obras.",
    "objetivo": "Engenheiro mantém o cadastro de contratadas com CNPJ válido."
+  },
+  {
+   "path": [
+    "Hot spots",
+    "Criação · IFabricaCronograma",
+    "ThesisFlow · Gerenciar projeto, blocos e seções"
+   ],
+   "desc": "Cria projetos de pesquisa, blocos (capítulos) e seções com meta e natureza.",
+   "razao": "A estrutura do trabalho precisa existir no cronograma para ser medida e reprogramada.",
+   "objetivo": "Estudante monta o sumário do trabalho pela tela ou pela API.",
+   "notes": [
+    "Especializa o frozen spot Criar estrutura do cronograma."
+   ]
+  },
+  {
+   "path": [
+    "Hot spots",
+    "Importação · ICronogramaBuilder",
+    "ThesisFlow · Importar sumário"
+   ],
+   "desc": "Cria o projeto de pesquisa inteiro a partir do sumário em Markdown ou da estrutura em JSON.",
+   "razao": "O sumário já existe no editor de texto; redigitar seção a seção não escala.",
+   "objetivo": "Estudante importa blocos, seções e dependências de uma vez, sem ciclos.",
+   "notes": [
+    "Especializa o frozen spot Importar cronograma (com buildGrafoDependencias).",
+    "Dois ConcreteBuilders sobre o mesmo EstruturaTccBuilder: Markdown e JSON."
+   ]
+  },
+  {
+   "path": [
+    "Hot spots",
+    "Progresso · IRegraCalculoProgresso",
+    "ThesisFlow · Apontar avanço e validar páginas"
+   ],
+   "desc": "Registra páginas escritas ou unidades concluídas e a validação do orientador.",
+   "razao": "No ThesisFlow o progresso das seções textuais só conta o que o orientador validou.",
+   "objetivo": "Estudante aponta o avanço; orientador valida e a seção ganha progresso.",
+   "notes": [
+    "Especializa o frozen spot Registrar medição."
+   ]
+  },
+  {
+   "path": [
+    "Frozen spots",
+    "Cadastrar dependência",
+    "ThesisFlow · Cadastrar dependências da pesquisa"
+   ],
+   "desc": "Liga duas seções por precedência, sem duplicata nem ciclo.",
+   "razao": "Coleta depende de comitê, análise depende da coleta: a ordem real da pesquisa.",
+   "objetivo": "Estudante registra o que precisa terminar antes de cada seção.",
+   "notes": [
+    "Especializa o frozen spot Cadastrar dependência."
+   ]
+  },
+  {
+   "path": [
+    "Hot spots",
+    "Recomendação · IRegraRecomendacaoAdiantamento",
+    "ThesisFlow · Analisar atraso e aplicar adiantamento"
+   ],
+   "desc": "Sugere frentes teóricas para adiantar quando uma seção atrasa e aplica a escolhida.",
+   "razao": "Atraso de comitê ou cluster pode ser compensado escrevendo fundamentação e SLR.",
+   "objetivo": "Estudante reorganiza o trabalho sem esperar a etapa bloqueada.",
+   "notes": [
+    "Especializa o frozen spot Analisar atraso e o frozen spot Aplicar adiantamento."
+   ]
   }
  ],
  "diagrams": [
@@ -292,7 +358,7 @@
    "id": "casos-de-uso",
    "type": "usecase",
    "title": "Casos de uso: framework e aplicações",
-   "system": "Concordia API · obras (OBR/EMP) + DevFlow",
+   "system": "Concordia API · obras (OBR/EMP) + DevFlow + ThesisFlow",
    "actors": [
     {
      "id": "eng",
@@ -302,7 +368,12 @@
     {
      "id": "pm",
      "name": "Gestor do time (DevFlow)",
-     "desc": "Usuário da aplicação DevFlow. Só há API; nenhuma tela no web."
+     "desc": "Usuário da aplicação DevFlow, pelas telas do web ou pela API."
+    },
+    {
+     "id": "tcc",
+     "name": "Estudante / orientador (ThesisFlow)",
+     "desc": "Usuário do ThesisFlow: o estudante aponta o avanço e o orientador valida as páginas."
     },
     {
      "id": "ia",
@@ -313,7 +384,7 @@
      "id": "appc",
      "name": "Usuário da aplicação",
      "side": "right",
-     "desc": "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow."
+     "desc": "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow, estudante e orientador no ThesisFlow."
     }
    ],
    "usecases": [
@@ -540,6 +611,51 @@
       "Frozen spots",
       "Cadastrar dependência"
      ]
+    },
+    {
+     "id": "tf1",
+     "name": "ThesisFlow · Gerenciar projeto, blocos e seções",
+     "case": [
+      "Hot spots",
+      "Criação · IFabricaCronograma",
+      "ThesisFlow · Gerenciar projeto, blocos e seções"
+     ]
+    },
+    {
+     "id": "tf2",
+     "name": "ThesisFlow · Importar sumário (Markdown ou JSON)",
+     "case": [
+      "Hot spots",
+      "Importação · ICronogramaBuilder",
+      "ThesisFlow · Importar sumário"
+     ]
+    },
+    {
+     "id": "tf3",
+     "name": "ThesisFlow · Apontar avanço e validar páginas",
+     "case": [
+      "Hot spots",
+      "Progresso · IRegraCalculoProgresso",
+      "ThesisFlow · Apontar avanço e validar páginas"
+     ]
+    },
+    {
+     "id": "tf4",
+     "name": "ThesisFlow · Cadastrar dependências da pesquisa",
+     "case": [
+      "Frozen spots",
+      "Cadastrar dependência",
+      "ThesisFlow · Cadastrar dependências da pesquisa"
+     ]
+    },
+    {
+     "id": "tf5",
+     "name": "ThesisFlow · Analisar atraso e aplicar adiantamento",
+     "case": [
+      "Hot spots",
+      "Recomendação · IRegraRecomendacaoAdiantamento",
+      "ThesisFlow · Analisar atraso e aplicar adiantamento"
+     ]
     }
    ],
    "relations": [
@@ -712,6 +828,61 @@
      "from": "dv5",
      "to": "cAtr",
      "kind": "generalization"
+    },
+    {
+     "from": "tcc",
+     "to": "tf1",
+     "kind": "association"
+    },
+    {
+     "from": "tf1",
+     "to": "cEst",
+     "kind": "generalization"
+    },
+    {
+     "from": "tcc",
+     "to": "tf2",
+     "kind": "association"
+    },
+    {
+     "from": "tf2",
+     "to": "cImp",
+     "kind": "generalization"
+    },
+    {
+     "from": "tcc",
+     "to": "tf3",
+     "kind": "association"
+    },
+    {
+     "from": "tf3",
+     "to": "cMed",
+     "kind": "generalization"
+    },
+    {
+     "from": "tcc",
+     "to": "tf4",
+     "kind": "association"
+    },
+    {
+     "from": "tf4",
+     "to": "cDep",
+     "kind": "generalization"
+    },
+    {
+     "from": "tcc",
+     "to": "tf5",
+     "kind": "association"
+    },
+    {
+     "from": "tf5",
+     "to": "cAtr",
+     "kind": "generalization"
+    },
+    {
+     "from": "tf5",
+     "to": "cAdi",
+     "kind": "generalization"
     }
    ],
    "description": "Casos de uso das aplicações (à esquerda) e os fluxos do framework que eles especializam (generalização).",
@@ -742,6 +913,12 @@
      "label": "Hot spot · app-devflow",
      "tag": "devflow",
      "color": "#7c3aed"
+    },
+    {
+     "id": "tcc",
+     "label": "Hot spot · app-thesisflow",
+     "tag": "thesisflow",
+     "color": "#1d4ed8"
     }
    ],
    "groups": [
@@ -752,7 +929,7 @@
       "rtApp",
       "rtSel"
      ],
-     "desc": "ConcordiaApiApplication: scanBasePackages = br.com.concordia.shared + br.com.chronos; @EntityScan/@EnableJpaRepositories(br.com.chronos); @Import das duas *AplicacaoConfig."
+     "desc": "ConcordiaApiApplication: scanBasePackages = br.com.concordia.shared + br.com.chronos; @EntityScan/@EnableJpaRepositories(br.com.chronos); @Import das três *AplicacaoConfig."
     },
     {
      "id": "g-rt-obra",
@@ -772,6 +949,15 @@
       "rtDevChronos"
      ],
      "desc": "Ativada com CHRONOS_APLICACAO=devflow."
+    },
+    {
+     "id": "g-rt-tcc",
+     "label": "app-thesisflow · infra/configs",
+     "members": [
+      "rtTccEntrada",
+      "rtTccChronos"
+     ],
+     "desc": "Ativada com CHRONOS_APLICACAO=thesisflow."
     }
    ],
    "classes": [
@@ -785,7 +971,7 @@
       "@EntityScan / @EnableJpaRepositories: br.com.chronos"
      ],
      "methods": [
-      "@Import(ConcordiaAplicacaoConfig, DevFlowAplicacaoConfig)",
+      "@Import(ConcordiaAplicacaoConfig, DevFlowAplicacaoConfig, ThesisFlowAplicacaoConfig)",
       "+main(args)"
      ],
      "desc": "Runtime único: não escaneia as aplicações; elas só entram pela configuração condicional importada.",
@@ -883,6 +1069,28 @@
       "@Bean gerenciadorCronogramaDevFlow<ProjetoDevFlow, AtividadeDevFlow>"
      ],
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/configs/DevFlowChronosConfig.java:26"
+    },
+    {
+     "id": "rtTccEntrada",
+     "name": "ThesisFlowAplicacaoConfig",
+     "stereotype": "@Configuration",
+     "tone": "tcc",
+     "methods": [],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/configs/ThesisFlowAplicacaoConfig.java:18"
+    },
+    {
+     "id": "rtTccChronos",
+     "name": "ThesisFlowChronosConfig",
+     "stereotype": "@Configuration",
+     "tone": "tcc",
+     "methods": [
+      "@Bean regraProgressoThesisFlow → RegraMetaPaginas",
+      "@Bean regraRecomendacaoThesisFlow → RecomendacaoFrenteTeorica",
+      "@Bean gerenciadorMedicoesThesisFlow",
+      "@Bean verificadorAtrasosThesisFlow",
+      "@Bean fabricaCronogramaThesisFlow"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/configs/ThesisFlowChronosConfig.java:24"
     }
    ],
    "relations": [
@@ -927,6 +1135,16 @@
      "to": "rtDevChronos",
      "kind": "dependency",
      "label": "scan"
+    },
+    {
+     "from": "rtApp",
+     "to": "rtTccEntrada",
+     "kind": "dependency"
+    },
+    {
+     "from": "rtTccEntrada",
+     "to": "rtTccChronos",
+     "kind": "dependency"
     }
    ],
    "path": [
@@ -956,6 +1174,12 @@
      "label": "Hot spot · app-devflow",
      "tag": "devflow",
      "color": "#7c3aed"
+    },
+    {
+     "id": "tcc",
+     "label": "Hot spot · app-thesisflow",
+     "tag": "thesisflow",
+     "color": "#1d4ed8"
     }
    ],
    "groups": [
@@ -999,6 +1223,16 @@
       "atividadeDev"
      ],
      "desc": "ProjetoDevFlow (velocity) ↔ épicos (AgrupamentoDevFlow) ↔ histórias/tarefas (AtividadeDevFlow). Profundidade máxima 2."
+    },
+    {
+     "id": "g-tcc",
+     "label": "app-thesisflow · entities/hierarquia",
+     "members": [
+      "projetoTcc",
+      "agrupamentoTcc",
+      "atividadeTcc"
+     ],
+     "desc": "ProjetoThesisFlow (autor, orientador) ↔ blocos/capítulos (AgrupamentoThesisFlow) ↔ seções textuais, empíricas e de formatação (AtividadeThesisFlow)."
     }
    ],
    "classes": [
@@ -1102,9 +1336,12 @@
      "methods": [
       "+obterPercentualAtual(): BigDecimal",
       "+registrarMedicao(...): Medicao",
-      "+estaAtrasada(ref): boolean",
       "+calcularProgresso(regra)",
-      "+calcularPeso(regra)"
+      "+calcularPeso(regra)",
+      "+estaAtrasada(ref): boolean",
+      "+prazoFinal(): OffsetDateTime",
+      "+fracaoDoPrazoDecorrida(ref): BigDecimal",
+      "+diasAlemDoPrazo(ref): int"
      ],
      "desc": "Folha (tabela atividade): a unidade executável que recebe medições.",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/hierarquia/Atividade.java:28",
@@ -1328,6 +1565,56 @@
       "calcula valor por ponto",
       "informa horas consumidas"
      ]
+    },
+    {
+     "id": "projetoTcc",
+     "name": "ProjetoThesisFlow",
+     "stereotype": "entity",
+     "tone": "tcc",
+     "attrs": [
+      "-autor: String",
+      "-orientador: String",
+      "-programa: String"
+     ],
+     "methods": [
+      "+getCapitulos(): List<AtividadeThesisFlow>",
+      "+totalMetaPaginas(): BigDecimal",
+      "+totalPaginasValidadas(): BigDecimal"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/ProjetoThesisFlow.java:19"
+    },
+    {
+     "id": "agrupamentoTcc",
+     "name": "AgrupamentoThesisFlow",
+     "stereotype": "entity",
+     "tone": "tcc",
+     "attrs": [
+      "-ementa: String"
+     ],
+     "methods": [
+      "+definirEmenta(ementa)"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AgrupamentoThesisFlow.java:18"
+    },
+    {
+     "id": "atividadeTcc",
+     "name": "AtividadeThesisFlow",
+     "stereotype": "entity",
+     "tone": "tcc",
+     "attrs": [
+      "-tipo: TipoSecaoPesquisa",
+      "-natureza: NaturezaSecao",
+      "-metaQuantidade: BigDecimal",
+      "-paginasValidadas: BigDecimal",
+      "-requerComiteEtica / requerCluster: boolean"
+     ],
+     "methods": [
+      "+registrarPaginasValidadas(paginas)",
+      "+quantidadeExecutadaAtual(): BigDecimal",
+      "+isSecaoTeoricaIndependente(): boolean",
+      "+possuiRiscoExterno(): boolean"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25"
     }
    ],
    "relations": [
@@ -1442,6 +1729,21 @@
      "from": "atividadeDev",
      "to": "atividade",
      "kind": "inherits"
+    },
+    {
+     "from": "projetoTcc",
+     "to": "projeto",
+     "kind": "inherits"
+    },
+    {
+     "from": "agrupamentoTcc",
+     "to": "agrupamento",
+     "kind": "inherits"
+    },
+    {
+     "from": "atividadeTcc",
+     "to": "atividade",
+     "kind": "inherits"
     }
    ],
    "path": [
@@ -1471,6 +1773,12 @@
      "label": "Hot spot · app-devflow",
      "tag": "devflow",
      "color": "#7c3aed"
+    },
+    {
+     "id": "tcc",
+     "label": "Hot spot · app-thesisflow",
+     "tag": "thesisflow",
+     "color": "#1d4ed8"
     }
    ],
    "groups": [
@@ -1481,7 +1789,8 @@
       "gerCron",
       "fabrica",
       "fabObra",
-      "fabDev"
+      "fabDev",
+      "fabTcc"
      ],
      "desc": "GerenciadorCronograma cria projetos, atividades e grupos via a IFabricaCronograma da aplicação e persiste via IRepositorioProjeto."
     },
@@ -1494,9 +1803,11 @@
       "gerMedObra",
       "regraFin",
       "gerMedDev",
-      "regraSP"
+      "regraSP",
+      "gerMedTcc",
+      "regraPag"
      ],
-     "desc": "registrarMedicao() é final: valida, calcula o percentual pela regra, bloqueia por precedência, registra, propaga e detecta atraso. Hooks: carregarProjeto/salvarProjeto/aoDetectarAtraso."
+     "desc": "registrarMedicao() é final: valida e calcula pela regra, bloqueia por precedência quando a medição inicia a execução, registra, propaga e detecta atraso. Hooks: carregarProjeto, salvarProjeto, iniciaExecucao, mensagemBloqueio, detectarAtraso e aoDetectarAtraso."
     },
     {
      "id": "g-repro",
@@ -1507,9 +1818,11 @@
       "verifObra",
       "recObra",
       "verifDev",
-      "recDev"
+      "recDev",
+      "verifTcc",
+      "recTcc"
      ],
-     "desc": "analisarAtraso() e aplicarAdiantamento() são final. A aplicação decide o contexto do atraso e como ranquear as candidatas livres."
+     "desc": "analisarAtraso() e aplicarAdiantamento() são final. A aplicação monta o contexto do atraso (estimando os dias quando faltam), escolhe as candidatas pela sua regra e diz se a escolhida pode ser adiantada."
     },
     {
      "id": "g-dep",
@@ -1518,7 +1831,7 @@
       "gerDep",
       "liberacao"
      ],
-     "desc": "Regras de bloqueio (FI/II/FF) e busca de atividades independentes, compartilhadas pelas duas aplicações."
+     "desc": "Regras de bloqueio (FI/II/FF) e busca de atividades independentes, compartilhadas pelas três aplicações."
     },
     {
      "id": "g-grafo",
@@ -1535,9 +1848,10 @@
       "repoProjeto",
       "depRepo",
       "obraRepo",
-      "swRepo"
+      "swRepo",
+      "tccRepo"
      ],
-     "desc": "Portas do framework (chronos.port) e das aplicações (apps/*/port). IObraRepository e IProjetoSoftwareRepository estendem IRepositorioProjeto; DependenciaRepositoryImpl (chronos.infra) implementa IDependenciaRepository."
+     "desc": "Portas do framework (chronos.port) e das aplicações (apps/*/port). IObraRepository, IProjetoSoftwareRepository e IProjetoPesquisaRepository estendem IRepositorioProjeto; DependenciaRepositoryImpl (chronos.infra) implementa IDependenciaRepository."
     },
     {
      "id": "g-imp",
@@ -1547,7 +1861,10 @@
       "builder",
       "csvB",
       "sinapiB",
-      "backlogB"
+      "backlogB",
+      "tccB",
+      "mdB",
+      "jsonB"
      ],
      "desc": "ImportadorCronogramaDirector chama buildCabecalhoProjeto → buildArvoreCronogramas → buildGrafoDependencias."
     },
@@ -1571,8 +1888,6 @@
       "+criarProjeto(dados): P",
       "+adicionarAtividade(projetoId, dados, paiId): A",
       "+criarGrupo(...): Agrupamento",
-      "+moverCronograma(...)",
-      "+removerCronograma(...)",
       "+cadastrarDependencia(...)"
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
@@ -1648,6 +1963,9 @@
       "+registrarMedicao(projetoId, atividadeId, MedicaoInput): ComprovanteMedicao «final»",
       "#carregarProjeto(id)*",
       "#salvarProjeto(p)*",
+      "#iniciaExecucao(a, input, %): boolean*",
+      "#mensagemBloqueio(a, pendentes): String*",
+      "#detectarAtraso(a, ref): boolean*",
       "#aoDetectarAtraso(a, m)"
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:17",
@@ -1685,7 +2003,9 @@
      "tone": "obra",
      "methods": [
       "#carregarProjeto(id) → IObraRepository",
-      "#salvarProjeto(p)"
+      "#salvarProjeto(p)",
+      "#iniciaExecucao: medir serviço",
+      "#detectarAtraso: avanço físico 10 pontos abaixo do previsto"
      ],
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/medicao/GerenciadorMedicoesObra.java:15",
      "desc": "Medição no Concordia (subclasse do Template Method).",
@@ -1700,8 +2020,8 @@
      "stereotype": "strategy",
      "tone": "obra",
      "methods": [
-      "+validarMedicao: 0 ≤ % ≤ 100",
-      "+calcularPercentual: % informado",
+      "+validarMedicao: quantidade acumulada, até 25% acima do orçado (sem aditivo)",
+      "+calcularPercentual: quantidade / orçada (ou % informado sem orçamento)",
       "+calcularPeso: valorTotalOrcado / total da obra"
      ],
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/medicao/RegraFinanceiraObra.java:12",
@@ -1720,7 +2040,9 @@
      "tone": "dev",
      "methods": [
       "#carregarProjeto(id) → IProjetoSoftwareRepository",
-      "#salvarProjeto(p)"
+      "#salvarProjeto(p)",
+      "#iniciaExecucao: apontar horas",
+      "#detectarAtraso: horas acima da estimativa sem aceite"
      ],
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/medicao/GerenciadorMedicoesDevFlow.java:15",
      "desc": "Medição no DevFlow (subclasse do Template Method).",
@@ -1758,7 +2080,8 @@
       "+aplicarAdiantamento(projetoId, atrasadaId, escolhidaId) «final»",
       "#carregarProjeto(id)*",
       "#salvarProjeto(p)*",
-      "#montarContexto(p, input): ContextoAtraso*"
+      "#montarContexto(p, input): ContextoAtraso*",
+      "#validarAdiantamento(atrasada, escolhida)*"
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:14",
      "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method, PV3).",
@@ -1775,8 +2098,7 @@
      "stereotype": "interface",
      "tone": "frozen",
      "methods": [
-      "+ranquearCandidatas(atrasada, livres, ctx)",
-      "+recomendar(atrasada, livres, ctx): ResultadoRecomendacao «default»"
+      "+recomendar(atrasada, livres, ctx): ResultadoRecomendacao"
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/IRegraRecomendacaoAdiantamento.java:11",
      "desc": "Hot spot de priorização de adiantamento (Strategy, PV3).",
@@ -1792,7 +2114,8 @@
      "stereotype": "control",
      "tone": "obra",
      "methods": [
-      "#montarContexto(SugestaoAtrasoInput)"
+      "#montarContexto: dias além do prazo ou falta de avanço em dias",
+      "#validarAdiantamento: só etapa não iniciada"
      ],
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/reprogramacao/VerificadorAtrasosObra.java:17",
      "desc": "Análise de atraso no Concordia (subclasse do Template Method).",
@@ -1825,7 +2148,8 @@
      "stereotype": "control",
      "tone": "dev",
      "methods": [
-      "#montarContexto(AtrasoSprintInput)"
+      "#montarContexto: dias além do prazo ou horas excedentes ÷ 8",
+      "#validarAdiantamento: não iniciado, não pronto, cabe na velocity"
      ],
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/reprogramacao/VerificadorAtrasosDevFlow.java:17",
      "desc": "Análise de atraso no DevFlow (subclasse do Template Method).",
@@ -1862,7 +2186,7 @@
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -2108,6 +2432,102 @@
       "interpreta a resposta",
       "falha devolve 'indisponível'"
      ]
+    },
+    {
+     "id": "fabTcc",
+     "name": "FabricaCronogramaThesisFlow",
+     "stereotype": "factory",
+     "tone": "tcc",
+     "methods": [
+      "+criarProjeto(ProjetoPesquisaInput): ProjetoThesisFlow",
+      "+criarAtividade(projeto, CapituloPesquisaInput): AtividadeThesisFlow",
+      "+criarGrupo(...): AgrupamentoThesisFlow"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/criacao/FabricaCronogramaThesisFlow.java:13"
+    },
+    {
+     "id": "gerMedTcc",
+     "name": "GerenciadorMedicoesThesisFlow",
+     "stereotype": "control",
+     "tone": "tcc",
+     "methods": [
+      "+validarPaginas(projetoId, secaoId, paginas, obs)",
+      "#iniciaExecucao: escrever página",
+      "#detectarAtraso: ritmo de escrita 15 pontos abaixo do previsto"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/medicao/GerenciadorMedicoesThesisFlow.java:21"
+    },
+    {
+     "id": "regraPag",
+     "name": "RegraMetaPaginas",
+     "stereotype": "strategy",
+     "tone": "tcc",
+     "methods": [
+      "+validarMedicao: escritas ≥ validadas pelo orientador",
+      "+calcularPercentual: páginas validadas / meta (empíricas: unidades / meta)",
+      "+calcularPeso: peso estimado / total"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/medicao/RegraMetaPaginas.java:10"
+    },
+    {
+     "id": "verifTcc",
+     "name": "VerificadorAtrasosThesisFlow",
+     "stereotype": "control",
+     "tone": "tcc",
+     "methods": [
+      "#montarContexto: dias além do prazo da seção",
+      "#validarAdiantamento: só frente teórica independente sem texto"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/reprogramacao/VerificadorAtrasosThesisFlow.java:17"
+    },
+    {
+     "id": "recTcc",
+     "name": "RecomendacaoFrenteTeorica",
+     "stereotype": "strategy",
+     "tone": "tcc",
+     "methods": [
+      "+recomendar(): fundamentação e SLR antes de ABNT/BibTeX, sem comitê nem cluster"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/reprogramacao/RecomendacaoFrenteTeorica.java:13"
+    },
+    {
+     "id": "tccRepo",
+     "name": "IProjetoPesquisaRepository",
+     "stereotype": "interface",
+     "tone": "tcc",
+     "methods": [],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9"
+    },
+    {
+     "id": "tccB",
+     "name": "EstruturaTccBuilder",
+     "stereotype": "abstract",
+     "tone": "tcc",
+     "methods": [
+      "buildCabecalhoProjeto() / buildArvoreCronogramas() / buildGrafoDependencias()",
+      "#lerEstrutura(): EstruturaTccImportada «abstract»"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccBuilder.java:25"
+    },
+    {
+     "id": "mdB",
+     "name": "SumarioMarkdownTccBuilder",
+     "stereotype": "builder",
+     "tone": "tcc",
+     "methods": [
+      "sumário Markdown → SumarioMarkdownParser → estrutura"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownTccBuilder.java:5"
+    },
+    {
+     "id": "jsonB",
+     "name": "EstruturaTccJsonBuilder",
+     "stereotype": "builder",
+     "tone": "tcc",
+     "methods": [
+      "estrutura JSON → blocos, seções e dependências"
+     ],
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccJsonBuilder.java:5"
     }
    ],
    "relations": [
@@ -2279,6 +2699,56 @@
      "from": "sinapiB",
      "to": "obraB",
      "kind": "inherits"
+    },
+    {
+     "from": "fabTcc",
+     "to": "fabrica",
+     "kind": "implements"
+    },
+    {
+     "from": "tccRepo",
+     "to": "repoProjeto",
+     "kind": "inherits"
+    },
+    {
+     "from": "gerMedTcc",
+     "to": "gerMed",
+     "kind": "inherits"
+    },
+    {
+     "from": "gerMedTcc",
+     "to": "tccRepo",
+     "kind": "dependency"
+    },
+    {
+     "from": "regraPag",
+     "to": "regraProg",
+     "kind": "implements"
+    },
+    {
+     "from": "verifTcc",
+     "to": "verif",
+     "kind": "inherits"
+    },
+    {
+     "from": "recTcc",
+     "to": "regraRec",
+     "kind": "implements"
+    },
+    {
+     "from": "tccB",
+     "to": "builder",
+     "kind": "implements"
+    },
+    {
+     "from": "mdB",
+     "to": "tccB",
+     "kind": "inherits"
+    },
+    {
+     "from": "jsonB",
+     "to": "tccB",
+     "kind": "inherits"
     }
    ],
    "path": [
@@ -2430,7 +2900,7 @@
      "kind": "actor",
      "name": "Usuário da aplicação",
      "notes": [
-      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow."
+      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow, estudante e orientador no ThesisFlow."
      ]
     },
     {
@@ -2958,7 +3428,7 @@
      "kind": "actor",
      "name": "Usuário da aplicação",
      "notes": [
-      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow."
+      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow, estudante e orientador no ThesisFlow."
      ]
     },
     {
@@ -3125,7 +3595,10 @@
       "registrarMedicao(projetoId, atividadeId, input)",
       "carregarProjeto(projetoId) «hook»",
       "localizarAtividade(projeto, atividadeId)",
+      "iniciaExecucao(atividade, input, %) «hook»",
+      "mensagemBloqueio(atividade, pendentes) «hook»",
       "salvarProjeto(projeto) «hook»",
+      "detectarAtraso(atividade, agora) «hook»",
       "aoDetectarAtraso(atividade, medicao) «hook»"
      ],
      "desc": "Fluxo fixo de registro de medição (Template Method).",
@@ -3163,7 +3636,7 @@
       "validarPrecedencias(atividade)"
      ],
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -3376,7 +3849,7 @@
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -3484,8 +3957,13 @@
      "text": "calcularPercentual(atividade, input)"
     },
     {
+     "from": "gm",
+     "to": "gm",
+     "text": "iniciaExecucao(atividade, input, %) «hook»"
+    },
+    {
      "frag": "opt",
-     "guard": "percentual > 0",
+     "guard": "inicia a execução",
      "steps": [
       {
        "from": "gm",
@@ -3508,8 +3986,13 @@
        "steps": [
         {
          "from": "gm",
+         "to": "gm",
+         "text": "mensagemBloqueio(atividade, pendentes) «hook»"
+        },
+        {
+         "from": "gm",
          "to": "bnd",
-         "text": "ConflitoException \"Atividade bloqueada…\"",
+         "text": "ConflitoException(mensagem) → 409",
          "kind": "return"
         }
        ]
@@ -3549,8 +4032,17 @@
     },
     {
      "from": "gm",
+     "to": "gm",
+     "text": "detectarAtraso(atividade, agora) «hook»"
+    },
+    {
+     "from": "gm",
      "to": "atv",
      "text": "estaAtrasada(agora)"
+    },
+    {
+     "note": "Prazo vencido vale para todos;\ncada aplicação soma o seu sinal de atraso antes do prazo",
+     "over": "gm"
     },
     {
      "frag": "opt",
@@ -3592,7 +4084,7 @@
      "kind": "actor",
      "name": "Usuário da aplicação",
      "notes": [
-      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow."
+      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow, estudante e orientador no ThesisFlow."
      ]
     },
     {
@@ -3758,7 +4250,7 @@
       "buscarCandidatasIndependentes(atrasada)"
      ],
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -3806,8 +4298,7 @@
      "stereotype": "hot spot · strategy",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/IRegraRecomendacaoAdiantamento.java:11",
      "members": [
-      "recomendar(atrasada, livres, ctx)",
-      "ranquearCandidatas(atrasada, livres, ctx) «hot spot»"
+      "recomendar(atrasada, livres, ctx)"
      ],
      "desc": "Hot spot de priorização de adiantamento (Strategy, PV3).",
      "razao": "Cada aplicação prioriza por um critério: valor orçado, valor por ponto, IA.",
@@ -3865,6 +4356,7 @@
       "-medicoes: List<Medicao>"
      ],
      "members": [
+      "diasAlemDoPrazo(agora)",
       "obterPercentualAtual()"
      ],
      "desc": "Folha executável da árvore.",
@@ -3887,6 +4379,10 @@
     },
     {
      "from": "proj",
+     "to": "ver"
+    },
+    {
+     "from": "atv",
      "to": "ver"
     },
     {
@@ -3966,7 +4462,7 @@
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -4077,6 +4573,21 @@
      "text": "montarContexto(projeto, input) «hook»"
     },
     {
+     "frag": "opt",
+     "guard": "dias de atraso não informados",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "atv",
+       "text": "diasAlemDoPrazo(agora)"
+      },
+      {
+       "note": "Cada aplicação estima os dias pelo que mede",
+       "over": "ver"
+      }
+     ]
+    },
+    {
      "from": "ver",
      "to": "ver",
      "text": "identificarAtividadeAtrasada(atividades, id)"
@@ -4142,11 +4653,6 @@
         },
         {
          "from": "rec",
-         "to": "rec",
-         "text": "ranquearCandidatas(atrasada, livres, ctx) «hot spot»"
-        },
-        {
-         "from": "rec",
          "to": "ver",
          "text": "ResultadoRecomendacao",
          "kind": "return"
@@ -4184,7 +4690,7 @@
      "kind": "actor",
      "name": "Usuário da aplicação",
      "notes": [
-      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow."
+      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow, estudante e orientador no ThesisFlow."
      ]
     },
     {
@@ -4306,6 +4812,7 @@
      "members": [
       "aplicarAdiantamento(projetoId, atrasadaId, escolhidaId)",
       "carregarProjeto(projetoId) «hook»",
+      "validarAdiantamento(atrasada, escolhida) «hook»",
       "calcularNovaPosicao(ordenadas, atrasada, escolhida)",
       "salvarProjeto(projeto) «hook»"
      ],
@@ -4475,6 +4982,23 @@
     {
      "from": "ver",
      "to": "ver",
+     "text": "validarAdiantamento(atrasada, escolhida) «hook»"
+    },
+    {
+     "frag": "break",
+     "guard": "a regra do domínio recusa a escolhida",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "bnd",
+       "text": "ConflitoException → 409",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "ver",
+     "to": "ver",
      "text": "calcularNovaPosicao(ordenadas, atrasada, escolhida)"
     },
     {
@@ -4520,7 +5044,7 @@
      "kind": "actor",
      "name": "Usuário da aplicação",
      "notes": [
-      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow."
+      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow, estudante e orientador no ThesisFlow."
      ]
     },
     {
@@ -4877,7 +5401,7 @@
      "kind": "actor",
      "name": "Usuário da aplicação",
      "notes": [
-      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow."
+      "Usuário de qualquer aplicação do framework: engenheiro no Concordia, gestor no DevFlow, estudante e orientador no ThesisFlow."
      ]
     },
     {
@@ -5384,8 +5908,7 @@
      ],
      "stereotype": "parser",
      "members": [
-      "extensoes()",
-      "ler(conteudo)"
+      "ler(conteudo) → PlanilhaOrcamento"
      ]
     },
     {
@@ -5394,8 +5917,8 @@
      "kind": "control",
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:50",
      "members": [
-      "resumir(@Valid arquivo)",
-      "importar(@Valid arquivo, dados)"
+      "resumir(arquivo)",
+      "importar(arquivo, dados)"
      ],
      "desc": "Serviço da obra; a importação (Excel ou CSV) é método dele.",
      "razao": "Transforma o conteúdo lido no builder (switch sobre ConteudoImportacao) e cria a obra.",
@@ -5443,13 +5966,11 @@
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java:28",
      "members": [
       "PlanilhaSinapiBuilder(planilha, dados, empresa)",
-      "validar() «final, base»",
-      "buildCabecalhoProjeto() «final, base»",
-      "buildArvoreCronogramas() «final, base»",
-      "montarResumo() «gancho»",
-      "montarArvore() «gancho»",
-      "adicionarGrupo(...) / adicionarEtapa(...) «base»",
-      "getProjetoEstruturado() «final, base»"
+      "validar()",
+      "buildCabecalhoProjeto()",
+      "buildArvoreCronogramas() → montarArvore()",
+      "buildGrafoDependencias() «default vazio»",
+      "getProjetoEstruturado()"
      ],
      "desc": "Builder da planilha orçamentária SINAPI. (estende ImportacaoObraBuilder: Template Method dentro do Builder).",
      "razao": "A planilha tem seções, itens e valores que viram a EAP da obra.",
@@ -5547,6 +6068,14 @@
      "to": "svc"
     },
     {
+     "from": "leitor",
+     "to": "svc"
+    },
+    {
+     "from": "leitor",
+     "to": "parser"
+    },
+    {
      "from": "bld",
      "to": "svc"
     },
@@ -5598,14 +6127,6 @@
      "kind": "aggregation",
      "fromMult": "0..1",
      "toMult": "0..*"
-    },
-    {
-     "from": "svc",
-     "to": "leitor"
-    },
-    {
-     "from": "leitor",
-     "to": "parser"
     }
    ]
   },
@@ -6509,10 +7030,7 @@
     {
      "id": "eng",
      "kind": "actor",
-     "name": "Engenheiro / Gestor de Obras",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Engenheiro / Gestor de Obras"
     },
     {
      "id": "bApi",
@@ -6638,10 +7156,7 @@
     {
      "id": "eng",
      "name": "Engenheiro / Gestor de Obras",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -6666,7 +7181,10 @@
      "stereotype": "template method",
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/medicao/GerenciadorMedicoesObra.java:15",
      "members": [
-      "registrarMedicao(obraId, etapaId, MedicaoInput)"
+      "registrarMedicao(obraId, etapaId, MedicaoInput)",
+      "iniciaExecucao(atividade, input, %) «hook»",
+      "mensagemBloqueio(atividade, pendentes) «hook»",
+      "detectarAtraso(atividade, agora) «hook»"
      ],
      "desc": "Medição no Concordia (subclasse do Template Method).",
      "razao": "Liga o fluxo fixo ao repositório de obras.",
@@ -6701,7 +7219,7 @@
       "validarPrecedencias(atividade)"
      ],
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -6771,7 +7289,8 @@
      "members": [
       "registrarMedicao(%, qtd, obs, motivo, dias)",
       "propagarAvanco(regra)",
-      "estaAtrasada(agora)"
+      "estaAtrasada(agora)",
+      "fracaoDoPrazoDecorrida(agora)"
      ],
      "desc": "Etapa de serviço do orçamento.",
      "razao": "Cada linha de serviço da planilha é medida e tem valor orçado.",
@@ -6820,7 +7339,7 @@
      "kind": "control",
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
      "members": [
-      "consultarEtapa(obraId, etapaId)"
+      "buscarEtapaPorId(obraId, etapaId)"
      ],
      "desc": "Serviço de aplicação de obras e etapas.",
      "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
@@ -6906,10 +7425,7 @@
     {
      "id": "eng",
      "kind": "actor",
-     "name": "Engenheiro / Gestor de Obras",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Engenheiro / Gestor de Obras"
     },
     {
      "id": "ctrl",
@@ -6954,7 +7470,7 @@
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -7069,8 +7585,13 @@
      "text": "calcularPercentual(atividade, input)"
     },
     {
+     "from": "gm",
+     "to": "gm",
+     "text": "iniciaExecucao(atividade, input, %) «hook»"
+    },
+    {
      "frag": "opt",
-     "guard": "percentual > 0",
+     "guard": "inicia a execução",
      "steps": [
       {
        "from": "gm",
@@ -7093,8 +7614,13 @@
        "steps": [
         {
          "from": "gm",
+         "to": "gm",
+         "text": "mensagemBloqueio(atividade, pendentes) «hook»"
+        },
+        {
+         "from": "gm",
          "to": "ctrl",
-         "text": "ConflitoException → 409 \"Atividade bloqueada…\"",
+         "text": "ConflitoException(mensagem) → 409",
          "kind": "return"
         }
        ]
@@ -7129,8 +7655,22 @@
     },
     {
      "from": "gm",
+     "to": "gm",
+     "text": "detectarAtraso(atividade, agora) «hook»"
+    },
+    {
+     "from": "gm",
      "to": "atv",
      "text": "estaAtrasada(agora)"
+    },
+    {
+     "from": "gm",
+     "to": "atv",
+     "text": "fracaoDoPrazoDecorrida(agora)"
+    },
+    {
+     "note": "Atrasada se o avanço físico ficar mais de\n10 pontos abaixo do previsto para o prazo",
+     "over": "gm"
     },
     {
      "from": "gm",
@@ -7141,7 +7681,7 @@
     {
      "from": "ctrl",
      "to": "svc",
-     "text": "consultarEtapa(obraId, etapaId)"
+     "text": "buscarEtapaPorId(obraId, etapaId)"
     },
     {
      "from": "ctrl",
@@ -7334,7 +7874,7 @@
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/reprogramacao/VerificadorAtrasosObra.java:17",
      "members": [
       "analisarAtraso(obraId, SugestaoAtrasoInput)",
-      "montarContexto(projeto, input)"
+      "montarContexto(projeto, input) «hook»"
      ],
      "desc": "Análise de atraso no Concordia (subclasse do Template Method).",
      "razao": "Liga o fluxo fixo ao repositório e ao formato de entrada da obra.",
@@ -7352,7 +7892,7 @@
       "buscarCandidatasIndependentes(atrasada)"
      ],
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -7493,6 +8033,8 @@
       "-posicao"
      ],
      "members": [
+      "diasAlemDoPrazo(agora)",
+      "fracaoDoPrazoDecorrida(agora)",
       "obterPercentualAtual()"
      ],
      "desc": "Etapa de serviço do orçamento.",
@@ -7527,6 +8069,10 @@
     },
     {
      "from": "obra",
+     "to": "ver"
+    },
+    {
+     "from": "atv",
      "to": "ver"
     },
     {
@@ -7629,7 +8175,7 @@
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -7770,7 +8316,23 @@
     {
      "from": "ver",
      "to": "ver",
-     "text": "montarContexto(projeto, input)"
+     "text": "montarContexto(projeto, input) «hook»"
+    },
+    {
+     "frag": "opt",
+     "guard": "dias de atraso não informados",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "atv",
+       "text": "diasAlemDoPrazo(agora)"
+      },
+      {
+       "from": "ver",
+       "to": "atv",
+       "text": "fracaoDoPrazoDecorrida(agora)"
+      }
+     ]
     },
     {
      "from": "ver",
@@ -8018,6 +8580,7 @@
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/reprogramacao/VerificadorAtrasosObra.java:17",
      "members": [
       "aplicarAdiantamento(obraId, atrasadaId, escolhidaId)",
+      "validarAdiantamento(atrasada, escolhida) «hook»",
       "calcularNovaPosicao(ordenadas, atrasada, escolhida)"
      ],
      "desc": "Análise de atraso no Concordia (subclasse do Template Method).",
@@ -8091,6 +8654,7 @@
       "-posicao"
      ],
      "members": [
+      "obterPercentualAtual()",
       "moverParaLogoApos(atrasada, novaPosicao)"
      ],
      "desc": "Etapa de serviço do orçamento.",
@@ -8267,6 +8831,28 @@
      "from": "ver",
      "to": "obra",
      "text": "listarAtividades()"
+    },
+    {
+     "from": "ver",
+     "to": "ver",
+     "text": "validarAdiantamento(atrasada, escolhida) «hook»"
+    },
+    {
+     "from": "ver",
+     "to": "atv",
+     "text": "obterPercentualAtual()"
+    },
+    {
+     "frag": "break",
+     "guard": "etapa já em execução",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "ctrl",
+       "text": "ConflitoException → 409",
+       "kind": "return"
+      }
+     ]
     },
     {
      "from": "ver",
@@ -8804,10 +9390,7 @@
     {
      "id": "eng",
      "kind": "actor",
-     "name": "Engenheiro / Gestor de Obras",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Engenheiro / Gestor de Obras"
     },
     {
      "id": "bApi",
@@ -8915,10 +9498,7 @@
     {
      "id": "eng",
      "name": "Engenheiro / Gestor de Obras",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -9150,10 +9730,7 @@
     {
      "id": "eng",
      "kind": "actor",
-     "name": "Engenheiro / Gestor de Obras",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Engenheiro / Gestor de Obras"
     },
     {
      "id": "ctrl",
@@ -9562,8 +10139,8 @@
      "kind": "boundary",
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:51",
      "members": [
-      "POST /api/obras/importacoes/pre-visualizacao",
-      "POST /api/obras/importacoes"
+      "POST /api/obras/importacoes/pre-visualizacao (.csv)",
+      "POST /api/obras/importacoes?descricao&uf (.csv)"
      ],
      "desc": "API REST de obras; rota única de importação.",
      "razao": "Só repassa o arquivo; o formato é decidido no serviço.",
@@ -9600,8 +10177,7 @@
      ],
      "stereotype": "parser",
      "members": [
-      "extensoes()",
-      "ler(conteudo)"
+      "ler(conteudo) → EapCsv"
      ]
     },
     {
@@ -9610,8 +10186,8 @@
      "kind": "control",
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:50",
      "members": [
-      "resumir(@Valid arquivo)",
-      "importar(@Valid arquivo, dados)"
+      "resumir(arquivo)",
+      "importar(arquivo, dados)"
      ],
      "desc": "Serviço da obra; a importação (Excel ou CSV) é método dele.",
      "razao": "Transforma o conteúdo lido no builder (switch sobre ConteudoImportacao) e cria a obra.",
@@ -9644,13 +10220,11 @@
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java:22",
      "members": [
       "EapCsvBuilder(linhas, dados, empresa)",
-      "validar() «final, base»",
-      "buildCabecalhoProjeto() «final, base»",
-      "buildArvoreCronogramas() «final, base»",
-      "montarResumo() «gancho»",
-      "montarArvore() «gancho»",
-      "adicionarGrupo(...) / adicionarEtapa(...) «base»",
-      "getProjetoEstruturado() «final, base»"
+      "validar()",
+      "buildCabecalhoProjeto()",
+      "buildArvoreCronogramas() → montarArvore()",
+      "buildGrafoDependencias() «default vazio»",
+      "getProjetoEstruturado()"
      ],
      "desc": "Builder da EAP em CSV (estende ImportacaoObraBuilder: Template Method dentro do Builder).",
      "razao": "Cria uma obra nova com a árvore numerada do CSV.",
@@ -9744,8 +10318,12 @@
      "to": "svc"
     },
     {
-     "from": "repo",
+     "from": "leitor",
      "to": "svc"
+    },
+    {
+     "from": "leitor",
+     "to": "parser"
     },
     {
      "from": "bld",
@@ -9761,6 +10339,10 @@
     },
     {
      "from": "bld",
+     "to": "obra"
+    },
+    {
+     "from": "bld",
      "to": "grp"
     },
     {
@@ -9768,8 +10350,8 @@
      "to": "bld"
     },
     {
-     "from": "bld",
-     "to": "obra"
+     "from": "repo",
+     "to": "svc"
     },
     {
      "from": "obra",
@@ -9791,14 +10373,6 @@
      "kind": "aggregation",
      "fromMult": "0..1",
      "toMult": "0..*"
-    },
-    {
-     "from": "svc",
-     "to": "leitor"
-    },
-    {
-     "from": "leitor",
-     "to": "parser"
     }
    ]
   },
@@ -10103,10 +10677,7 @@
     {
      "id": "eng",
      "kind": "actor",
-     "name": "Engenheiro / Gestor de Obras",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Engenheiro / Gestor de Obras"
     },
     {
      "id": "bApi",
@@ -10173,10 +10744,7 @@
     {
      "id": "eng",
      "name": "Engenheiro / Gestor de Obras",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -10306,10 +10874,7 @@
     {
      "id": "eng",
      "kind": "actor",
-     "name": "Engenheiro / Gestor de Obras",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Engenheiro / Gestor de Obras"
     },
     {
      "id": "ctrl",
@@ -10469,10 +11034,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "bApi",
@@ -10583,10 +11145,7 @@
     {
      "id": "pm",
      "name": "Gestor do time (DevFlow)",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -10826,10 +11385,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "ctrl",
@@ -11085,10 +11641,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "bApi",
@@ -11221,10 +11774,7 @@
     {
      "id": "pm",
      "name": "Gestor do time (DevFlow)",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -11513,10 +12063,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "ctrl",
@@ -11795,10 +12342,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "bApi",
@@ -11924,10 +12468,7 @@
     {
      "id": "pm",
      "name": "Gestor do time (DevFlow)",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -11953,7 +12494,7 @@
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
      "members": [
       "atualizarCriterios(projetoId, itemId, atendidos)",
-      "consultarItem(projetoId, itemId)"
+      "buscarItemPorId(projetoId, itemId)"
      ],
      "desc": "Serviço de aplicação do DevFlow.",
      "razao": "Orquestra os casos de uso de backlog e monta as visões.",
@@ -11970,7 +12511,10 @@
      "stereotype": "template method",
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/medicao/GerenciadorMedicoesDevFlow.java:15",
      "members": [
-      "registrarMedicao(projetoId, itemId, MedicaoInput(null, horas, ...))"
+      "registrarMedicao(projetoId, itemId, MedicaoInput(null, horas, ...))",
+      "iniciaExecucao(atividade, input, %) «hook»",
+      "mensagemBloqueio(atividade, pendentes) «hook»",
+      "detectarAtraso(atividade, agora) «hook»"
      ],
      "desc": "Medição no DevFlow (subclasse do Template Method).",
      "razao": "Liga o fluxo fixo ao repositório de projetos de software.",
@@ -12005,7 +12549,7 @@
       "validarPrecedencias(item)"
      ],
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -12076,6 +12620,7 @@
       "marcarCriterios(atendidos)",
       "registrarMedicao(%, horas, obs, motivo, dias)",
       "propagarAvanco(regra)",
+      "horasConsumidas()",
       "estaAtrasada(agora)"
      ],
      "desc": "História ou tarefa do backlog.",
@@ -12206,10 +12751,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "ctrl",
@@ -12267,7 +12809,7 @@
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -12402,8 +12944,13 @@
      "over": "regra"
     },
     {
+     "from": "gm",
+     "to": "gm",
+     "text": "iniciaExecucao(atividade, input, %) «hook»"
+    },
+    {
      "frag": "opt",
-     "guard": "percentual > 0",
+     "guard": "inicia a execução",
      "steps": [
       {
        "from": "gm",
@@ -12426,8 +12973,13 @@
        "steps": [
         {
          "from": "gm",
+         "to": "gm",
+         "text": "mensagemBloqueio(atividade, pendentes) «hook»"
+        },
+        {
+         "from": "gm",
          "to": "ctrl",
-         "text": "ConflitoException → 409",
+         "text": "ConflitoException(mensagem) → 409",
          "kind": "return"
         }
        ]
@@ -12462,13 +13014,27 @@
     },
     {
      "from": "gm",
+     "to": "gm",
+     "text": "detectarAtraso(atividade, agora) «hook»"
+    },
+    {
+     "from": "gm",
+     "to": "item",
+     "text": "horasConsumidas()"
+    },
+    {
+     "from": "gm",
      "to": "item",
      "text": "estaAtrasada(agora)"
     },
     {
+     "note": "Atrasado se as horas estouram a estimativa\nsem os critérios de aceite atendidos",
+     "over": "gm"
+    },
+    {
      "from": "ctrl",
      "to": "svc",
-     "text": "consultarItem(projetoId, itemId)"
+     "text": "buscarItemPorId(projetoId, itemId)"
     },
     {
      "from": "ctrl",
@@ -12492,10 +13058,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "bApi",
@@ -12582,10 +13145,7 @@
     {
      "id": "pm",
      "name": "Gestor do time (DevFlow)",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -12755,10 +13315,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "ctrl",
@@ -12949,10 +13506,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "bApi",
@@ -13059,10 +13613,7 @@
     {
      "id": "pm",
      "name": "Gestor do time (DevFlow)",
-     "kind": "actor",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "kind": "actor"
     },
     {
      "id": "ctrl",
@@ -13089,8 +13640,9 @@
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/reprogramacao/VerificadorAtrasosDevFlow.java:17",
      "members": [
       "analisarAtraso(projetoId, AtrasoSprintInput)",
-      "montarContexto(projeto, input)",
+      "montarContexto(projeto, input) «hook»",
       "aplicarAdiantamento(projetoId, atrasadoId, adiantadoId)",
+      "validarAdiantamento(atrasada, escolhida) «hook»",
       "calcularNovaPosicao(ordenadas, atrasado, escolhido)"
      ],
      "desc": "Análise de atraso no DevFlow (subclasse do Template Method).",
@@ -13109,7 +13661,7 @@
       "buscarCandidatasIndependentes(atrasado)"
      ],
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -13247,8 +13799,11 @@
       "-criteriosAtendidos"
      ],
      "members": [
+      "diasAlemDoPrazo(agora)",
+      "horasConsumidas() ÷ 8 h",
       "obterPercentualAtual()",
       "valorPorPonto()",
+      "isCriteriosAtendidos() · horasConsumidas()",
       "moverParaLogoApos(atrasado, novaPosicao)"
      ],
      "desc": "História ou tarefa do backlog.",
@@ -13275,6 +13830,10 @@
     },
     {
      "from": "proj",
+     "to": "ver"
+    },
+    {
+     "from": "item",
      "to": "ver"
     },
     {
@@ -13310,10 +13869,6 @@
      "to": "rec"
     },
     {
-     "from": "item",
-     "to": "ver"
-    },
-    {
      "from": "ctrl",
      "to": "svc"
     },
@@ -13340,10 +13895,7 @@
     {
      "id": "pm",
      "kind": "actor",
-     "name": "Gestor do time (DevFlow)",
-     "notes": [
-      "Sem tela no web: acionado direto pela API REST."
-     ]
+     "name": "Gestor do time (DevFlow)"
     },
     {
      "id": "ctrl",
@@ -13376,7 +13928,7 @@
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
-     "razao": "As duas aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
@@ -13507,7 +14059,23 @@
     {
      "from": "ver",
      "to": "ver",
-     "text": "montarContexto(projeto, input)"
+     "text": "montarContexto(projeto, input) «hook»"
+    },
+    {
+     "frag": "opt",
+     "guard": "dias de atraso não informados",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "item",
+       "text": "diasAlemDoPrazo(agora)"
+      },
+      {
+       "from": "ver",
+       "to": "item",
+       "text": "horasConsumidas() ÷ 8 h"
+      }
+     ]
     },
     {
      "from": "ver",
@@ -13618,6 +14186,33 @@
     {
      "from": "ver",
      "to": "ver",
+     "text": "validarAdiantamento(atrasada, escolhida) «hook»"
+    },
+    {
+     "from": "ver",
+     "to": "item",
+     "text": "isCriteriosAtendidos() · horasConsumidas()"
+    },
+    {
+     "from": "ver",
+     "to": "proj",
+     "text": "getVelocityPontos()"
+    },
+    {
+     "frag": "break",
+     "guard": "item pronto, em andamento ou maior que a velocity",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "ctrl",
+       "text": "ConflitoException → 409",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "ver",
+     "to": "ver",
      "text": "calcularNovaPosicao(ordenadas, atrasado, escolhido)"
     },
     {
@@ -13639,6 +14234,3158 @@
      "from": "ctrl",
      "to": "pm",
      "text": "200 List<UserStoryResponse>",
+     "kind": "return"
+    }
+   ]
+  },
+  {
+   "id": "bce-thesisflow-gerenciar-projeto",
+   "type": "bce",
+   "path": [
+    "Hot spots",
+    "Criação · IFabricaCronograma",
+    "ThesisFlow · Gerenciar projeto, blocos e seções"
+   ],
+   "title": "Robustez",
+   "description": "Análise (Bezerra 5.4.2): uma fronteira por ator, um controlador para o caso e as entidades do domínio que ele usa.",
+   "elements": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "bApi",
+     "kind": "boundary",
+     "name": "TelaProjetoPesquisa",
+     "members": [
+      "informarProjeto()",
+      "informarBloco()",
+      "informarSecao()"
+     ]
+    },
+    {
+     "id": "ctl",
+     "kind": "control",
+     "name": "GerenciarPesquisaControlador",
+     "members": [
+      "criarProjeto()",
+      "criarBloco()",
+      "criarSecao()",
+      "listarSecoes()"
+     ],
+     "notes": [
+      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → GerenciadorCronograma (+ FabricaCronogramaThesisFlow)"
+     ]
+    },
+    {
+     "id": "eProj",
+     "kind": "entity",
+     "name": "ProjetoPesquisa",
+     "members": [
+      "adicionarCronograma()"
+     ]
+    },
+    {
+     "id": "eBloco",
+     "kind": "entity",
+     "name": "Bloco",
+     "members": [
+      "definirEmenta()"
+     ]
+    },
+    {
+     "id": "eSec",
+     "kind": "entity",
+     "name": "Secao",
+     "members": [
+      "definirMeta()"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "est",
+     "to": "bApi"
+    },
+    {
+     "from": "bApi",
+     "to": "ctl"
+    },
+    {
+     "from": "ctl",
+     "to": "eProj"
+    },
+    {
+     "from": "ctl",
+     "to": "eBloco"
+    },
+    {
+     "from": "ctl",
+     "to": "eSec"
+    },
+    {
+     "from": "eProj",
+     "to": "eBloco",
+     "kind": "composition",
+     "fromMult": "1",
+     "toMult": "0..*"
+    },
+    {
+     "from": "eBloco",
+     "to": "eSec",
+     "kind": "aggregation",
+     "fromMult": "0..1",
+     "toMult": "0..*"
+    }
+   ]
+  },
+  {
+   "id": "vcp-hot-spots-criacao-ifabricacronograma-thesisflow-gerenciar-pr",
+   "type": "vcp",
+   "path": [
+    "Hot spots",
+    "Criação · IFabricaCronograma",
+    "ThesisFlow · Gerenciar projeto, blocos e seções"
+   ],
+   "title": "Classes participantes",
+   "usecase": "ThesisFlow · Gerenciar projeto, blocos e seções",
+   "elements": [
+    {
+     "id": "est",
+     "name": "Estudante / orientador (ThesisFlow)",
+     "kind": "actor"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ],
+     "members": [
+      "POST /api/thesisflow/projetos",
+      "POST /api/thesisflow/projetos/{id}/blocos",
+      "POST /api/thesisflow/projetos/{id}/capitulos",
+      "GET /api/thesisflow/projetos/{id}/capitulos"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ],
+     "members": [
+      "criar(ProjetoPesquisaInput)",
+      "criarBloco(projetoId, BlocoPesquisaInput)",
+      "criarCapitulo(projetoId, CapituloPesquisaInput)",
+      "listarCapitulos(projetoId)"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "desc": "Fachada que monta a árvore do cronograma.",
+     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências"
+     ],
+     "members": [
+      "criarProjeto(input)",
+      "criarGrupo(projetoId, nome, codigo, null, posicao)",
+      "adicionarAtividade(projetoId, input, idBloco)"
+     ]
+    },
+    {
+     "id": "fab",
+     "name": "FabricaCronogramaThesisFlow",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/criacao/FabricaCronogramaThesisFlow.java:13",
+     "desc": "Fábrica concreta do ThesisFlow.",
+     "razao": "Cria ProjetoThesisFlow, AgrupamentoThesisFlow e AtividadeThesisFlow.",
+     "faz": [
+      "cria o projeto de pesquisa",
+      "cria bloco e seção"
+     ],
+     "members": [
+      "criarProjeto(input)",
+      "criarGrupo(projeto, nome, codigo, pai, posicao)",
+      "criarAtividade(projeto, input)"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ],
+     "members": [
+      "save(projeto)",
+      "findById(projetoId)"
+     ]
+    },
+    {
+     "id": "proj",
+     "name": "ProjetoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/ProjetoThesisFlow.java:19",
+     "desc": "Trabalho acadêmico (TCC, dissertação).",
+     "razao": "Projeto do cronograma com autor, orientador e programa.",
+     "faz": [
+      "lista as seções",
+      "soma metas e páginas validadas"
+     ],
+     "members": [
+      "ProjetoThesisFlow(titulo, autor, orientador, programa)",
+      "adicionarCronograma(bloco, null)",
+      "adicionarCronograma(secao, bloco)",
+      "getCapitulos()"
+     ]
+    },
+    {
+     "id": "bloco",
+     "name": "AgrupamentoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AgrupamentoThesisFlow.java:18",
+     "desc": "Bloco do trabalho (capítulo ou parte).",
+     "razao": "Agrupa seções e guarda a ementa.",
+     "faz": [
+      "define a ementa"
+     ],
+     "members": [
+      "AgrupamentoThesisFlow(...)",
+      "definirEmenta(ementa)"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ],
+     "members": [
+      "AtividadeThesisFlow(...)"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "ctrl",
+     "to": "est"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc"
+    },
+    {
+     "from": "gc",
+     "to": "svc"
+    },
+    {
+     "from": "fab",
+     "to": "gc"
+    },
+    {
+     "from": "fab",
+     "to": "proj"
+    },
+    {
+     "from": "gc",
+     "to": "repo"
+    },
+    {
+     "from": "bloco",
+     "to": "fab"
+    },
+    {
+     "from": "gc",
+     "to": "proj"
+    },
+    {
+     "from": "bloco",
+     "to": "svc"
+    },
+    {
+     "from": "fab",
+     "to": "secao"
+    },
+    {
+     "from": "repo",
+     "to": "svc"
+    },
+    {
+     "from": "proj",
+     "to": "svc"
+    }
+   ]
+  },
+  {
+   "id": "seq-thesisflow-gerenciar-projeto",
+   "type": "sequence",
+   "path": [
+    "Hot spots",
+    "Criação · IFabricaCronograma",
+    "ThesisFlow · Gerenciar projeto, blocos e seções"
+   ],
+   "title": "Interação",
+   "description": "",
+   "participants": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "desc": "Fachada que monta a árvore do cronograma.",
+     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências"
+     ]
+    },
+    {
+     "id": "fab",
+     "name": "FabricaCronogramaThesisFlow",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/criacao/FabricaCronogramaThesisFlow.java:13",
+     "desc": "Fábrica concreta do ThesisFlow.",
+     "razao": "Cria ProjetoThesisFlow, AgrupamentoThesisFlow e AtividadeThesisFlow.",
+     "faz": [
+      "cria o projeto de pesquisa",
+      "cria bloco e seção"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "persistence",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ]
+    },
+    {
+     "id": "proj",
+     "name": "ProjetoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/ProjetoThesisFlow.java:19",
+     "desc": "Trabalho acadêmico (TCC, dissertação).",
+     "razao": "Projeto do cronograma com autor, orientador e programa.",
+     "faz": [
+      "lista as seções",
+      "soma metas e páginas validadas"
+     ]
+    },
+    {
+     "id": "bloco",
+     "name": "AgrupamentoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AgrupamentoThesisFlow.java:18",
+     "desc": "Bloco do trabalho (capítulo ou parte).",
+     "razao": "Agrupa seções e guarda a ementa.",
+     "faz": [
+      "define a ementa"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "POST /api/thesisflow/projetos"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "criar(ProjetoPesquisaInput)"
+    },
+    {
+     "from": "svc",
+     "to": "gc",
+     "text": "criarProjeto(input)"
+    },
+    {
+     "from": "gc",
+     "to": "fab",
+     "text": "criarProjeto(input)"
+    },
+    {
+     "from": "fab",
+     "to": "proj",
+     "text": "new ProjetoThesisFlow(titulo, autor, orientador, programa)",
+     "kind": "create"
+    },
+    {
+     "from": "gc",
+     "to": "repo",
+     "text": "save(projeto)"
+    },
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "POST /api/thesisflow/projetos/{id}/blocos"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "criarBloco(projetoId, BlocoPesquisaInput)"
+    },
+    {
+     "from": "svc",
+     "to": "gc",
+     "text": "criarGrupo(projetoId, nome, codigo, null, posicao)"
+    },
+    {
+     "from": "gc",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "gc",
+     "to": "fab",
+     "text": "criarGrupo(projeto, nome, codigo, pai, posicao)"
+    },
+    {
+     "from": "fab",
+     "to": "bloco",
+     "text": "new AgrupamentoThesisFlow(...)",
+     "kind": "create"
+    },
+    {
+     "from": "gc",
+     "to": "proj",
+     "text": "adicionarCronograma(bloco, null)"
+    },
+    {
+     "from": "gc",
+     "to": "repo",
+     "text": "save(projeto)"
+    },
+    {
+     "from": "svc",
+     "to": "bloco",
+     "text": "definirEmenta(ementa)"
+    },
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "POST /api/thesisflow/projetos/{id}/capitulos"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "criarCapitulo(projetoId, CapituloPesquisaInput)"
+    },
+    {
+     "from": "svc",
+     "to": "gc",
+     "text": "adicionarAtividade(projetoId, input, idBloco)"
+    },
+    {
+     "from": "gc",
+     "to": "fab",
+     "text": "criarAtividade(projeto, input)"
+    },
+    {
+     "from": "fab",
+     "to": "secao",
+     "text": "new AtividadeThesisFlow(...)",
+     "kind": "create"
+    },
+    {
+     "from": "gc",
+     "to": "proj",
+     "text": "adicionarCronograma(secao, bloco)"
+    },
+    {
+     "from": "gc",
+     "to": "repo",
+     "text": "save(projeto)"
+    },
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "GET /api/thesisflow/projetos/{id}/capitulos"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "listarCapitulos(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "proj",
+     "text": "getCapitulos()"
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "200 List<CapituloPesquisaResponse>",
+     "kind": "return"
+    }
+   ]
+  },
+  {
+   "id": "bce-thesisflow-importar-sumario",
+   "type": "bce",
+   "path": [
+    "Hot spots",
+    "Importação · ICronogramaBuilder",
+    "ThesisFlow · Importar sumário"
+   ],
+   "title": "Robustez",
+   "description": "Análise (Bezerra 5.4.2): uma fronteira por ator, um controlador para o caso e as entidades do domínio que ele usa.",
+   "elements": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "bApi",
+     "kind": "boundary",
+     "name": "TelaImportacaoTcc",
+     "members": [
+      "enviarMarkdown()",
+      "enviarJson()"
+     ]
+    },
+    {
+     "id": "ctl",
+     "kind": "control",
+     "name": "ImportarSumarioControlador",
+     "members": [
+      "lerSumario()",
+      "montarEstrutura()",
+      "montarDependencias()",
+      "gravarProjeto()"
+     ],
+     "notes": [
+      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → ImportadorCronogramaDirector → SumarioMarkdownTccBuilder / EstruturaTccJsonBuilder"
+     ]
+    },
+    {
+     "id": "eProj",
+     "kind": "entity",
+     "name": "ProjetoPesquisa",
+     "members": [
+      "adicionarCronograma()"
+     ]
+    },
+    {
+     "id": "eBloco",
+     "kind": "entity",
+     "name": "Bloco",
+     "members": [
+      "definirEmenta()"
+     ]
+    },
+    {
+     "id": "eSec",
+     "kind": "entity",
+     "name": "Secao",
+     "members": [
+      "definirMeta()"
+     ]
+    },
+    {
+     "id": "eDep",
+     "kind": "entity",
+     "name": "Dependencia",
+     "members": [
+      "ligarSecoes()"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "est",
+     "to": "bApi"
+    },
+    {
+     "from": "bApi",
+     "to": "ctl"
+    },
+    {
+     "from": "ctl",
+     "to": "eProj"
+    },
+    {
+     "from": "ctl",
+     "to": "eBloco"
+    },
+    {
+     "from": "ctl",
+     "to": "eSec"
+    },
+    {
+     "from": "ctl",
+     "to": "eDep"
+    },
+    {
+     "from": "eProj",
+     "to": "eBloco",
+     "kind": "composition",
+     "fromMult": "1",
+     "toMult": "0..*"
+    },
+    {
+     "from": "eBloco",
+     "to": "eSec",
+     "kind": "aggregation",
+     "fromMult": "0..1",
+     "toMult": "0..*"
+    },
+    {
+     "from": "eDep",
+     "to": "eSec",
+     "fromMult": "0..*",
+     "toMult": "2"
+    }
+   ]
+  },
+  {
+   "id": "vcp-hot-spots-importacao-icronogramabuilder-thesisflow-importar-",
+   "type": "vcp",
+   "path": [
+    "Hot spots",
+    "Importação · ICronogramaBuilder",
+    "ThesisFlow · Importar sumário"
+   ],
+   "title": "Classes participantes",
+   "usecase": "ThesisFlow · Importar sumário",
+   "elements": [
+    {
+     "id": "est",
+     "name": "Estudante / orientador (ThesisFlow)",
+     "kind": "actor"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ],
+     "members": [
+      "POST /api/thesisflow/projetos/importacoes/markdown",
+      "POST /api/thesisflow/projetos/importacoes/json"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ],
+     "members": [
+      "importarMarkdown(conteudo)",
+      "importarJson(estrutura)"
+     ]
+    },
+    {
+     "id": "dir",
+     "name": "ImportadorCronogramaDirector",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
+     "desc": "Director do Builder de importação.",
+     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
+     "faz": [
+      "dirige os passos do builder"
+     ],
+     "members": [
+      "construirCronograma(builder)"
+     ]
+    },
+    {
+     "id": "mdb",
+     "name": "SumarioMarkdownTccBuilder",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownTccBuilder.java:5",
+     "desc": "ConcreteBuilder do sumário em Markdown.",
+     "razao": "Lê o sumário com metadados por seção.",
+     "faz": [
+      "lê o Markdown pelo parser"
+     ],
+     "members": [
+      "SumarioMarkdownTccBuilder(conteudo)"
+     ]
+    },
+    {
+     "id": "jsb",
+     "name": "EstruturaTccJsonBuilder",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccJsonBuilder.java:5",
+     "desc": "ConcreteBuilder da estrutura em JSON.",
+     "razao": "Recebe a estrutura já tipada pela requisição.",
+     "faz": [
+      "entrega a estrutura JSON"
+     ],
+     "members": [
+      "EstruturaTccJsonBuilder(estrutura)"
+     ]
+    },
+    {
+     "id": "parser",
+     "name": "SumarioMarkdownParser",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownParser.java:19",
+     "desc": "Leitor do sumário em Markdown.",
+     "razao": "Transforma ## blocos e ### seções com metadados na estrutura do trabalho.",
+     "faz": [
+      "lê o cabeçalho entre ---",
+      "lê blocos e seções",
+      "aponta a linha do erro"
+     ],
+     "members": [
+      "ler(conteudo)"
+     ]
+    },
+    {
+     "id": "bld",
+     "name": "EstruturaTccBuilder",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccBuilder.java:25",
+     "desc": "Builder base da importação do trabalho.",
+     "razao": "Os passos são iguais para Markdown e JSON; só a leitura muda.",
+     "faz": [
+      "monta cabeçalho, blocos e seções",
+      "cria as dependências sem ciclo"
+     ],
+     "members": [
+      "buildCabecalhoProjeto()",
+      "lerEstrutura() «hook»",
+      "buildArvoreCronogramas()",
+      "buildGrafoDependencias()",
+      "getProjetoEstruturado()"
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
+     ],
+     "members": [
+      "GrafoDependencias(arestas)",
+      "detectarCicloAoAdicionar(pred, suc)"
+     ]
+    },
+    {
+     "id": "proj",
+     "name": "ProjetoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/ProjetoThesisFlow.java:19",
+     "desc": "Trabalho acadêmico (TCC, dissertação).",
+     "razao": "Projeto do cronograma com autor, orientador e programa.",
+     "faz": [
+      "lista as seções",
+      "soma metas e páginas validadas"
+     ],
+     "members": [
+      "ProjetoThesisFlow(titulo, autor, orientador, programa)",
+      "adicionarCronograma(no, pai)"
+     ]
+    },
+    {
+     "id": "bloco",
+     "name": "AgrupamentoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AgrupamentoThesisFlow.java:18",
+     "desc": "Bloco do trabalho (capítulo ou parte).",
+     "razao": "Agrupa seções e guarda a ementa.",
+     "faz": [
+      "define a ementa"
+     ],
+     "members": [
+      "AgrupamentoThesisFlow(...)"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ],
+     "members": [
+      "AtividadeThesisFlow(...)"
+     ]
+    },
+    {
+     "id": "dep",
+     "name": "Dependencia",
+     "kind": "entity",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/Dependencia.java:38",
+     "desc": "Vínculo de precedência entre duas atividades.",
+     "razao": "Precedência é regra de execução, não estrutura da árvore.",
+     "faz": [
+      "guarda tipo, desfasamento e obrigatoriedade"
+     ],
+     "members": [
+      "Dependencia(projeto, pred, suc, FI, 0, true)"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ],
+     "members": [
+      "save(projeto)"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ],
+     "members": [
+      "save(dependencia)"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "ctrl",
+     "to": "est"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc"
+    },
+    {
+     "from": "mdb",
+     "to": "svc"
+    },
+    {
+     "from": "jsb",
+     "to": "svc"
+    },
+    {
+     "from": "dir",
+     "to": "svc"
+    },
+    {
+     "from": "bld",
+     "to": "dir"
+    },
+    {
+     "from": "mdb",
+     "to": "parser"
+    },
+    {
+     "from": "bld",
+     "to": "proj"
+    },
+    {
+     "from": "bld",
+     "to": "bloco"
+    },
+    {
+     "from": "bld",
+     "to": "secao"
+    },
+    {
+     "from": "bld",
+     "to": "grafo"
+    },
+    {
+     "from": "bld",
+     "to": "dep"
+    },
+    {
+     "from": "repo",
+     "to": "svc"
+    },
+    {
+     "from": "deprepo",
+     "to": "svc"
+    }
+   ]
+  },
+  {
+   "id": "seq-thesisflow-importar-sumario",
+   "type": "sequence",
+   "path": [
+    "Hot spots",
+    "Importação · ICronogramaBuilder",
+    "ThesisFlow · Importar sumário"
+   ],
+   "title": "Interação",
+   "description": "",
+   "participants": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ]
+    },
+    {
+     "id": "dir",
+     "name": "ImportadorCronogramaDirector",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
+     "desc": "Director do Builder de importação.",
+     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
+     "faz": [
+      "dirige os passos do builder"
+     ]
+    },
+    {
+     "id": "mdb",
+     "name": "SumarioMarkdownTccBuilder",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownTccBuilder.java:5",
+     "desc": "ConcreteBuilder do sumário em Markdown.",
+     "razao": "Lê o sumário com metadados por seção.",
+     "faz": [
+      "lê o Markdown pelo parser"
+     ]
+    },
+    {
+     "id": "jsb",
+     "name": "EstruturaTccJsonBuilder",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccJsonBuilder.java:5",
+     "desc": "ConcreteBuilder da estrutura em JSON.",
+     "razao": "Recebe a estrutura já tipada pela requisição.",
+     "faz": [
+      "entrega a estrutura JSON"
+     ]
+    },
+    {
+     "id": "parser",
+     "name": "SumarioMarkdownParser",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownParser.java:19",
+     "desc": "Leitor do sumário em Markdown.",
+     "razao": "Transforma ## blocos e ### seções com metadados na estrutura do trabalho.",
+     "faz": [
+      "lê o cabeçalho entre ---",
+      "lê blocos e seções",
+      "aponta a linha do erro"
+     ]
+    },
+    {
+     "id": "bld",
+     "name": "EstruturaTccBuilder",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccBuilder.java:25",
+     "desc": "Builder base da importação do trabalho.",
+     "razao": "Os passos são iguais para Markdown e JSON; só a leitura muda.",
+     "faz": [
+      "monta cabeçalho, blocos e seções",
+      "cria as dependências sem ciclo"
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
+     ]
+    },
+    {
+     "id": "proj",
+     "name": "ProjetoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/ProjetoThesisFlow.java:19",
+     "desc": "Trabalho acadêmico (TCC, dissertação).",
+     "razao": "Projeto do cronograma com autor, orientador e programa.",
+     "faz": [
+      "lista as seções",
+      "soma metas e páginas validadas"
+     ]
+    },
+    {
+     "id": "bloco",
+     "name": "AgrupamentoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AgrupamentoThesisFlow.java:18",
+     "desc": "Bloco do trabalho (capítulo ou parte).",
+     "razao": "Agrupa seções e guarda a ementa.",
+     "faz": [
+      "define a ementa"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ]
+    },
+    {
+     "id": "dep",
+     "name": "Dependencia",
+     "kind": "entity",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/Dependencia.java:38",
+     "desc": "Vínculo de precedência entre duas atividades.",
+     "razao": "Precedência é regra de execução, não estrutura da árvore.",
+     "faz": [
+      "guarda tipo, desfasamento e obrigatoriedade"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "persistence",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "persistence",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "frag": "alt",
+     "branches": [
+      {
+       "guard": "sumário em Markdown",
+       "steps": [
+        {
+         "from": "est",
+         "to": "ctrl",
+         "text": "POST /api/thesisflow/projetos/importacoes/markdown"
+        },
+        {
+         "from": "ctrl",
+         "to": "svc",
+         "text": "importarMarkdown(conteudo)"
+        },
+        {
+         "from": "svc",
+         "to": "mdb",
+         "text": "new SumarioMarkdownTccBuilder(conteudo)",
+         "kind": "create"
+        }
+       ]
+      },
+      {
+       "guard": "estrutura em JSON",
+       "steps": [
+        {
+         "from": "est",
+         "to": "ctrl",
+         "text": "POST /api/thesisflow/projetos/importacoes/json"
+        },
+        {
+         "from": "ctrl",
+         "to": "svc",
+         "text": "importarJson(estrutura)"
+        },
+        {
+         "from": "svc",
+         "to": "jsb",
+         "text": "new EstruturaTccJsonBuilder(estrutura)",
+         "kind": "create"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "from": "svc",
+     "to": "dir",
+     "text": "construirCronograma(builder)"
+    },
+    {
+     "from": "dir",
+     "to": "bld",
+     "text": "buildCabecalhoProjeto()"
+    },
+    {
+     "from": "bld",
+     "to": "bld",
+     "text": "lerEstrutura() «hook»"
+    },
+    {
+     "frag": "opt",
+     "guard": "Markdown",
+     "steps": [
+      {
+       "from": "mdb",
+       "to": "parser",
+       "text": "ler(conteudo)"
+      }
+     ]
+    },
+    {
+     "from": "bld",
+     "to": "proj",
+     "text": "new ProjetoThesisFlow(titulo, autor, orientador, programa)",
+     "kind": "create"
+    },
+    {
+     "from": "dir",
+     "to": "bld",
+     "text": "buildArvoreCronogramas()"
+    },
+    {
+     "frag": "loop",
+     "guard": "para cada bloco e seção",
+     "steps": [
+      {
+       "from": "bld",
+       "to": "bloco",
+       "text": "new AgrupamentoThesisFlow(...)",
+       "kind": "create"
+      },
+      {
+       "from": "bld",
+       "to": "secao",
+       "text": "new AtividadeThesisFlow(...)",
+       "kind": "create"
+      },
+      {
+       "from": "bld",
+       "to": "proj",
+       "text": "adicionarCronograma(no, pai)"
+      }
+     ]
+    },
+    {
+     "from": "dir",
+     "to": "bld",
+     "text": "buildGrafoDependencias()"
+    },
+    {
+     "frag": "loop",
+     "guard": "para cada dependeDe",
+     "steps": [
+      {
+       "from": "bld",
+       "to": "grafo",
+       "text": "new GrafoDependencias(arestas)",
+       "kind": "create"
+      },
+      {
+       "from": "bld",
+       "to": "grafo",
+       "text": "detectarCicloAoAdicionar(pred, suc)"
+      },
+      {
+       "frag": "break",
+       "guard": "ciclo ou seção inexistente",
+       "steps": [
+        {
+         "from": "bld",
+         "to": "ctrl",
+         "text": "IllegalArgumentException → 400",
+         "kind": "return"
+        }
+       ]
+      },
+      {
+       "from": "bld",
+       "to": "dep",
+       "text": "new Dependencia(projeto, pred, suc, FI, 0, true)",
+       "kind": "create"
+      }
+     ]
+    },
+    {
+     "from": "dir",
+     "to": "bld",
+     "text": "getProjetoEstruturado()"
+    },
+    {
+     "from": "svc",
+     "to": "repo",
+     "text": "save(projeto)"
+    },
+    {
+     "frag": "loop",
+     "guard": "para cada dependência",
+     "steps": [
+      {
+       "from": "svc",
+       "to": "deprepo",
+       "text": "save(dependencia)"
+      }
+     ]
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "201 ImportacaoTccResponse",
+     "kind": "return"
+    }
+   ]
+  },
+  {
+   "id": "bce-thesisflow-apontar-avanco",
+   "type": "bce",
+   "path": [
+    "Hot spots",
+    "Progresso · IRegraCalculoProgresso",
+    "ThesisFlow · Apontar avanço e validar páginas"
+   ],
+   "title": "Robustez",
+   "description": "Análise (Bezerra 5.4.2): uma fronteira por ator, um controlador para o caso e as entidades do domínio que ele usa.",
+   "elements": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "bApi",
+     "kind": "boundary",
+     "name": "CanalApontamentoPesquisa",
+     "members": [
+      "receberAvanco()",
+      "receberValidacao()"
+     ]
+    },
+    {
+     "id": "ctl",
+     "kind": "control",
+     "name": "ApontarAvancoControlador",
+     "members": [
+      "registrarAvanco()",
+      "validarPaginas()",
+      "bloquearPorPrecedencia()",
+      "detectarAtrasoDeRitmo()"
+     ],
+     "notes": [
+      "Realizado no código por: ProjetoPesquisaController → GerenciadorMedicoesThesisFlow (+ RegraMetaPaginas)"
+     ]
+    },
+    {
+     "id": "eSec",
+     "kind": "entity",
+     "name": "Secao",
+     "members": [
+      "registrarAvanco()",
+      "registrarPaginasValidadas()"
+     ]
+    },
+    {
+     "id": "eMed",
+     "kind": "entity",
+     "name": "Medicao",
+     "members": [
+      "guardarAvanco()"
+     ]
+    },
+    {
+     "id": "eBloco",
+     "kind": "entity",
+     "name": "Bloco",
+     "members": [
+      "consolidarProgresso()"
+     ]
+    },
+    {
+     "id": "eDep",
+     "kind": "entity",
+     "name": "Dependencia",
+     "members": [
+      "liberaSucessora()"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "est",
+     "to": "bApi"
+    },
+    {
+     "from": "bApi",
+     "to": "ctl"
+    },
+    {
+     "from": "ctl",
+     "to": "eSec"
+    },
+    {
+     "from": "ctl",
+     "to": "eDep"
+    },
+    {
+     "from": "eSec",
+     "to": "eMed",
+     "kind": "composition",
+     "fromMult": "1",
+     "toMult": "0..*"
+    },
+    {
+     "from": "eBloco",
+     "to": "eSec",
+     "kind": "aggregation",
+     "fromMult": "0..1",
+     "toMult": "0..*"
+    },
+    {
+     "from": "eDep",
+     "to": "eSec",
+     "fromMult": "0..*",
+     "toMult": "2"
+    }
+   ]
+  },
+  {
+   "id": "vcp-hot-spots-progresso-iregracalculoprogresso-thesisflow-aponta",
+   "type": "vcp",
+   "path": [
+    "Hot spots",
+    "Progresso · IRegraCalculoProgresso",
+    "ThesisFlow · Apontar avanço e validar páginas"
+   ],
+   "title": "Classes participantes",
+   "usecase": "ThesisFlow · Apontar avanço e validar páginas",
+   "elements": [
+    {
+     "id": "est",
+     "name": "Estudante / orientador (ThesisFlow)",
+     "kind": "actor"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ],
+     "members": [
+      "POST /api/thesisflow/projetos/{id}/capitulos/{capituloId}/apontamentos",
+      "PATCH /api/thesisflow/projetos/{id}/capitulos/{capituloId}/validacao"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ],
+     "members": [
+      "buscarCapituloPorId(projetoId, secaoId)"
+     ]
+    },
+    {
+     "id": "gm",
+     "name": "GerenciadorMedicoesThesisFlow",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/medicao/GerenciadorMedicoesThesisFlow.java:21",
+     "desc": "Medição no ThesisFlow (subclasse do Template Method).",
+     "razao": "Liga o fluxo fixo ao repositório e acrescenta a validação do orientador.",
+     "faz": [
+      "valida páginas do orientador",
+      "escrever página inicia a execução",
+      "atraso pelo ritmo de escrita"
+     ],
+     "members": [
+      "registrarMedicao(projetoId, secaoId, MedicaoInput(null, quantidade, ...))",
+      "iniciaExecucao(secao, input, %) «hook»",
+      "mensagemBloqueio(secao, pendentes) «hook»",
+      "detectarAtraso(secao, agora) «hook»",
+      "validarPaginas(projetoId, secaoId, paginasValidadas, obs)",
+      "registrarMedicao(projetoId, secaoId, quantidade atual)"
+     ]
+    },
+    {
+     "id": "regra",
+     "name": "RegraMetaPaginas",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/medicao/RegraMetaPaginas.java:10",
+     "desc": "Regra de progresso por meta de páginas ou unidades (Strategy).",
+     "razao": "Seção textual só avança com o que o orientador validou.",
+     "faz": [
+      "% = validadas / meta (empírica: unidades / meta)",
+      "escritas não ficam abaixo das validadas",
+      "peso = peso estimado / total"
+     ],
+     "members": [
+      "validarMedicao(secao, input)",
+      "calcularPercentual(secao, input)"
+     ]
+    },
+    {
+     "id": "gd",
+     "name": "GerenciadorDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
+     "desc": "Serviço de regras de precedência.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "faz": [
+      "lista predecessoras pendentes",
+      "busca candidatas independentes"
+     ],
+     "members": [
+      "validarPrecedencias(secao)"
+     ]
+    },
+    {
+     "id": "lib",
+     "name": "RegraLiberacao",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/RegraLiberacao.java:6",
+     "desc": "Regra FI/II/FF de liberação da sucessora.",
+     "razao": "Centraliza quando uma dependência deixa de bloquear.",
+     "faz": [
+      "FI: predecessora 100%",
+      "II: predecessora iniciada",
+      "FF: nunca bloqueia"
+     ],
+     "members": [
+      "estaSatisfeita(tipo, %predecessora)"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ],
+     "members": [
+      "findById(projetoId)",
+      "save(projeto)"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ],
+     "members": [
+      "findByProjetoId(projetoId)"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ],
+     "members": [
+      "registrarMedicao(%, quantidade, obs, motivo, dias)",
+      "propagarAvanco(regra)",
+      "estaAtrasada(agora)",
+      "fracaoDoPrazoDecorrida(agora)",
+      "registrarPaginasValidadas(paginas)"
+     ]
+    },
+    {
+     "id": "bloco",
+     "name": "AgrupamentoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AgrupamentoThesisFlow.java:18",
+     "desc": "Bloco do trabalho (capítulo ou parte).",
+     "razao": "Agrupa seções e guarda a ementa.",
+     "faz": [
+      "define a ementa"
+     ],
+     "members": [
+      "propagarAvanco(regra)"
+     ]
+    },
+    {
+     "id": "med",
+     "name": "Medicao",
+     "kind": "entity",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/Medicao.java:26",
+     "desc": "Registro de avanço de uma atividade.",
+     "razao": "Guarda o histórico; a última medição define o percentual.",
+     "faz": [
+      "guarda percentual, quantidade e atraso"
+     ],
+     "members": [
+      "Medicao(...)"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "ctrl",
+     "to": "est"
+    },
+    {
+     "from": "ctrl",
+     "to": "gm"
+    },
+    {
+     "from": "gm",
+     "to": "repo"
+    },
+    {
+     "from": "gm",
+     "to": "regra"
+    },
+    {
+     "from": "gd",
+     "to": "gm"
+    },
+    {
+     "from": "deprepo",
+     "to": "gd"
+    },
+    {
+     "from": "gd",
+     "to": "lib"
+    },
+    {
+     "from": "gm",
+     "to": "secao"
+    },
+    {
+     "from": "med",
+     "to": "secao"
+    },
+    {
+     "from": "bloco",
+     "to": "secao"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc"
+    }
+   ]
+  },
+  {
+   "id": "seq-thesisflow-apontar-avanco",
+   "type": "sequence",
+   "path": [
+    "Hot spots",
+    "Progresso · IRegraCalculoProgresso",
+    "ThesisFlow · Apontar avanço e validar páginas"
+   ],
+   "title": "Interação",
+   "description": "",
+   "participants": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ]
+    },
+    {
+     "id": "gm",
+     "name": "GerenciadorMedicoesThesisFlow",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/medicao/GerenciadorMedicoesThesisFlow.java:21",
+     "desc": "Medição no ThesisFlow (subclasse do Template Method).",
+     "razao": "Liga o fluxo fixo ao repositório e acrescenta a validação do orientador.",
+     "faz": [
+      "valida páginas do orientador",
+      "escrever página inicia a execução",
+      "atraso pelo ritmo de escrita"
+     ]
+    },
+    {
+     "id": "regra",
+     "name": "RegraMetaPaginas",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/medicao/RegraMetaPaginas.java:10",
+     "desc": "Regra de progresso por meta de páginas ou unidades (Strategy).",
+     "razao": "Seção textual só avança com o que o orientador validou.",
+     "faz": [
+      "% = validadas / meta (empírica: unidades / meta)",
+      "escritas não ficam abaixo das validadas",
+      "peso = peso estimado / total"
+     ]
+    },
+    {
+     "id": "gd",
+     "name": "GerenciadorDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
+     "desc": "Serviço de regras de precedência.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "faz": [
+      "lista predecessoras pendentes",
+      "busca candidatas independentes"
+     ]
+    },
+    {
+     "id": "lib",
+     "name": "RegraLiberacao",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/RegraLiberacao.java:6",
+     "desc": "Regra FI/II/FF de liberação da sucessora.",
+     "razao": "Centraliza quando uma dependência deixa de bloquear.",
+     "faz": [
+      "FI: predecessora 100%",
+      "II: predecessora iniciada",
+      "FF: nunca bloqueia"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "persistence",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "persistence",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ]
+    },
+    {
+     "id": "bloco",
+     "name": "AgrupamentoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AgrupamentoThesisFlow.java:18",
+     "desc": "Bloco do trabalho (capítulo ou parte).",
+     "razao": "Agrupa seções e guarda a ementa.",
+     "faz": [
+      "define a ementa"
+     ]
+    },
+    {
+     "id": "med",
+     "name": "Medicao",
+     "kind": "entity",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/Medicao.java:26",
+     "desc": "Registro de avanço de uma atividade.",
+     "razao": "Guarda o histórico; a última medição define o percentual.",
+     "faz": [
+      "guarda percentual, quantidade e atraso"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "POST /api/thesisflow/projetos/{id}/capitulos/{capituloId}/apontamentos"
+    },
+    {
+     "from": "ctrl",
+     "to": "gm",
+     "text": "registrarMedicao(projetoId, secaoId, MedicaoInput(null, quantidade, ...))"
+    },
+    {
+     "from": "gm",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "gm",
+     "to": "regra",
+     "text": "validarMedicao(secao, input)"
+    },
+    {
+     "from": "gm",
+     "to": "regra",
+     "text": "calcularPercentual(secao, input)"
+    },
+    {
+     "note": "Textual e formatação: páginas validadas / meta;\nempírica: unidades concluídas / meta",
+     "over": "regra"
+    },
+    {
+     "from": "gm",
+     "to": "gm",
+     "text": "iniciaExecucao(secao, input, %) «hook»"
+    },
+    {
+     "frag": "opt",
+     "guard": "quantidade > 0",
+     "steps": [
+      {
+       "from": "gm",
+       "to": "gd",
+       "text": "validarPrecedencias(secao)"
+      },
+      {
+       "from": "gd",
+       "to": "deprepo",
+       "text": "findByProjetoId(projetoId)"
+      },
+      {
+       "from": "gd",
+       "to": "lib",
+       "text": "estaSatisfeita(tipo, %predecessora)"
+      },
+      {
+       "frag": "break",
+       "guard": "predecessora pendente",
+       "steps": [
+        {
+         "from": "gm",
+         "to": "gm",
+         "text": "mensagemBloqueio(secao, pendentes) «hook»"
+        },
+        {
+         "from": "gm",
+         "to": "ctrl",
+         "text": "ConflitoException(mensagem) → 409",
+         "kind": "return"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "from": "gm",
+     "to": "secao",
+     "text": "registrarMedicao(%, quantidade, obs, motivo, dias)"
+    },
+    {
+     "from": "secao",
+     "to": "med",
+     "text": "new Medicao(...)",
+     "kind": "create"
+    },
+    {
+     "from": "gm",
+     "to": "secao",
+     "text": "propagarAvanco(regra)"
+    },
+    {
+     "from": "secao",
+     "to": "bloco",
+     "text": "propagarAvanco(regra)"
+    },
+    {
+     "from": "gm",
+     "to": "repo",
+     "text": "save(projeto)"
+    },
+    {
+     "from": "gm",
+     "to": "gm",
+     "text": "detectarAtraso(secao, agora) «hook»"
+    },
+    {
+     "from": "gm",
+     "to": "secao",
+     "text": "estaAtrasada(agora)"
+    },
+    {
+     "from": "gm",
+     "to": "secao",
+     "text": "fracaoDoPrazoDecorrida(agora)"
+    },
+    {
+     "note": "Atrasada se o escrito ficar mais de\n15 pontos abaixo do previsto para o prazo",
+     "over": "gm"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "buscarCapituloPorId(projetoId, secaoId)"
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "200 CapituloPesquisaResponse",
+     "kind": "return"
+    },
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "PATCH /api/thesisflow/projetos/{id}/capitulos/{capituloId}/validacao"
+    },
+    {
+     "from": "ctrl",
+     "to": "gm",
+     "text": "validarPaginas(projetoId, secaoId, paginasValidadas, obs)"
+    },
+    {
+     "from": "gm",
+     "to": "secao",
+     "text": "registrarPaginasValidadas(paginas)"
+    },
+    {
+     "from": "gm",
+     "to": "gm",
+     "text": "registrarMedicao(projetoId, secaoId, quantidade atual)"
+    },
+    {
+     "note": "Refaz a medição para o percentual\npassar a contar as páginas validadas",
+     "over": "gm"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "buscarCapituloPorId(projetoId, secaoId)"
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "200 CapituloPesquisaResponse",
+     "kind": "return"
+    }
+   ]
+  },
+  {
+   "id": "bce-thesisflow-cadastrar-dependencias",
+   "type": "bce",
+   "path": [
+    "Frozen spots",
+    "Cadastrar dependência",
+    "ThesisFlow · Cadastrar dependências da pesquisa"
+   ],
+   "title": "Robustez",
+   "description": "Análise (Bezerra 5.4.2): uma fronteira por ator, um controlador para o caso e as entidades do domínio que ele usa.",
+   "elements": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "bApi",
+     "kind": "boundary",
+     "name": "TelaDependenciasPesquisa",
+     "members": [
+      "informarPredecessoraESucessora()"
+     ]
+    },
+    {
+     "id": "ctl",
+     "kind": "control",
+     "name": "CadastrarDependenciaPesquisaControlador",
+     "members": [
+      "recusarDuplicata()",
+      "recusarCiclo()",
+      "gravarVinculo()"
+     ],
+     "notes": [
+      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → GerenciadorCronograma"
+     ]
+    },
+    {
+     "id": "eSec",
+     "kind": "entity",
+     "name": "Secao",
+     "members": [
+      "identificar()"
+     ]
+    },
+    {
+     "id": "eDep",
+     "kind": "entity",
+     "name": "Dependencia",
+     "members": [
+      "ligarSecoes()"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "est",
+     "to": "bApi"
+    },
+    {
+     "from": "bApi",
+     "to": "ctl"
+    },
+    {
+     "from": "ctl",
+     "to": "eSec"
+    },
+    {
+     "from": "ctl",
+     "to": "eDep"
+    },
+    {
+     "from": "eDep",
+     "to": "eSec",
+     "fromMult": "0..*",
+     "toMult": "2"
+    }
+   ]
+  },
+  {
+   "id": "vcp-frozen-spots-cadastrar-dependencia-thesisflow-cadastrar-depe",
+   "type": "vcp",
+   "path": [
+    "Frozen spots",
+    "Cadastrar dependência",
+    "ThesisFlow · Cadastrar dependências da pesquisa"
+   ],
+   "title": "Classes participantes",
+   "usecase": "ThesisFlow · Cadastrar dependências da pesquisa",
+   "elements": [
+    {
+     "id": "est",
+     "name": "Estudante / orientador (ThesisFlow)",
+     "kind": "actor"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ],
+     "members": [
+      "POST /api/thesisflow/projetos/{id}/dependencias"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ],
+     "members": [
+      "criarDependencia(projetoId, DependenciaPesquisaInput)"
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
+     ],
+     "members": [
+      "GrafoDependencias(arestas)",
+      "detectarCicloAoAdicionar(pred, suc)"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "desc": "Fachada que monta a árvore do cronograma.",
+     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências"
+     ],
+     "members": [
+      "cadastrarDependencia(projeto, pred, suc, tipo, 0, obrigatoria)"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ],
+     "members": [
+      "findById(projetoId)"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ],
+     "members": [
+      "findByProjetoId(projetoId)",
+      "save(dependencia)"
+     ]
+    },
+    {
+     "id": "dep",
+     "name": "Dependencia",
+     "kind": "entity",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/Dependencia.java:38",
+     "desc": "Vínculo de precedência entre duas atividades.",
+     "razao": "Precedência é regra de execução, não estrutura da árvore.",
+     "faz": [
+      "guarda tipo, desfasamento e obrigatoriedade"
+     ],
+     "members": [
+      "Dependencia(...)"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "ctrl",
+     "to": "est"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc"
+    },
+    {
+     "from": "repo",
+     "to": "svc"
+    },
+    {
+     "from": "deprepo",
+     "to": "svc"
+    },
+    {
+     "from": "grafo",
+     "to": "svc"
+    },
+    {
+     "from": "gc",
+     "to": "svc"
+    },
+    {
+     "from": "dep",
+     "to": "gc"
+    },
+    {
+     "from": "deprepo",
+     "to": "gc"
+    }
+   ]
+  },
+  {
+   "id": "seq-thesisflow-cadastrar-dependencias",
+   "type": "sequence",
+   "path": [
+    "Frozen spots",
+    "Cadastrar dependência",
+    "ThesisFlow · Cadastrar dependências da pesquisa"
+   ],
+   "title": "Interação",
+   "description": "",
+   "participants": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "desc": "Fachada que monta a árvore do cronograma.",
+     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "persistence",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "persistence",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ]
+    },
+    {
+     "id": "dep",
+     "name": "Dependencia",
+     "kind": "entity",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/Dependencia.java:38",
+     "desc": "Vínculo de precedência entre duas atividades.",
+     "razao": "Precedência é regra de execução, não estrutura da árvore.",
+     "faz": [
+      "guarda tipo, desfasamento e obrigatoriedade"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "POST /api/thesisflow/projetos/{id}/dependencias"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "criarDependencia(projetoId, DependenciaPesquisaInput)"
+    },
+    {
+     "from": "svc",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "deprepo",
+     "text": "findByProjetoId(projetoId)"
+    },
+    {
+     "frag": "break",
+     "guard": "par já existe",
+     "steps": [
+      {
+       "from": "svc",
+       "to": "ctrl",
+       "text": "ConflitoException → 409",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "svc",
+     "to": "grafo",
+     "text": "new GrafoDependencias(arestas)",
+     "kind": "create"
+    },
+    {
+     "from": "svc",
+     "to": "grafo",
+     "text": "detectarCicloAoAdicionar(pred, suc)"
+    },
+    {
+     "frag": "break",
+     "guard": "ciclo encontrado",
+     "steps": [
+      {
+       "from": "svc",
+       "to": "ctrl",
+       "text": "ConflitoException → 409",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "svc",
+     "to": "gc",
+     "text": "cadastrarDependencia(projeto, pred, suc, tipo, 0, obrigatoria)"
+    },
+    {
+     "from": "gc",
+     "to": "dep",
+     "text": "new Dependencia(...)",
+     "kind": "create"
+    },
+    {
+     "from": "gc",
+     "to": "deprepo",
+     "text": "save(dependencia)"
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "201 DependenciaPesquisaResponse",
+     "kind": "return"
+    },
+    {
+     "note": "GET /dependencias chama listarDependencias()\n→ deprepo.findByProjetoId",
+     "over": [
+      "svc",
+      "deprepo"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bce-thesisflow-analisar-atraso",
+   "type": "bce",
+   "path": [
+    "Hot spots",
+    "Recomendação · IRegraRecomendacaoAdiantamento",
+    "ThesisFlow · Analisar atraso e aplicar adiantamento"
+   ],
+   "title": "Robustez",
+   "description": "Análise (Bezerra 5.4.2): uma fronteira por ator, um controlador para o caso e as entidades do domínio que ele usa.",
+   "elements": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "bApi",
+     "kind": "boundary",
+     "name": "TelaAtrasoPesquisa",
+     "members": [
+      "informarAtraso()",
+      "escolherSugestao()"
+     ]
+    },
+    {
+     "id": "ctl",
+     "kind": "control",
+     "name": "ReprogramarPesquisaControlador",
+     "members": [
+      "estimarDiasDeAtraso()",
+      "buscarFrentesLivres()",
+      "priorizarFrentesTeoricas()",
+      "validarAdiantamento()",
+      "reposicionarSecao()"
+     ],
+     "notes": [
+      "Realizado no código por: ProjetoPesquisaController → VerificadorAtrasosThesisFlow (+ RecomendacaoFrenteTeorica)"
+     ]
+    },
+    {
+     "id": "eProj",
+     "kind": "entity",
+     "name": "ProjetoPesquisa",
+     "members": [
+      "listarSecoes()"
+     ]
+    },
+    {
+     "id": "eSec",
+     "kind": "entity",
+     "name": "Secao",
+     "members": [
+      "moverParaLogoApos()",
+      "isFrenteTeorica()"
+     ]
+    },
+    {
+     "id": "eDep",
+     "kind": "entity",
+     "name": "Dependencia",
+     "members": [
+      "liberaSucessora()"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "est",
+     "to": "bApi"
+    },
+    {
+     "from": "bApi",
+     "to": "ctl"
+    },
+    {
+     "from": "ctl",
+     "to": "eProj"
+    },
+    {
+     "from": "ctl",
+     "to": "eSec"
+    },
+    {
+     "from": "ctl",
+     "to": "eDep"
+    },
+    {
+     "from": "eProj",
+     "to": "eSec",
+     "kind": "composition",
+     "fromMult": "1",
+     "toMult": "0..*"
+    },
+    {
+     "from": "eDep",
+     "to": "eSec",
+     "fromMult": "0..*",
+     "toMult": "2"
+    }
+   ]
+  },
+  {
+   "id": "vcp-hot-spots-recomendacao-iregrarecomendacaoadiantamento-thesis",
+   "type": "vcp",
+   "path": [
+    "Hot spots",
+    "Recomendação · IRegraRecomendacaoAdiantamento",
+    "ThesisFlow · Analisar atraso e aplicar adiantamento"
+   ],
+   "title": "Classes participantes",
+   "usecase": "ThesisFlow · Analisar atraso e aplicar adiantamento",
+   "elements": [
+    {
+     "id": "est",
+     "name": "Estudante / orientador (ThesisFlow)",
+     "kind": "actor"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ],
+     "members": [
+      "POST /api/thesisflow/projetos/{id}/analise-atraso",
+      "POST /api/thesisflow/projetos/{id}/aplicar-adiantamento"
+     ]
+    },
+    {
+     "id": "ver",
+     "name": "VerificadorAtrasosThesisFlow",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/reprogramacao/VerificadorAtrasosThesisFlow.java:17",
+     "desc": "Reprogramação no ThesisFlow (subclasse do Template Method).",
+     "razao": "Estima o atraso pelo prazo da seção e só aceita adiantar frentes teóricas livres.",
+     "faz": [
+      "monta o contexto do atraso",
+      "valida a seção escolhida"
+     ],
+     "members": [
+      "analisarAtraso(projetoId, AtrasoPesquisaInput)",
+      "montarContexto(projeto, input) «hook»",
+      "aplicarAdiantamento(projetoId, capituloAtrasadoId, capituloAdiantadoId)",
+      "validarAdiantamento(atrasada, escolhida) «hook»",
+      "calcularNovaPosicao(ordenadas, atrasada, escolhida)"
+     ]
+    },
+    {
+     "id": "gd",
+     "name": "GerenciadorDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
+     "desc": "Serviço de regras de precedência.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "faz": [
+      "lista predecessoras pendentes",
+      "busca candidatas independentes"
+     ],
+     "members": [
+      "buscarCandidatasIndependentes(atrasada)"
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
+     ],
+     "members": [
+      "GrafoDependencias(arestas)",
+      "buscarDescendentes(atrasada)"
+     ]
+    },
+    {
+     "id": "lib",
+     "name": "RegraLiberacao",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/RegraLiberacao.java:6",
+     "desc": "Regra FI/II/FF de liberação da sucessora.",
+     "razao": "Centraliza quando uma dependência deixa de bloquear.",
+     "faz": [
+      "FI: predecessora 100%",
+      "II: predecessora iniciada",
+      "FF: nunca bloqueia"
+     ],
+     "members": [
+      "estaSatisfeita(tipo, %predecessora)"
+     ]
+    },
+    {
+     "id": "rec",
+     "name": "RecomendacaoFrenteTeorica",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/reprogramacao/RecomendacaoFrenteTeorica.java:13",
+     "desc": "Regra de recomendação do ThesisFlow (Strategy).",
+     "razao": "Atraso de comitê ou cluster se compensa com escrita teórica.",
+     "faz": [
+      "filtra frentes teóricas sem texto",
+      "fundamentação e SLR antes de ABNT",
+      "monta o parecer"
+     ],
+     "members": [
+      "recomendar(atrasada, livres, ctx)"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ],
+     "members": [
+      "listarCapitulos(projetoId)"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ],
+     "members": [
+      "findById(projetoId)",
+      "save(projeto)"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "control",
+     "stereotype": "repositório",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ],
+     "members": [
+      "findByProjetoId(projetoId)"
+     ]
+    },
+    {
+     "id": "proj",
+     "name": "ProjetoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/ProjetoThesisFlow.java:19",
+     "desc": "Trabalho acadêmico (TCC, dissertação).",
+     "razao": "Projeto do cronograma com autor, orientador e programa.",
+     "faz": [
+      "lista as seções",
+      "soma metas e páginas validadas"
+     ],
+     "members": [
+      "listarAtividades()"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ],
+     "members": [
+      "diasAlemDoPrazo(agora)",
+      "obterPercentualAtual()",
+      "isSecaoTeoricaIndependente() · quantidadeExecutadaAtual()",
+      "moverParaLogoApos(atrasada, novaPosicao)"
+     ]
+    }
+   ],
+   "links": [
+    {
+     "from": "ctrl",
+     "to": "est"
+    },
+    {
+     "from": "ctrl",
+     "to": "ver"
+    },
+    {
+     "from": "repo",
+     "to": "ver"
+    },
+    {
+     "from": "proj",
+     "to": "ver"
+    },
+    {
+     "from": "secao",
+     "to": "ver"
+    },
+    {
+     "from": "gd",
+     "to": "ver"
+    },
+    {
+     "from": "deprepo",
+     "to": "gd"
+    },
+    {
+     "from": "gd",
+     "to": "grafo"
+    },
+    {
+     "from": "gd",
+     "to": "lib"
+    },
+    {
+     "from": "gd",
+     "to": "secao"
+    },
+    {
+     "from": "rec",
+     "to": "ver"
+    },
+    {
+     "from": "rec",
+     "to": "secao"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc"
+    }
+   ]
+  },
+  {
+   "id": "seq-thesisflow-analisar-atraso",
+   "type": "sequence",
+   "path": [
+    "Hot spots",
+    "Recomendação · IRegraRecomendacaoAdiantamento",
+    "ThesisFlow · Analisar atraso e aplicar adiantamento"
+   ],
+   "title": "Interação",
+   "description": "",
+   "participants": [
+    {
+     "id": "est",
+     "kind": "actor",
+     "name": "Estudante / orientador (ThesisFlow)"
+    },
+    {
+     "id": "ctrl",
+     "name": "ProjetoPesquisaController",
+     "kind": "boundary",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "desc": "API REST do ThesisFlow.",
+     "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
+     "faz": [
+      "projetos, blocos e seções",
+      "apontamentos e validação de páginas",
+      "dependências e atraso"
+     ]
+    },
+    {
+     "id": "ver",
+     "name": "VerificadorAtrasosThesisFlow",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/reprogramacao/VerificadorAtrasosThesisFlow.java:17",
+     "desc": "Reprogramação no ThesisFlow (subclasse do Template Method).",
+     "razao": "Estima o atraso pelo prazo da seção e só aceita adiantar frentes teóricas livres.",
+     "faz": [
+      "monta o contexto do atraso",
+      "valida a seção escolhida"
+     ]
+    },
+    {
+     "id": "gd",
+     "name": "GerenciadorDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
+     "desc": "Serviço de regras de precedência.",
+     "razao": "As três aplicações bloqueiam e liberam atividades com as mesmas regras.",
+     "faz": [
+      "lista predecessoras pendentes",
+      "busca candidatas independentes"
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
+     ]
+    },
+    {
+     "id": "lib",
+     "name": "RegraLiberacao",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/RegraLiberacao.java:6",
+     "desc": "Regra FI/II/FF de liberação da sucessora.",
+     "razao": "Centraliza quando uma dependência deixa de bloquear.",
+     "faz": [
+      "FI: predecessora 100%",
+      "II: predecessora iniciada",
+      "FF: nunca bloqueia"
+     ]
+    },
+    {
+     "id": "rec",
+     "name": "RecomendacaoFrenteTeorica",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/reprogramacao/RecomendacaoFrenteTeorica.java:13",
+     "desc": "Regra de recomendação do ThesisFlow (Strategy).",
+     "razao": "Atraso de comitê ou cluster se compensa com escrita teórica.",
+     "faz": [
+      "filtra frentes teóricas sem texto",
+      "fundamentação e SLR antes de ABNT",
+      "monta o parecer"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
+     ]
+    },
+    {
+     "id": "repo",
+     "name": "IProjetoPesquisaRepository",
+     "kind": "persistence",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/port/IProjetoPesquisaRepository.java:9",
+     "desc": "Porta de persistência dos projetos de pesquisa.",
+     "razao": "Especializa IRepositorioProjeto para ProjetoThesisFlow.",
+     "faz": [
+      "busca, salva e lista projetos"
+     ]
+    },
+    {
+     "id": "deprepo",
+     "name": "IDependenciaRepository",
+     "kind": "persistence",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
+     "desc": "Porta de persistência das dependências.",
+     "razao": "Dependências vivem fora do agregado do projeto.",
+     "faz": [
+      "salva",
+      "busca por projeto",
+      "remove"
+     ]
+    },
+    {
+     "id": "proj",
+     "name": "ProjetoThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/ProjetoThesisFlow.java:19",
+     "desc": "Trabalho acadêmico (TCC, dissertação).",
+     "razao": "Projeto do cronograma com autor, orientador e programa.",
+     "faz": [
+      "lista as seções",
+      "soma metas e páginas validadas"
+     ]
+    },
+    {
+     "id": "secao",
+     "name": "AtividadeThesisFlow",
+     "kind": "entity",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/entities/hierarquia/AtividadeThesisFlow.java:25",
+     "desc": "Seção controlada: textual, empírica ou de formatação.",
+     "razao": "Unidade medida em páginas validadas ou em unidades concluídas.",
+     "faz": [
+      "guarda meta, natureza e páginas validadas",
+      "diz se é frente teórica independente",
+      "informa a quantidade executada"
+     ]
+    }
+   ],
+   "steps": [
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "POST /api/thesisflow/projetos/{id}/analise-atraso"
+    },
+    {
+     "from": "ctrl",
+     "to": "ver",
+     "text": "analisarAtraso(projetoId, AtrasoPesquisaInput)"
+    },
+    {
+     "from": "ver",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "ver",
+     "to": "proj",
+     "text": "listarAtividades()"
+    },
+    {
+     "from": "ver",
+     "to": "ver",
+     "text": "montarContexto(projeto, input) «hook»"
+    },
+    {
+     "frag": "opt",
+     "guard": "dias de atraso não informados",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "secao",
+       "text": "diasAlemDoPrazo(agora)"
+      }
+     ]
+    },
+    {
+     "from": "ver",
+     "to": "gd",
+     "text": "buscarCandidatasIndependentes(atrasada)"
+    },
+    {
+     "from": "gd",
+     "to": "deprepo",
+     "text": "findByProjetoId(projetoId)"
+    },
+    {
+     "from": "gd",
+     "to": "grafo",
+     "text": "new GrafoDependencias(arestas)",
+     "kind": "create"
+    },
+    {
+     "from": "gd",
+     "to": "grafo",
+     "text": "buscarDescendentes(atrasada)"
+    },
+    {
+     "from": "gd",
+     "to": "lib",
+     "text": "estaSatisfeita(tipo, %predecessora)"
+    },
+    {
+     "from": "gd",
+     "to": "secao",
+     "text": "obterPercentualAtual()"
+    },
+    {
+     "frag": "alt",
+     "branches": [
+      {
+       "guard": "livres vazio",
+       "steps": [
+        {
+         "from": "ver",
+         "to": "ctrl",
+         "text": "PlanoReprogramacao sem sugestões",
+         "kind": "return"
+        }
+       ]
+      },
+      {
+       "guard": "senão",
+       "steps": [
+        {
+         "from": "ver",
+         "to": "rec",
+         "text": "recomendar(atrasada, livres, ctx)"
+        },
+        {
+         "from": "rec",
+         "to": "secao",
+         "text": "isSecaoTeoricaIndependente() · quantidadeExecutadaAtual()"
+        },
+        {
+         "note": "Fundamentação e SLR primeiro, depois textual\ne ABNT/BibTeX; maior peso antes; até 3",
+         "over": "rec"
+        },
+        {
+         "from": "rec",
+         "to": "ver",
+         "text": "ResultadoRecomendacao",
+         "kind": "return"
+        },
+        {
+         "from": "ver",
+         "to": "ctrl",
+         "text": "PlanoReprogramacao",
+         "kind": "return"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "200 ReprogramacaoTccResponse",
+     "kind": "return"
+    },
+    {
+     "from": "est",
+     "to": "ctrl",
+     "text": "POST /api/thesisflow/projetos/{id}/aplicar-adiantamento"
+    },
+    {
+     "from": "ctrl",
+     "to": "ver",
+     "text": "aplicarAdiantamento(projetoId, capituloAtrasadoId, capituloAdiantadoId)"
+    },
+    {
+     "from": "ver",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "ver",
+     "to": "ver",
+     "text": "validarAdiantamento(atrasada, escolhida) «hook»"
+    },
+    {
+     "from": "ver",
+     "to": "secao",
+     "text": "isSecaoTeoricaIndependente() · quantidadeExecutadaAtual()"
+    },
+    {
+     "frag": "break",
+     "guard": "depende de comitê, cluster ou coleta, ou já tem texto",
+     "steps": [
+      {
+       "from": "ver",
+       "to": "ctrl",
+       "text": "ConflitoException → 409",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "ver",
+     "to": "ver",
+     "text": "calcularNovaPosicao(ordenadas, atrasada, escolhida)"
+    },
+    {
+     "from": "ver",
+     "to": "secao",
+     "text": "moverParaLogoApos(atrasada, novaPosicao)"
+    },
+    {
+     "from": "ver",
+     "to": "repo",
+     "text": "save(projeto)"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "listarCapitulos(projetoId)"
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "200 List<CapituloPesquisaResponse>",
      "kind": "return"
     }
    ]

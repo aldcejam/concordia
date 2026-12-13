@@ -56,7 +56,8 @@ const Closing: React.FC = () => (
         <p className="mt-5 max-w-[56ch] text-lg leading-relaxed text-white/75">
           O item de trabalho, a regra de avanço, a recomendação e a importação. Árvore,
           dependências, medição e reprogramação já vêm prontas: o {APPS[0].name} foi a primeira
-          aplicação, e o {APPS[1].name} é a segunda, montada sobre o mesmo núcleo.
+          aplicação, e o {APPS[1].name} e o {APPS[2].name} vieram depois, montados sobre o mesmo
+          núcleo.
         </p>
         <div className="mt-9 flex flex-wrap gap-3">
           <ActionLink href={CONCORDIA_LANDING}>Ver o Concordia funcionando</ActionLink>

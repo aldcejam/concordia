@@ -1,8 +1,8 @@
-import { GitPullRequestArrow, HardHat, type LucideIcon } from 'lucide-react';
+import { GitPullRequestArrow, GraduationCap, HardHat, type LucideIcon } from 'lucide-react';
 
 /**
  * Conteúdo da página do framework. Tudo o que muda entre aplicações mora em `APPS`: para incluir uma nova
- * instância (ex.: ThesisFlow), basta acrescentar uma entrada com o mesmo formato.
+ * instância, basta acrescentar uma entrada com o mesmo formato.
  */
 
 export type FrozenId = 'hierarquia' | 'precedencias' | 'medicao' | 'independentes' | 'sugestoes';
@@ -93,8 +93,9 @@ export const HOT: HotSpot[] = [
     id: 'recomendacao',
     title: 'O que adiantar primeiro',
     asks: [
-      'Ordenar as candidatas que o núcleo encontrou',
+      'Escolher entre as candidatas que o núcleo encontrou',
       'Explicar por que cada uma foi sugerida',
+      'Dizer se a escolhida pode mesmo ir à frente',
     ],
     classes: 'IRegraRecomendacaoAdiantamento',
   },
@@ -471,6 +472,156 @@ export const APPS: AppInstance[] = [
         'Projeto, velocity e repositório',
         'Épicos e seus itens',
         'Cada “dependeDe” vira um vínculo FI',
+      ],
+    },
+  },
+  {
+    id: 'thesisflow',
+    name: 'ThesisFlow',
+    domain: 'TCC e pesquisa',
+    icon: GraduationCap,
+    tone: 'app-thesisflow',
+    words: {
+      atividade: 'seção',
+      atividades: 'seções',
+      weightLabel: (weight) => `peso ${weight}`,
+      weightBasis: 'o peso estimado da seção',
+    },
+    tree: {
+      root: 'TCC · Mobilidade em cidades médias',
+      groups: [
+        {
+          name: '2 Fundamentação teórica',
+          leaves: [
+            { code: '2.1', name: 'Revisão sistemática (SLR)', weight: 12, target: 100 },
+            { code: '2.2', name: 'Modelos de transporte', weight: 8, target: 60 },
+          ],
+        },
+        {
+          name: '3 Método',
+          leaves: [{ code: '3.2', name: 'Coleta com questionários', weight: 10, target: 20 }],
+        },
+      ],
+    },
+    precedence: {
+      a: { code: '3.2', name: 'Coleta com questionários' },
+      fi: { code: '4.1', name: 'Análise estatística' },
+      ii: { code: '3.3', name: 'Tabulação das respostas' },
+    },
+    measure: {
+      item: { code: '2.2', name: 'Modelos de transporte' },
+      deadlineDay: 10,
+      entries: [
+        { day: 3, input: '4 de 10 páginas validadas', percent: 40 },
+        { day: 7, input: '6 de 10 páginas validadas', percent: 60 },
+        { day: 11, input: '8 de 10 páginas validadas', percent: 80 },
+      ],
+    },
+    independence: {
+      delayed: { code: '3.2', name: 'Coleta com questionários' },
+      descendant: { code: '4.1', name: 'Análise estatística' },
+      started: { code: '2.1', name: 'Revisão sistemática (SLR)' },
+      blocked: { code: '3.3', name: 'Tabulação das respostas', by: '3.2' },
+      free: [
+        { code: '2.3', name: 'Trabalhos relacionados' },
+        { code: '1.1', name: 'Introdução' },
+        { code: '6.1', name: 'Referências ABNT' },
+      ],
+    },
+    apply: {
+      trail: [
+        { code: '2.1', name: 'Revisão sistemática (SLR)' },
+        { code: '3.2', name: 'Coleta com questionários' },
+        { code: '4.1', name: 'Análise estatística' },
+        { code: '3.3', name: 'Tabulação das respostas' },
+        { code: '1.1', name: 'Introdução' },
+        { code: '2.3', name: 'Trabalhos relacionados' },
+        { code: '6.1', name: 'Referências ABNT' },
+      ],
+      delayed: '3.2',
+      chosen: '2.3',
+      suggestions: [
+        { code: '2.3', reason: 'Fundamentação, peso 6' },
+        { code: '1.1', reason: 'Textual, peso 4' },
+      ],
+    },
+    plugs: {
+      recurso: {
+        name: 'Seção do trabalho',
+        summary: 'Seção textual, empírica ou de formatação, com meta e peso estimado.',
+        detail:
+          'Cada seção tem um tipo (introdução, fundamentação, SLR, método, coleta, análise…), uma natureza (textual, empírica ou de formatação), uma meta em páginas ou unidades, o peso estimado e se depende de comitê de ética ou de cluster.',
+        className: 'AtividadeThesisFlow',
+      },
+      progresso: {
+        name: 'Meta de páginas',
+        summary: 'Só conta o que o orientador validou; peso pelo peso estimado.',
+        detail:
+          'O estudante aponta páginas escritas ou unidades concluídas. Nas seções textuais, o avanço é páginas validadas pelo orientador sobre a meta; nas empíricas, unidades sobre a meta. O escrito nunca fica abaixo do validado, e o peso é o peso estimado da seção sobre o total.',
+        className: 'RegraMetaPaginas',
+      },
+      recomendacao: {
+        name: 'Frente teórica',
+        summary: 'Fundamentação e SLR primeiro, nada que dependa de comitê ou cluster.',
+        detail:
+          'Quando a coleta ou o processamento atrasa, sugere seções teóricas independentes ainda sem texto: primeiro fundamentação e revisão sistemática, depois as textuais e por fim ABNT e referências, as de maior peso antes.',
+        className: 'RecomendacaoFrenteTeorica',
+      },
+      importacao: {
+        name: 'Sumário em Markdown',
+        summary: 'O sumário do trabalho com metas e dependências, em Markdown ou JSON.',
+        detail:
+          'Lê o sumário com ## para blocos e ### para seções, cada uma com meta, natureza e “depende de”. A mesma base aceita a estrutura em JSON e recusa ciclos.',
+        className: 'EstruturaTccBuilder',
+      },
+    },
+    item: {
+      title: 'Revisão sistemática da literatura',
+      code: '2.1',
+      fields: [
+        ['Natureza', 'Textual'],
+        ['Meta', '12 páginas'],
+        ['Páginas validadas', '9'],
+        ['Comitê ou cluster', 'Não'],
+      ],
+    },
+    progress: {
+      measured: 'Apontamento: 11 páginas escritas',
+      percent: 75,
+      rule: 'Páginas validadas pelo orientador sobre a meta. O que só foi escrito ainda não conta.',
+      weight: { label: 'peso 12 de 60 do trabalho', percent: 20 },
+      note: 'Conta só o validado',
+    },
+    ranking: {
+      method:
+        'Entre as seções livres, fica só a frente teórica sem texto: fundamentação e SLR primeiro, depois as textuais e por fim ABNT, as de maior peso antes.',
+      rows: [
+        {
+          code: '2.3',
+          name: 'Trabalhos relacionados',
+          reason: 'Fundamentação, peso 6',
+          picked: true,
+        },
+        {
+          code: '1.1',
+          name: 'Introdução',
+          reason: 'Textual, peso 4',
+          picked: true,
+        },
+        {
+          code: '6.1',
+          name: 'Referências ABNT',
+          reason: 'Formatação, peso 2: passa do limite de duas sugestões',
+          picked: false,
+        },
+      ],
+    },
+    import: {
+      source: 'Sumário em Markdown ou JSON com blocos, seções e dependências',
+      steps: [
+        'Título, autor, orientador e programa',
+        'Blocos (##) e suas seções (###)',
+        'Cada “depende de” vira um vínculo FI',
       ],
     },
   },

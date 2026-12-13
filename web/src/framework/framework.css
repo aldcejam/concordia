@@ -11,6 +11,12 @@
   --app-soft: color-mix(in oklab, oklch(0.5 0.11 255) 11%, var(--card));
 }
 
+.app-thesisflow {
+  --app: oklch(0.52 0.13 330);
+  --app-deep: oklch(0.38 0.11 330);
+  --app-soft: color-mix(in oklab, oklch(0.52 0.13 330) 11%, var(--card));
+}
+
 /* Encaixe: a peça entra pelo lado de fora do mapa e sai pelo mesmo lado. */
 @keyframes plug-in {
   from {
