@@ -2,7 +2,7 @@
  "title": "Concordia · arquitetura atual",
  "summary": "Estado do backend e das telas por caso de uso, na perspectiva do ChronosFramework: os frozen spots (fluxos fixos do núcleo) e os hot spots (o que app-concordia, app-devflow e app-thesisflow implementam em cada ponto de extensão). Cada caso tem robustez (BCE), classes participantes (VCP) e sequência.",
  "mode": "current",
- "scope": "api (chronos-framework, app-concordia, app-devflow, api-runtime) · web/src",
+ "scope": "api (chronos-framework, app-concordia, app-devflow, app-thesisflow, api-runtime) · web/src",
  "generatedAt": "2026-12-13",
  "nav": [
   {
