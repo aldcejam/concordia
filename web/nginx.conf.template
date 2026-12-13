@@ -1,29 +1,76 @@
+limit_req_zone $binary_remote_addr zone=api:10m rate=10r/s;
+limit_req_zone $limite_escrita zone=escrita:10m rate=2r/s;
+limit_req_zone $binary_remote_addr zone=ia:10m rate=6r/m;
+limit_conn_zone $binary_remote_addr zone=conexoes:10m;
+
+map $request_method $limite_escrita {
+    GET     "";
+    HEAD    "";
+    OPTIONS "";
+    default $binary_remote_addr;
+}
+
 server {
     listen 80;
     server_name _;
     root /usr/share/nginx/html;
 
+    server_tokens off;
     client_max_body_size 20m;
+    client_body_timeout 30s;
+    client_header_timeout 15s;
+    limit_conn conexoes 30;
+    limit_req_status 429;
+    limit_conn_status 429;
+
+    set_real_ip_from 127.0.0.1;
+    set_real_ip_from 172.16.0.0/12;
+    set_real_ip_from 100.64.0.0/10;
+    real_ip_header X-Forwarded-For;
+    real_ip_recursive on;
+
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-Frame-Options "DENY" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+    add_header Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()" always;
+    add_header Strict-Transport-Security "max-age=31536000" always;
+    add_header Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'" always;
 
     gzip on;
     gzip_types text/css application/javascript application/json image/svg+xml;
 
-    location /api/ {
+    location ~ /\. {
+        deny all;
+    }
+
+    location ~ ^/api/.+/analise-atraso$ {
+        limit_req zone=ia burst=3 nodelay;
         proxy_pass ${API_UPSTREAM};
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_read_timeout 120s;
     }
 
+    location /api/ {
+        limit_req zone=api burst=40 nodelay;
+        limit_req zone=escrita burst=20 nodelay;
+        proxy_pass ${API_UPSTREAM};
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
     location /assets/ {
-        add_header Cache-Control "public, max-age=31536000, immutable";
+        expires 1y;
         try_files $uri =404;
     }
 
     location / {
-        add_header Cache-Control "no-cache";
+        expires -1;
         try_files $uri $uri/ /index.html;
     }
 }
