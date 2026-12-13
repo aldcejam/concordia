@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react';
 import path from 'path';
 
 /**
- * Landing page de apresentação do Concordia.
+ * Landing pages de apresentação: a do Concordia (landing.html) e a do framework Chronos (framework.html).
  *
  * Entrada própria (landing.html) para não misturar a página de apresentação com as rotas do produto:
  * sem overlay do domscribe e sem proxy da API, porque a demonstração roda inteira com dados mockados.
@@ -28,7 +28,10 @@ export default defineConfig({
     outDir: 'dist-landing',
     emptyOutDir: true,
     rollupOptions: {
-      input: path.resolve(__dirname, 'landing.html'),
+      input: {
+        landing: path.resolve(__dirname, 'landing.html'),
+        framework: path.resolve(__dirname, 'framework.html'),
+      },
     },
   },
 });

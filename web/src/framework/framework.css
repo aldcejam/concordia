@@ -1,0 +1,43 @@
+/* Cores de cada aplicação instanciada. O núcleo usa sempre o verde do sistema; só os encaixes mudam de cor. */
+.app-concordia {
+  --app: var(--primary);
+  --app-deep: var(--primary-deep);
+  --app-soft: color-mix(in oklab, var(--primary) 12%, var(--card));
+}
+
+.app-devflow {
+  --app: oklch(0.5 0.11 255);
+  --app-deep: oklch(0.38 0.1 255);
+  --app-soft: color-mix(in oklab, oklch(0.5 0.11 255) 11%, var(--card));
+}
+
+/* Encaixe: a peça entra pelo lado de fora do mapa e sai pelo mesmo lado. */
+@keyframes plug-in {
+  from {
+    opacity: 0;
+    transform: translateX(calc(var(--plug-from, -1) * 28px));
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes plug-out {
+  from {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--plug-from, -1) * 28px));
+  }
+}
+
+.plug-in {
+  animation: plug-in 0.32s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.plug-out {
+  animation: plug-out 0.2s ease-in both;
+}

@@ -24,7 +24,11 @@ export const Closing: React.FC = () => (
           </button>
         </div>
         <p className="mt-16 max-w-[70ch] border-t border-dashed border-white/20 pt-6 text-sm leading-relaxed text-white/60">
-          O Concordia roda sobre o Chronos, um framework de cronogramas. A mesma base atende obras civis e, no DevFlow, sprints de software.
+          O Concordia roda sobre o{' '}
+          <a href="./framework.html" className="font-bold text-white underline decoration-white/40 underline-offset-4 hover:decoration-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
+            Chronos, um framework de cronogramas
+          </a>
+          . A mesma base atende obras civis e, no DevFlow, sprints de software.
         </p>
       </div>
     </section>

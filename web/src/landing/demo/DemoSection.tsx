@@ -1,6 +1,4 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { MousePointerClick, Undo2 } from 'lucide-react';
-import { TactileButton } from '@/components/atoms/TactileButton/TactileButton';
 import { DeviceFrame } from '../device/DeviceFrame';
 import { DeviceSelector } from '../device/DeviceSelector';
 import { DEVICES } from '../device/devices';
@@ -75,31 +73,18 @@ export const DemoSection: React.FC = () => {
 
   const [doc, setDoc] = useState<Document | null>(null);
   const [playing, setPlaying] = useState(false);
-  const [exploring, setExploring] = useState(false);
-  const exploreFrom = useRef(0);
   /** Até quando o ímã do título ignora a rolagem (saltos feitos pela própria página). */
   const magnetQuietUntil = useRef(0);
 
-  useDirector({ doc, plan: screenChapter.cursor, scroll: screenChapter.scroll, p: screenLocal, device, paused: exploring }, cursorRef);
+  useDirector({ doc, plan: screenChapter.cursor, scroll: screenChapter.scroll, p: screenLocal, device, paused: false }, cursorRef);
   usePlayer(sectionRef, playing, setPlaying);
-  useTitleMagnet(sectionRef, !playing && !exploring, magnetQuietUntil);
-
-  // Rolar a página retoma o roteiro.
-  useEffect(() => {
-    if (exploring && Math.abs(scrolled - exploreFrom.current) > 0.01) setExploring(false);
-  }, [scrolled, exploring]);
+  useTitleMagnet(sectionRef, !playing, magnetQuietUntil);
 
   const seek = useCallback((globalP: number, smooth = true) => {
     setPlaying(false);
     magnetQuietUntil.current = performance.now() + (smooth ? 1500 : 400);
     if (sectionRef.current) scrollToProgress(sectionRef.current, scrollAt(globalP), smooth ? 'smooth' : 'auto');
   }, []);
-
-  const toggleExplore = () => {
-    exploreFrom.current = scrolled;
-    setPlaying(false);
-    setExploring((value) => !value);
-  };
 
   return (
     <section
@@ -113,65 +98,45 @@ export const DemoSection: React.FC = () => {
         <div className="mx-auto grid h-full max-w-[1500px] grid-cols-[minmax(0,1fr)] gap-6 px-3 py-3 sm:px-6 lg:grid-cols-[minmax(300px,360px)_minmax(0,1fr)] lg:gap-10 lg:px-8 lg:py-5">
           <ChapterRail index={index} local={local} onSeek={seek} className="hidden lg:flex" />
 
-          <div className="flex min-h-0 flex-col gap-3">
-            {/* As laterais nunca encolhem abaixo do conteúdo e dividem a sobra igualmente: o título fica centrado sobre o aparelho. */}
-            <div className="flex items-center justify-between gap-2 sm:grid sm:grid-cols-[minmax(max-content,1fr)_minmax(0,auto)_minmax(max-content,1fr)] sm:gap-4">
-              <DeviceSelector className="justify-self-start" />
-              <div className="sr-only min-w-0 text-center sm:not-sr-only" aria-live="polite">
-                <p key={chapter.id} className="landing-rise truncate text-base font-extrabold leading-tight text-foreground">
+          <div className="flex min-h-0 gap-3 sm:gap-5">
+            <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
+              <DeviceFrame
+                spec={spec}
+                path={screenChapter.path}
+                interactive={false}
+                onDocument={setDoc}
+                overlay={card !== null ? <ChapterCard index={index} offset={card} screenWidth={spec.width} /> : null}
+              >
+                <React.Fragment key={screenChapter.screen}>{screenChapter.render(screenLocal)}</React.Fragment>
+                <DemoCursor
+                  key={`${spec.pointer}-${screenChapter.dragLabel ?? ''}`}
+                  ref={cursorRef}
+                  pointer={spec.pointer}
+                  dragLabel={screenChapter.dragLabel}
+                />
+              </DeviceFrame>
+
+              {/* Legenda para telas sem o trilho lateral, que nelas é o único lugar com o capítulo e o passo. */}
+              <div className="min-h-[3.25rem] lg:hidden" aria-live="polite">
+                <p className="text-sm font-extrabold text-foreground">
                   {chapter.title}
+                  <span className="font-mono text-[11px] font-semibold text-muted-foreground"> {chapter.uc}</span>
                 </p>
-                <p key={step.title} className="landing-rise truncate text-xs font-semibold text-muted-foreground">
-                  {step.title}
+                <p className="text-sm leading-snug text-muted-foreground">
+                  <span className="font-bold text-foreground">{step.title}.</span> {step.text}
                 </p>
               </div>
-              <TactileButton
-                variant={exploring ? 'action' : 'outline'}
-                size="sm"
-                className="h-9 justify-self-end rounded-full px-3"
-                onClick={toggleExplore}
-                aria-pressed={exploring}
-                title={exploring ? 'Voltar ao roteiro' : 'Mexer na tela'}
-                leftIcon={exploring ? <Undo2 className="size-3.5" /> : <MousePointerClick className="size-3.5" />}
-              >
-                <span className="sr-only sm:not-sr-only lg:sr-only xl:not-sr-only">{exploring ? 'Voltar ao roteiro' : 'Mexer na tela'}</span>
-              </TactileButton>
             </div>
 
-            <DeviceFrame
-              spec={spec}
-              path={screenChapter.path}
-              interactive={exploring}
-              onDocument={setDoc}
-              overlay={!exploring && card !== null ? <ChapterCard index={index} offset={card} screenWidth={spec.width} /> : null}
+            {/* Doca: aparelho, play e linha do tempo numa coluna estreita, para a tela ficar com quase todo o espaço. */}
+            <aside
+              aria-label="Controles da demonstração"
+              className="flex w-14 shrink-0 flex-col items-center gap-4 rounded-full border border-border bg-card/95 py-2 shadow-sm backdrop-blur"
             >
-              <React.Fragment key={screenChapter.screen}>{screenChapter.render(screenLocal)}</React.Fragment>
-              <DemoCursor
-                key={`${spec.pointer}-${screenChapter.dragLabel ?? ''}`}
-                ref={cursorRef}
-                pointer={spec.pointer}
-                dragLabel={screenChapter.dragLabel}
-              />
-            </DeviceFrame>
-
-            {/* Legenda para telas sem o trilho lateral; a partir de sm o título já está na barra de cima. */}
-            <div className="min-h-[3.25rem] lg:hidden">
-              <p className="text-sm font-extrabold text-foreground sm:hidden">
-                {chapter.title}
-                <span className="font-mono text-[11px] font-semibold text-muted-foreground"> {chapter.uc}</span>
-              </p>
-              <p className="text-sm leading-snug text-muted-foreground">
-                <span className="font-bold text-foreground">{step.title}.</span> {step.text}
-              </p>
-            </div>
-
-            {exploring && (
-              <p className="text-center text-xs font-semibold text-muted-foreground" role="status">
-                Modo livre: role e clique dentro da tela. Nada é gravado; role a página para voltar ao roteiro.
-              </p>
-            )}
-
-            <Scrubber p={p} index={index} playing={playing} onTogglePlay={() => setPlaying((value) => !value)} onSeek={seek} />
+              <DeviceSelector vertical className="border-0 bg-transparent p-0 shadow-none" />
+              <span aria-hidden className="h-px w-6 bg-border" />
+              <Scrubber className="flex-1 pb-2" p={p} index={index} playing={playing} onTogglePlay={() => setPlaying((value) => !value)} onSeek={seek} />
+            </aside>
           </div>
         </div>
       </div>
