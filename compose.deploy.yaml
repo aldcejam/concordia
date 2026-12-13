@@ -1,0 +1,125 @@
+name: chronos
+
+x-api: &api
+  build:
+    context: ./api
+  image: chronos-api:latest
+  restart: unless-stopped
+  depends_on:
+    postgres-init:
+      condition: service_completed_successfully
+  mem_limit: 900m
+  healthcheck:
+    test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health | grep -q UP"]
+    interval: 15s
+    timeout: 5s
+    retries: 5
+    start_period: 120s
+
+x-web: &web
+  restart: unless-stopped
+  mem_limit: 64m
+
+x-api-env: &api-env
+  SPRING_PROFILES_ACTIVE: dev
+  SPRING_JPA_SHOW_SQL: "false"
+  JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=70
+  DB_USERNAME: ${POSTGRES_USER:-postgres}
+  DB_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: concordia
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?defina POSTGRES_PASSWORD no .env}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+
+  postgres-init:
+    image: postgres:17-alpine
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:-postgres}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        for banco in devflow thesisflow; do
+          psql -d postgres -tAc "SELECT 1 FROM pg_database WHERE datname = '$$banco'" | grep -q 1 || createdb "$$banco"
+        done
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api-concordia:
+    <<: *api
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      <<: *api-env
+      CHRONOS_APLICACAO: concordia
+      DB_URL: jdbc:postgresql://postgres:5432/concordia
+
+  api-devflow:
+    <<: *api
+    environment:
+      <<: *api-env
+      CHRONOS_APLICACAO: devflow
+      DB_URL: jdbc:postgresql://postgres:5432/devflow
+
+  api-thesisflow:
+    <<: *api
+    environment:
+      <<: *api-env
+      CHRONOS_APLICACAO: thesisflow
+      DB_URL: jdbc:postgresql://postgres:5432/thesisflow
+
+  web-concordia:
+    <<: *web
+    build:
+      context: ./web
+      args:
+        VITE_CHRONOS_APLICACAO: concordia
+    environment:
+      API_UPSTREAM: http://api-concordia:8080
+    ports:
+      - "${CONCORDIA_WEB_PORT:-5173}:80"
+    depends_on: [api-concordia]
+
+  web-devflow:
+    <<: *web
+    build:
+      context: ./web
+      args:
+        VITE_CHRONOS_APLICACAO: devflow
+    environment:
+      API_UPSTREAM: http://api-devflow:8080
+    ports:
+      - "${DEVFLOW_WEB_PORT:-5175}:80"
+    depends_on: [api-devflow]
+
+  web-thesisflow:
+    <<: *web
+    build:
+      context: ./web
+      args:
+        VITE_CHRONOS_APLICACAO: thesisflow
+    environment:
+      API_UPSTREAM: http://api-thesisflow:8080
+    ports:
+      - "${THESISFLOW_WEB_PORT:-5176}:80"
+    depends_on: [api-thesisflow]
+
+volumes:
+  postgres-data:
