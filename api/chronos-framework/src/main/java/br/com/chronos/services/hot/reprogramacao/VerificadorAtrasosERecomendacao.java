@@ -69,24 +69,28 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
         });
     }
 
+    @SuppressWarnings("unchecked")
     public final void aplicarAdiantamento(UUID projetoId, UUID atrasadaId, UUID escolhidaId) {
         tx.executeWithoutResult(status -> {
             P projeto = carregarProjeto(projetoId);
             List<Atividade> atividades = projeto.listarAtividades();
 
-            Atividade atrasada = atividades.stream()
+            A atrasada = atividades.stream()
                     .filter(r -> r.getId() != null && r.getId().equals(atrasadaId))
                     .findFirst()
+                    .map(r -> (A) r)
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade atrasada com ID %s não encontrada".formatted(atrasadaId)));
 
-            Atividade escolhida = atividades.stream()
+            A escolhida = atividades.stream()
                     .filter(r -> r.getId() != null && r.getId().equals(escolhidaId))
                     .findFirst()
+                    .map(r -> (A) r)
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade adiantada com ID %s não encontrada".formatted(escolhidaId)));
 
             if (!atrasada.equals(escolhida)) {
+                validarAdiantamento(atrasada, escolhida);
                 double novaPosicao = calcularNovaPosicao(atividades, atrasada, escolhida);
                 escolhida.moverParaLogoApos(atrasada, novaPosicao);
                 salvarProjeto(projeto);
@@ -124,4 +128,6 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
     protected abstract void salvarProjeto(P projeto);
 
     protected abstract ContextoAtraso montarContexto(P projeto, I input);
+
+    protected abstract void validarAdiantamento(A atrasada, A escolhida);
 }

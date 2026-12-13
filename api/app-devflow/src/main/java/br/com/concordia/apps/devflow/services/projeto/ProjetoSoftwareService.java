@@ -82,7 +82,7 @@ public class ProjetoSoftwareService {
         return repository.findAll().stream().map(this::toOutput).toList();
     }
 
-    public ProjetoSoftwareOutput consultar(UUID id) {
+    public ProjetoSoftwareOutput buscarPorId(UUID id) {
         return toOutput(obter(id));
     }
 
@@ -113,7 +113,7 @@ public class ProjetoSoftwareService {
         return projeto.getItensBacklog().stream().map(i -> toOutput(i, projeto)).toList();
     }
 
-    public UserStoryOutput consultarItem(UUID projetoId, UUID itemId) {
+    public UserStoryOutput buscarItemPorId(UUID projetoId, UUID itemId) {
         ProjetoDevFlow projeto = obter(projetoId);
         return toOutput(obterItem(projeto, itemId), projeto);
     }

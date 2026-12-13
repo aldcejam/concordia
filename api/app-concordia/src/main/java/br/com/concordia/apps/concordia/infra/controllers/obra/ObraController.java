@@ -24,7 +24,6 @@ import br.com.concordia.apps.concordia.services.obra.dtos.EtapaOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ObraOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ResultadoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.SugestaoAtrasoInput;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.io.IOException;
@@ -55,8 +54,11 @@ import org.springframework.web.util.UriComponentsBuilder;
 public class ObraController {
 
     private final ObraService service;
+
     private final GerenciadorMedicoesObra gerenciadorMedicoes;
+
     private final VerificadorAtrasosObra verificadorAtrasos;
+
     private final IObraInfraMapper mapper;
 
     public ObraController(
@@ -68,6 +70,58 @@ public class ObraController {
         this.gerenciadorMedicoes = gerenciadorMedicoes;
         this.verificadorAtrasos = verificadorAtrasos;
         this.mapper = mapper;
+    }
+
+    @PostMapping(value = "/importacoes/pre-visualizacao", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResumoImportacaoResponse> preVisualizarImportacao(
+            @RequestPart("arquivo") MultipartFile arquivo) throws IOException {
+        return ResponseEntity.ok(ResumoImportacaoResponse.from(service.resumir(arquivo(arquivo))));
+    }
+
+    @PostMapping(value = "/importacoes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ImportacaoPlanilhaResponse> importar(
+            @RequestPart("arquivo") MultipartFile arquivo,
+            @RequestParam(value = "descricao", required = false) String descricao,
+            @RequestParam("uf") UnidadeFederativa uf,
+            @RequestParam(value = "fusoHorario", defaultValue = "America/Sao_Paulo") String fusoHorario,
+            @RequestParam(value = "idEmpresa", required = false) UUID idEmpresa)
+            throws IOException {
+        DadosObraImportacao dados = new DadosObraImportacao(descricao, uf, zona(fusoHorario), idEmpresa);
+        ResultadoImportacao resultado = service.importar(arquivo(arquivo), dados);
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(ImportacaoPlanilhaResponse.from(resultado));
+    }
+
+    @PostMapping("/{id}/etapas/{etapaId}/medicoes")
+    public ResponseEntity<EtapaResponse> registrarMedicao(
+            @PathVariable UUID id, @PathVariable UUID etapaId, @RequestBody @Valid MedicaoRequest request) {
+        gerenciadorMedicoes.registrarMedicao(
+                id,
+                etapaId,
+                new MedicaoInput(
+                        request.percentualExecutado(),
+                        request.quantidadeExecutada(),
+                        request.observacao(),
+                        request.motivoAtraso(),
+                        request.diasAtraso()));
+        return ResponseEntity.ok(EtapaResponse.from(service.buscarEtapaPorId(id, etapaId)));
+    }
+
+    @PostMapping("/{id}/analise-atraso")
+    public ResponseEntity<ReprogramacaoSimplificadaResponse> analisarAtraso(
+            @PathVariable UUID id, @RequestBody @Valid SugestaoAtrasoRequest request) {
+        SugestaoAtrasoInput input = new SugestaoAtrasoInput(request.etapaId(), request.motivo(), request.diasAtraso());
+
+        return ResponseEntity.ok(ReprogramacaoSimplificadaResponse.from(verificadorAtrasos.analisarAtraso(id, input)));
+    }
+
+    @PostMapping("/{id}/reordenar-etapa")
+    public ResponseEntity<List<EtapaResponse>> reordenarEtapa(
+            @PathVariable UUID id, @RequestBody @Valid ReordenarEtapaRequest request) {
+        verificadorAtrasos.aplicarAdiantamento(id, request.etapaAtrasadaId(), request.etapaAdiantadaId());
+
+        return ResponseEntity.ok(
+                service.listarEtapas(id).stream().map(EtapaResponse::from).toList());
     }
 
     @PostMapping
@@ -85,8 +139,8 @@ public class ObraController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ObraResponse> consultar(@PathVariable @Valid UUID id) {
-        return ResponseEntity.ok(mapper.toResponseDto(service.consultar(id)));
+    public ResponseEntity<ObraResponse> buscarPorId(@PathVariable @Valid UUID id) {
+        return ResponseEntity.ok(mapper.toResponseDto(service.buscarPorId(id)));
     }
 
     @PutMapping("/{id}")
@@ -119,8 +173,8 @@ public class ObraController {
     }
 
     @GetMapping("/{id}/etapas/{etapaId}")
-    public ResponseEntity<EtapaResponse> consultarEtapa(@PathVariable UUID id, @PathVariable UUID etapaId) {
-        return ResponseEntity.ok(EtapaResponse.from(service.consultarEtapa(id, etapaId)));
+    public ResponseEntity<EtapaResponse> buscarEtapaPorId(@PathVariable UUID id, @PathVariable UUID etapaId) {
+        return ResponseEntity.ok(EtapaResponse.from(service.buscarEtapaPorId(id, etapaId)));
     }
 
     @PostMapping("/{id}/etapas")
@@ -181,49 +235,6 @@ public class ObraController {
         return ResponseEntity.ok(EtapaResponse.from(output));
     }
 
-    @PostMapping("/{id}/etapas/{etapaId}/medicoes")
-    public ResponseEntity<EtapaResponse> registrarMedicao(
-            @PathVariable UUID id, @PathVariable UUID etapaId, @RequestBody @Valid MedicaoRequest request) {
-        gerenciadorMedicoes.registrarMedicao(
-                id,
-                etapaId,
-                new MedicaoInput(
-                        request.percentualExecutado(),
-                        request.quantidadeExecutada(),
-                        request.observacao(),
-                        request.motivoAtraso(),
-                        request.diasAtraso()));
-        return ResponseEntity.ok(EtapaResponse.from(service.consultarEtapa(id, etapaId)));
-    }
-
-    @Operation(
-            operationId = "preVisualizarPlanilha",
-            summary = "Valida o arquivo (planilha Excel ou EAP em CSV) e devolve o resumo da EAP sem persistir",
-            description = "Sempre responde 200; erros de parsing vêm em `erros` e `valida` indica se pode importar.")
-    @PostMapping(value = "/importacoes/pre-visualizacao", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ResumoImportacaoResponse> preVisualizarImportacao(
-            @RequestPart("arquivo") MultipartFile arquivo) throws IOException {
-        return ResponseEntity.ok(ResumoImportacaoResponse.from(service.resumir(arquivo(arquivo))));
-    }
-
-    @Operation(
-            operationId = "importarPlanilha",
-            summary = "Cria a obra a partir da planilha orçamentária (Excel) ou da EAP em CSV",
-            description = "O formato vem da extensão do arquivo. Responde 422 com o relatório `erros` quando o "
-                    + "arquivo é inválido.")
-    @PostMapping(value = "/importacoes", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ImportacaoPlanilhaResponse> importar(
-            @RequestPart("arquivo") MultipartFile arquivo,
-            @RequestParam(value = "descricao", required = false) String descricao,
-            @RequestParam("uf") UnidadeFederativa uf,
-            @RequestParam(value = "fusoHorario", defaultValue = "America/Sao_Paulo") String fusoHorario,
-            @RequestParam(value = "idEmpresa", required = false) UUID idEmpresa)
-            throws IOException {
-        DadosObraImportacao dados = new DadosObraImportacao(descricao, uf, zona(fusoHorario), idEmpresa);
-        ResultadoImportacao resultado = service.importar(arquivo(arquivo), dados);
-        return ResponseEntity.status(HttpStatus.CREATED).body(ImportacaoPlanilhaResponse.from(resultado));
-    }
-
     private static ArquivoImportacao arquivo(MultipartFile arquivo) throws IOException {
         if (arquivo == null || arquivo.isEmpty()) {
             return new ArquivoImportacao(arquivo == null ? null : arquivo.getOriginalFilename(), 0, null);
@@ -237,22 +248,5 @@ public class ObraController {
         } catch (RuntimeException e) {
             throw new IllegalArgumentException("Fuso horário inválido: %s".formatted(fusoHorario));
         }
-    }
-
-    @PostMapping("/{id}/analise-atraso")
-    public ResponseEntity<ReprogramacaoSimplificadaResponse> analisarAtraso(
-            @PathVariable UUID id, @RequestBody @Valid SugestaoAtrasoRequest request) {
-        SugestaoAtrasoInput input = new SugestaoAtrasoInput(request.etapaId(), request.motivo(), request.diasAtraso());
-        
-        return ResponseEntity.ok(ReprogramacaoSimplificadaResponse.from(verificadorAtrasos.analisarAtraso(id, input)));
-    }
-
-    @PostMapping("/{id}/reordenar-etapa")
-    public ResponseEntity<List<EtapaResponse>> reordenarEtapa(
-            @PathVariable UUID id, @RequestBody @Valid ReordenarEtapaRequest request) {
-        verificadorAtrasos.aplicarAdiantamento(id, request.etapaAtrasadaId(), request.etapaAdiantadaId());
-        
-        return ResponseEntity.ok(
-                service.listarEtapas(id).stream().map(EtapaResponse::from).toList());
     }
 }

@@ -21,7 +21,6 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-/** ConcreteBuilder: valida a planilha orçamentária SINAPI e constrói ProjetoObra com Agrupamento e AtividadeObra. */
 public class PlanilhaSinapiBuilder extends ImportacaoObraBuilder {
     public static final String COMPOSICAO_PROPRIA = "Composição Própria";
 

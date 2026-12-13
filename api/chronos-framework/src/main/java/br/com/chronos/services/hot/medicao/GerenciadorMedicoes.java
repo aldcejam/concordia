@@ -14,7 +14,6 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
-/** Template Method: fixa o fluxo de registro de medição e delega validação/cálculo ao PV2 e persistência às subclasses. */
 public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade> {
 
     private final IRegraCalculoProgresso<A> regraProgresso;
@@ -40,12 +39,10 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
             regraProgresso.validarMedicao(atividade, input);
             BigDecimal percentual = regraProgresso.calcularPercentual(atividade, input);
 
-            if (percentual != null && percentual.signum() > 0) {
+            if (iniciaExecucao(atividade, input, percentual)) {
                 List<String> pendentes = dependencias.validarPrecedencias(atividade);
                 if (!pendentes.isEmpty()) {
-                    throw new ConflitoException(
-                            "Atividade bloqueada: aguarda %s. Conclua as predecessoras ou ajuste as dependências antes de medir."
-                                    .formatted(String.join(", ", pendentes)));
+                    throw new ConflitoException(mensagemBloqueio(atividade, pendentes));
                 }
             }
 
@@ -58,7 +55,7 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
             atividade.propagarAvanco(regraProgresso);
             salvarProjeto(projeto);
 
-            boolean atrasada = atividade.estaAtrasada(OffsetDateTime.now());
+            boolean atrasada = detectarAtraso(atividade, OffsetDateTime.now());
             if (atrasada) {
                 aoDetectarAtraso(atividade, medicao);
             }
@@ -85,6 +82,12 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
     protected abstract P carregarProjeto(UUID id);
 
     protected abstract void salvarProjeto(P projeto);
+
+    protected abstract boolean iniciaExecucao(A atividade, MedicaoInput input, BigDecimal percentual);
+
+    protected abstract String mensagemBloqueio(A atividade, List<String> predecessorasPendentes);
+
+    protected abstract boolean detectarAtraso(A atividade, OffsetDateTime referencia);
 
     protected void aoDetectarAtraso(A atividade, Medicao medicao) {}
 }

@@ -37,10 +37,6 @@ public record ConcordiaIaProperties(
         return baseUrl.replaceAll("/+$", "");
     }
 
-    public String getResolvedModel() {
-        return model;
-    }
-
     public boolean isConfigured() {
         return apiKey != null && !apiKey.isBlank();
     }

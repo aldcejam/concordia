@@ -15,12 +15,13 @@
   <version>0.1.0-SNAPSHOT</version>
   <packaging>pom</packaging>
   <name>chronos-parent</name>
-  <description>Parent POM do ChronosFramework e aplicações (Concordia, DevFlow)</description>
+  <description>Parent POM do ChronosFramework e aplicações (Concordia, DevFlow, ThesisFlow)</description>
 
   <modules>
     <module>chronos-framework</module>
     <module>app-concordia</module>
     <module>app-devflow</module>
+    <module>app-thesisflow</module>
     <module>api-runtime</module>
   </modules>
 
@@ -47,6 +48,11 @@
       <dependency>
         <groupId>br.com.concordia</groupId>
         <artifactId>app-devflow</artifactId>
+        <version>${project.version}</version>
+      </dependency>
+      <dependency>
+        <groupId>br.com.concordia</groupId>
+        <artifactId>app-thesisflow</artifactId>
         <version>${project.version}</version>
       </dependency>
       <dependency>

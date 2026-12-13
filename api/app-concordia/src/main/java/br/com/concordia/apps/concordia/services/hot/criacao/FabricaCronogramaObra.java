@@ -12,7 +12,6 @@ import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityNotFoundException;
 
-/** ConcreteFactory: instancia ProjetoObra, AgrupamentoObra e AtividadeObra para o GerenciadorCronograma do núcleo. */
 public class FabricaCronogramaObra implements IFabricaCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> {
 
     private final IEmpresaRepository empresaRepository;

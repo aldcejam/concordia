@@ -11,7 +11,7 @@ import org.springframework.context.annotation.Configuration;
 @Configuration
 public class AplicacaoChronosConfig {
 
-    public static final Set<String> APLICACOES = Set.of("concordia", "devflow");
+    public static final Set<String> APLICACOES = Set.of("concordia", "devflow", "thesisflow");
 
     public AplicacaoChronosConfig(@Value("${chronos.aplicacao:}") String aplicacao) {
         if (!APLICACOES.contains(aplicacao)) {

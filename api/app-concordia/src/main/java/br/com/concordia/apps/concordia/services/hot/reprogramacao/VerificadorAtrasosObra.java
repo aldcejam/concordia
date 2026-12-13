@@ -1,5 +1,7 @@
 package br.com.concordia.apps.concordia.services.hot.reprogramacao;
 
+import br.com.chronos.entities.hierarquia.Atividade;
+import br.com.chronos.exceptions.ConflitoException;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
 import br.com.chronos.services.hot.reprogramacao.VerificadorAtrasosERecomendacao;
@@ -9,6 +11,9 @@ import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.port.IObraRepository;
 import br.com.concordia.apps.concordia.services.obra.dtos.SugestaoAtrasoInput;
 import jakarta.persistence.EntityNotFoundException;
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.OffsetDateTime;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
@@ -48,6 +53,44 @@ public class VerificadorAtrasosObra
 
     @Override
     protected ContextoAtraso montarContexto(ProjetoObra projeto, SugestaoAtrasoInput input) {
-        return new ContextoAtraso(input.etapaId(), input.motivo(), input.diasAtraso());
+        Integer dias = input.diasAtraso();
+        if (dias == null && input.etapaId() != null) {
+            dias = projeto.listarAtividades().stream()
+                    .filter(etapa -> input.etapaId().equals(etapa.getId()))
+                    .findFirst()
+                    .map(etapa -> estimarDiasDeAtraso(etapa, OffsetDateTime.now()))
+                    .orElse(null);
+        }
+        return new ContextoAtraso(input.etapaId(), input.motivo(), dias);
+    }
+
+    @Override
+    protected void validarAdiantamento(AtividadeObra atrasada, AtividadeObra escolhida) {
+        BigDecimal executado = escolhida.obterPercentualAtual();
+        if (executado.signum() > 0) {
+            throw new ConflitoException(
+                    "%s já está em execução (%s%%). Adiantar serve para etapas que ainda não começaram."
+                            .formatted(
+                                    escolhida.getCodigo(),
+                                    executado.stripTrailingZeros().toPlainString()));
+        }
+    }
+
+    private static Integer estimarDiasDeAtraso(Atividade etapa, OffsetDateTime agora) {
+        int alem = etapa.diasAlemDoPrazo(agora);
+        if (alem > 0) {
+            return alem;
+        }
+        BigDecimal decorrido = etapa.fracaoDoPrazoDecorrida(agora);
+        if (decorrido == null || etapa.getPrazoEsperadoDias() == null) {
+            return null;
+        }
+        BigDecimal falta = decorrido.multiply(BigDecimal.valueOf(100)).subtract(etapa.obterPercentualAtual());
+        if (falta.signum() <= 0) {
+            return 0;
+        }
+        return falta.multiply(BigDecimal.valueOf(etapa.getPrazoEsperadoDias()))
+                .divide(BigDecimal.valueOf(100), 0, RoundingMode.CEILING)
+                .intValue();
     }
 }

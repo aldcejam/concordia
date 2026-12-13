@@ -6,7 +6,6 @@ import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.DependenciaRe
 import br.com.concordia.apps.concordia.services.obra.DependenciaEtapaService;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaOutput;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import java.net.URI;
@@ -23,7 +22,6 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.util.UriComponentsBuilder;
 
-/** UC06 — Configurar Dependências Construtivas. */
 @RestController
 @RequestMapping("/api/obras/{id}/dependencias")
 @Tag(name = "Dependências")
@@ -41,9 +39,6 @@ public class DependenciaEtapaController {
                 service.listar(id).stream().map(DependenciaResponse::from).toList());
     }
 
-    @Operation(
-            summary = "Cria um vínculo de precedência entre duas etapas",
-            description = "Responde 409 quando o vínculo já existe ou criaria um ciclo na EAP.")
     @PostMapping
     public ResponseEntity<DependenciaResponse> criarDependencia(
             @PathVariable UUID id, @RequestBody @Valid DependenciaRequest request, UriComponentsBuilder uriBuilder) {

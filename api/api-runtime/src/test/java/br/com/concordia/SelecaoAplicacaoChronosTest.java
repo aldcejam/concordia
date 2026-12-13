@@ -23,6 +23,7 @@ class SelecaoAplicacaoChronosTest {
 
     private static final String PACOTE_CONCORDIA = "br.com.concordia.apps.concordia.";
     private static final String PACOTE_DEVFLOW = "br.com.concordia.apps.devflow.";
+    private static final String PACOTE_THESISFLOW = "br.com.concordia.apps.thesisflow.";
 
     @Container
     static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:17");
@@ -55,28 +56,30 @@ class SelecaoAplicacaoChronosTest {
                 .toList();
     }
 
-    @Test
-    void concordiaNaoInstanciaNadaDoDevFlow() {
-        try (ConfigurableApplicationContext ctx = subir("concordia")) {
-            assertThat(pacotesDosBeans(ctx))
-                    .anyMatch(n -> n.startsWith(PACOTE_CONCORDIA))
-                    .noneMatch(n -> n.startsWith(PACOTE_DEVFLOW));
-            assertThat(entidades(ctx))
-                    .contains(PACOTE_CONCORDIA + "entities.hierarquia.ProjetoObra")
-                    .noneMatch(n -> n.startsWith(PACOTE_DEVFLOW));
+    private static void sobeSoAAplicacao(String aplicacao, String pacote, String projeto, String... outros) {
+        try (ConfigurableApplicationContext ctx = subir(aplicacao)) {
+            assertThat(pacotesDosBeans(ctx)).anyMatch(n -> n.startsWith(pacote));
+            assertThat(entidades(ctx)).contains(pacote + "entities.hierarquia." + projeto);
+            for (String outro : outros) {
+                assertThat(pacotesDosBeans(ctx)).noneMatch(n -> n.startsWith(outro));
+                assertThat(entidades(ctx)).noneMatch(n -> n.startsWith(outro));
+            }
         }
     }
 
     @Test
-    void devflowNaoInstanciaNadaDoConcordia() {
-        try (ConfigurableApplicationContext ctx = subir("devflow")) {
-            assertThat(pacotesDosBeans(ctx))
-                    .anyMatch(n -> n.startsWith(PACOTE_DEVFLOW))
-                    .noneMatch(n -> n.startsWith(PACOTE_CONCORDIA));
-            assertThat(entidades(ctx))
-                    .contains(PACOTE_DEVFLOW + "entities.hierarquia.ProjetoDevFlow")
-                    .noneMatch(n -> n.startsWith(PACOTE_CONCORDIA));
-        }
+    void concordiaNaoInstanciaNadaDasOutras() {
+        sobeSoAAplicacao("concordia", PACOTE_CONCORDIA, "ProjetoObra", PACOTE_DEVFLOW, PACOTE_THESISFLOW);
+    }
+
+    @Test
+    void devflowNaoInstanciaNadaDasOutras() {
+        sobeSoAAplicacao("devflow", PACOTE_DEVFLOW, "ProjetoDevFlow", PACOTE_CONCORDIA, PACOTE_THESISFLOW);
+    }
+
+    @Test
+    void thesisflowNaoInstanciaNadaDasOutras() {
+        sobeSoAAplicacao("thesisflow", PACOTE_THESISFLOW, "ProjetoThesisFlow", PACOTE_CONCORDIA, PACOTE_DEVFLOW);
     }
 
     @Test

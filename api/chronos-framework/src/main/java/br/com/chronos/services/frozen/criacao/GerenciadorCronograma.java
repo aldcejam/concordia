@@ -55,10 +55,6 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, D
         return anexar(projeto, grupo, pai);
     }
 
-    public void moverCronograma(Cronograma cronograma, @Nullable Cronograma referencia, Double novaPosicao) {
-        cronograma.moverParaLogoApos(referencia, novaPosicao);
-    }
-
     public void removerCronograma(P projeto, Cronograma cronograma) {
         if (cronograma.getPai() != null) {
             cronograma.getPai().remover(cronograma);

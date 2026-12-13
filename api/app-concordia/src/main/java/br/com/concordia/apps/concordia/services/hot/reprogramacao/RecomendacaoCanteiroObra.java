@@ -27,12 +27,6 @@ public class RecomendacaoCanteiroObra implements IRegraRecomendacaoAdiantamento<
     }
 
     @Override
-    public List<SugestaoAdiantamento> ranquearCandidatas(
-            AtividadeObra atrasada, List<AtividadeObra> livres, ContextoAtraso ctx) {
-        return recomendar(atrasada, livres, ctx).sugestoes();
-    }
-
-    @Override
     public ResultadoRecomendacao recomendar(AtividadeObra atrasada, List<AtividadeObra> livres, ContextoAtraso ctx) {
         EtapaCandidata atrasadaCandidata = converterParaCandidata(atrasada);
         List<EtapaCandidata> candidatas =

@@ -10,7 +10,7 @@ spring:
       max-file-size: 20MB
       max-request-size: 20MB
 
-# Aplicação do ChronosFramework que este runtime sobe: concordia (obras) ou devflow (sprints).
+# Aplicação do ChronosFramework que este runtime sobe: concordia (obras), devflow (sprints) ou thesisflow (TCC).
 # Só a escolhida é instanciada; nada da outra entra no contexto Spring nem no modelo JPA.
 chronos:
   aplicacao: ${CHRONOS_APLICACAO:concordia}

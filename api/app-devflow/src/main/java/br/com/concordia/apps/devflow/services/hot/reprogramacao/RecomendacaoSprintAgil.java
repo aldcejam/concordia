@@ -10,17 +10,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
-/**
- * ConcreteStrategy (PV3) do DevFlow: quando um item atrasa, sugere itens livres (o núcleo já excluiu os que dependem
- * dele) na ordem de valor de negócio por story point, somando no máximo a velocity da sprint.
- */
 public class RecomendacaoSprintAgil implements IRegraRecomendacaoAdiantamento<AtividadeDevFlow> {
-
-    @Override
-    public List<SugestaoAdiantamento> ranquearCandidatas(
-            AtividadeDevFlow atrasada, List<AtividadeDevFlow> livres, ContextoAtraso ctx) {
-        return recomendar(atrasada, livres, ctx).sugestoes();
-    }
 
     @Override
     public ResultadoRecomendacao recomendar(

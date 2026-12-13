@@ -7,15 +7,9 @@ import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 
-/**
- * ConcreteStrategy (PV2) do DevFlow: avanço pelas horas consumidas sobre as estimadas, peso pela fração de story
- * points do projeto, e 100% somente com os critérios de aceite atendidos.
- */
 public class RegraStoryPoints implements IRegraCalculoProgresso<AtividadeDevFlow> {
 
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
-
-    /** Sem os critérios de aceite, um item não passa disto, mesmo que as horas estimadas tenham se esgotado. */
     public static final BigDecimal LIMITE_SEM_ACEITE = new BigDecimal("99.00");
 
     @Override
@@ -28,7 +22,6 @@ public class RegraStoryPoints implements IRegraCalculoProgresso<AtividadeDevFlow
         }
     }
 
-    /** {@code quantidadeExecutada} é o total de horas consumidas até agora, não o incremento. */
     @Override
     public BigDecimal calcularPercentual(AtividadeDevFlow item, MedicaoInput medicao) {
         if (item.isCriteriosAtendidos()) {

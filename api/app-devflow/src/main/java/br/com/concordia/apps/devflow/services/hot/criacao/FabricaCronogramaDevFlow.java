@@ -10,7 +10,6 @@ import br.com.concordia.apps.devflow.services.projeto.dtos.ProjetoSoftwareInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.UserStoryInput;
 import jakarta.annotation.Nullable;
 
-/** ConcreteFactory: instancia ProjetoDevFlow, AgrupamentoDevFlow e AtividadeDevFlow para o GerenciadorCronograma do núcleo. */
 public class FabricaCronogramaDevFlow
         implements IFabricaCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> {
 

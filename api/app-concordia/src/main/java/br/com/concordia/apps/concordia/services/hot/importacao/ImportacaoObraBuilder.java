@@ -13,14 +13,7 @@ import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
 import java.util.ArrayList;
 import java.util.List;
 
-/**
- * Base dos ConcreteBuilders de importação de obra (Template Method dentro do Builder). Os passos que o
- * {@code ImportadorCronogramaDirector} chama são {@code final} aqui e iguais para todo formato: guardar o resumo,
- * criar a obra, conferir a ordem dos passos, posicionar e anexar grupos e etapas. Cada formato (planilha SINAPI, EAP
- * em CSV) só implementa os ganchos {@link #montarResumo()} e {@link #montarArvore()}.
- */
 public abstract class ImportacaoObraBuilder implements ICronogramaBuilder {
-    /** Separa os nomes dos grupos no caminho da macroetapa de cada etapa (ex.: "SERVIÇOS PRELIMINARES › CANTEIRO"). */
     protected static final String SEPARADOR_MACROETAPA = " › ";
 
     private static final double INTERVALO_POSICAO = 1000.0;
@@ -36,7 +29,6 @@ public abstract class ImportacaoObraBuilder implements ICronogramaBuilder {
         this.empresa = empresa;
     }
 
-    /** Valida o conteúdo e devolve o resumo da EAP, sem persistir; calculado uma vez e reaproveitado na importação. */
     public final ResumoImportacao validar() {
         if (resumo == null) {
             resumo = montarResumo();
@@ -44,10 +36,8 @@ public abstract class ImportacaoObraBuilder implements ICronogramaBuilder {
         return resumo;
     }
 
-    /** Gancho: lê o conteúdo do formato, acumula erros e avisos e devolve o resumo da EAP. */
     protected abstract ResumoImportacao montarResumo();
 
-    /** Gancho: percorre o conteúdo do formato chamando {@link #adicionarGrupo} e {@link #adicionarEtapa}. */
     protected abstract void montarArvore();
 
     @Override
@@ -80,14 +70,12 @@ public abstract class ImportacaoObraBuilder implements ICronogramaBuilder {
         return obra;
     }
 
-    /** Cria o grupo na próxima posição e o anexa à obra, sob {@code pai} (ou na raiz quando nulo). */
     protected final AgrupamentoObra adicionarGrupo(String nome, String codigo, Agrupamento pai) {
         AgrupamentoObra grupo = new AgrupamentoObra(obra, nome, codigo, pai, proximaPosicao());
         obra.adicionarCronograma(grupo, pai);
         return grupo;
     }
 
-    /** Cria a etapa na próxima posição e a anexa à obra; o formato completa os dados de orçamento na etapa devolvida. */
     protected final AtividadeObra adicionarEtapa(String descricao, Agrupamento pai) {
         AtividadeObra etapa = new AtividadeObra(obra, descricao, descricao, pai, proximaPosicao(), null, null);
         obra.adicionarCronograma(etapa, pai);

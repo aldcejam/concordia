@@ -13,6 +13,8 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.time.Duration;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -86,10 +88,35 @@ public abstract class Atividade extends Cronograma {
                 return true;
             }
         }
-        OffsetDateTime limite = fim != null
-                ? fim
-                : (inicio != null && prazoEsperadoDias != null ? inicio.plusDays(prazoEsperadoDias) : null);
+        OffsetDateTime limite = prazoFinal();
         return limite != null && referencia.isAfter(limite);
+    }
+
+    @Nullable
+    public OffsetDateTime prazoFinal() {
+        if (fim != null) {
+            return fim;
+        }
+        return inicio != null && prazoEsperadoDias != null ? inicio.plusDays(prazoEsperadoDias) : null;
+    }
+
+    @Nullable
+    public BigDecimal fracaoDoPrazoDecorrida(@NonNull OffsetDateTime referencia) {
+        OffsetDateTime limite = prazoFinal();
+        if (inicio == null || limite == null || !limite.isAfter(inicio)) {
+            return null;
+        }
+        long total = Duration.between(inicio, limite).toMinutes();
+        long decorrido = Math.clamp(Duration.between(inicio, referencia).toMinutes(), 0L, total);
+        return BigDecimal.valueOf(decorrido).divide(BigDecimal.valueOf(total), 4, RoundingMode.HALF_UP);
+    }
+
+    public int diasAlemDoPrazo(@NonNull OffsetDateTime referencia) {
+        OffsetDateTime limite = prazoFinal();
+        if (limite == null || !referencia.isAfter(limite)) {
+            return 0;
+        }
+        return (int) Math.max(1, Duration.between(limite, referencia).toDays());
     }
 
     @Override

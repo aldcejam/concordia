@@ -27,6 +27,10 @@
       <artifactId>app-devflow</artifactId>
     </dependency>
     <dependency>
+      <groupId>br.com.concordia</groupId>
+      <artifactId>app-thesisflow</artifactId>
+    </dependency>
+    <dependency>
       <groupId>org.springframework.boot</groupId>
       <artifactId>spring-boot-starter-security</artifactId>
     </dependency>

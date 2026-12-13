@@ -29,7 +29,7 @@ public class EmpresaService {
     }
 
     @Transactional(readOnly = true)
-    public EmpresaOutput consultar(UUID id) {
+    public EmpresaOutput buscarPorId(UUID id) {
         Empresa empresa = repository
                 .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Empresa com ID %s não foi encontrada".formatted(id)));

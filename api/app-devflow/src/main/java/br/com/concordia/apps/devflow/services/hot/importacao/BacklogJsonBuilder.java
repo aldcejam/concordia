@@ -23,10 +23,6 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-/**
- * ConcreteBuilder: monta um ProjetoDevFlow a partir do backlog em JSON. Diferente dos builders do Concordia, usa o
- * passo {@code buildGrafoDependencias} do Director: as dependências entre itens já vêm no próprio backlog.
- */
 public class BacklogJsonBuilder implements ICronogramaBuilder {
 
     private static final double INTERVALO_POSICAO = 1000.0;

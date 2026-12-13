@@ -11,7 +11,7 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
 
 /**
- * Garante que cada categoria de DTO fica no seu lugar nos 4 módulos, no padrão do chronos-framework:
+ * Garante que cada categoria de DTO fica no seu lugar nos 5 módulos, no padrão do chronos-framework:
  * <ul>
  *   <li>HTTP ({@code *Request}/{@code *Response}): {@code infra/controllers/<contexto>/http};</li>
  *   <li>entradas ({@code *Input}) e saídas ({@code *Output}) de serviço ou porta: uma pasta {@code dtos/};</li>
@@ -24,6 +24,7 @@ class ArquiteturaDtosTest {
             Path.of("..", "chronos-framework", "src", "main", "java", "br", "com"),
             Path.of("..", "app-concordia", "src", "main", "java", "br", "com", "concordia"),
             Path.of("..", "app-devflow", "src", "main", "java", "br", "com", "concordia"),
+            Path.of("..", "app-thesisflow", "src", "main", "java", "br", "com", "concordia"),
             Path.of("src", "main", "java", "br", "com", "concordia"));
 
     private record ArquivoJava(Path raiz, Path arquivo) {

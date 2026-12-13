@@ -49,7 +49,7 @@ public class OpenAiReprogramacaoClient implements IIaReprogramacaoClient {
             String userPrompt = buildUserPrompt(etapaAtrasada, motivo, diasAtraso, outrasEtapas);
 
             OpenAiChatRequest request = new OpenAiChatRequest(
-                    properties.getResolvedModel(),
+                    properties.model(),
                     List.of(new OpenAiChatMessage("system", systemPrompt), new OpenAiChatMessage("user", userPrompt)),
                     null,
                     properties.temperature());

@@ -122,6 +122,21 @@ class ChronosFrameworkTest {
                     }
 
                     @Override
+                    protected boolean iniciaExecucao(Atividade r, MedicaoInput m, BigDecimal percentual) {
+                        return percentual.signum() > 0;
+                    }
+
+                    @Override
+                    protected String mensagemBloqueio(Atividade r, List<String> pendentes) {
+                        return "Bloqueada por " + String.join(", ", pendentes);
+                    }
+
+                    @Override
+                    protected boolean detectarAtraso(Atividade r, OffsetDateTime referencia) {
+                        return r.estaAtrasada(referencia);
+                    }
+
+                    @Override
                     protected void aoDetectarAtraso(Atividade r, Medicao m) {
                         hookChamado.set(true);
                     }

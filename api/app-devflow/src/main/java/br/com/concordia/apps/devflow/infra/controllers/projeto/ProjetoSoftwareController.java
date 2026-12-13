@@ -51,7 +51,9 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProjetoSoftwareController {
 
     private final ProjetoSoftwareService service;
+
     private final GerenciadorMedicoesDevFlow gerenciadorMedicoes;
+
     private final VerificadorAtrasosDevFlow verificadorAtrasos;
 
     public ProjetoSoftwareController(
@@ -61,6 +63,68 @@ public class ProjetoSoftwareController {
         this.service = service;
         this.gerenciadorMedicoes = gerenciadorMedicoes;
         this.verificadorAtrasos = verificadorAtrasos;
+    }
+
+    @PostMapping("/importacoes")
+    public ResponseEntity<ImportacaoBacklogResponse> importar(@RequestBody @Valid BacklogImportacaoRequest request) {
+        ImportacaoBacklogOutput output = service.importarBacklog(request.toModelo());
+        return ResponseEntity.created(URI.create("/api/devflow/projetos/" + output.projetoId()))
+                .body(ImportacaoBacklogResponse.from(output));
+    }
+
+    @PostMapping("/{id}/itens/{itemId}/apontamentos")
+    public ResponseEntity<UserStoryResponse> apontarHoras(
+            @PathVariable UUID id, @PathVariable UUID itemId, @RequestBody @Valid ApontamentoHorasRequest request) {
+        gerenciadorMedicoes.registrarMedicao(
+                id,
+                itemId,
+                new MedicaoInput(
+                        null,
+                        request.horasConsumidas(),
+                        request.observacao(),
+                        request.motivoAtraso(),
+                        request.diasAtraso()));
+        return ResponseEntity.ok(UserStoryResponse.from(service.buscarItemPorId(id, itemId)));
+    }
+
+    @PatchMapping("/{id}/itens/{itemId}/criterios")
+    public ResponseEntity<UserStoryResponse> atualizarCriterios(
+            @PathVariable UUID id, @PathVariable UUID itemId, @RequestBody @Valid CriteriosAceiteRequest request) {
+        return ResponseEntity.ok(UserStoryResponse.from(service.atualizarCriterios(id, itemId, request.atendidos())));
+    }
+
+    @PostMapping("/{id}/analise-atraso")
+    public ResponseEntity<ReprogramacaoSprintResponse> analisarAtraso(
+            @PathVariable UUID id, @RequestBody @Valid AtrasoSprintRequest request) {
+        PlanoReprogramacao plano = verificadorAtrasos.analisarAtraso(
+                id, new AtrasoSprintInput(request.itemId(), request.motivo(), request.diasAtraso()));
+        return ResponseEntity.ok(ReprogramacaoSprintResponse.from(plano));
+    }
+
+    @PostMapping("/{id}/aplicar-adiantamento")
+    public ResponseEntity<List<UserStoryResponse>> aplicarAdiantamento(
+            @PathVariable UUID id, @RequestBody @Valid AplicarAdiantamentoRequest request) {
+        verificadorAtrasos.aplicarAdiantamento(id, request.itemAtrasadoId(), request.itemAdiantadoId());
+        return ResponseEntity.ok(
+                service.listarItens(id).stream().map(UserStoryResponse::from).toList());
+    }
+
+    @PostMapping("/{id}/dependencias")
+    public ResponseEntity<DependenciaBacklogResponse> criarDependencia(
+            @PathVariable UUID id, @RequestBody @Valid DependenciaBacklogRequest request) {
+        DependenciaBacklogOutput output = service.criarDependencia(
+                id,
+                new DependenciaBacklogInput(
+                        request.idPredecessora(), request.idSucessora(), request.tipo(), request.obrigatoria()));
+        return ResponseEntity.created(URI.create("/api/devflow/projetos/%s/dependencias/%s".formatted(id, output.id())))
+                .body(DependenciaBacklogResponse.from(output));
+    }
+
+    @GetMapping("/{id}/dependencias")
+    public ResponseEntity<List<DependenciaBacklogResponse>> listarDependencias(@PathVariable UUID id) {
+        return ResponseEntity.ok(service.listarDependencias(id).stream()
+                .map(DependenciaBacklogResponse::from)
+                .toList());
     }
 
     @PostMapping
@@ -78,15 +142,8 @@ public class ProjetoSoftwareController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ProjetoSoftwareResponse> consultar(@PathVariable UUID id) {
-        return ResponseEntity.ok(ProjetoSoftwareResponse.from(service.consultar(id)));
-    }
-
-    @PostMapping("/importacoes")
-    public ResponseEntity<ImportacaoBacklogResponse> importar(@RequestBody @Valid BacklogImportacaoRequest request) {
-        ImportacaoBacklogOutput output = service.importarBacklog(request.toModelo());
-        return ResponseEntity.created(URI.create("/api/devflow/projetos/" + output.projetoId()))
-                .body(ImportacaoBacklogResponse.from(output));
+    public ResponseEntity<ProjetoSoftwareResponse> buscarPorId(@PathVariable UUID id) {
+        return ResponseEntity.ok(ProjetoSoftwareResponse.from(service.buscarPorId(id)));
     }
 
     @PostMapping("/{id}/epicos")
@@ -134,63 +191,7 @@ public class ProjetoSoftwareController {
     }
 
     @GetMapping("/{id}/itens/{itemId}")
-    public ResponseEntity<UserStoryResponse> consultarItem(@PathVariable UUID id, @PathVariable UUID itemId) {
-        return ResponseEntity.ok(UserStoryResponse.from(service.consultarItem(id, itemId)));
-    }
-
-    @PatchMapping("/{id}/itens/{itemId}/criterios")
-    public ResponseEntity<UserStoryResponse> atualizarCriterios(
-            @PathVariable UUID id, @PathVariable UUID itemId, @RequestBody @Valid CriteriosAceiteRequest request) {
-        return ResponseEntity.ok(UserStoryResponse.from(service.atualizarCriterios(id, itemId, request.atendidos())));
-    }
-
-    /** Registra horas pelo Template Method do núcleo; o percentual é calculado pela RegraStoryPoints (PV2). */
-    @PostMapping("/{id}/itens/{itemId}/apontamentos")
-    public ResponseEntity<UserStoryResponse> apontarHoras(
-            @PathVariable UUID id, @PathVariable UUID itemId, @RequestBody @Valid ApontamentoHorasRequest request) {
-        gerenciadorMedicoes.registrarMedicao(
-                id,
-                itemId,
-                new MedicaoInput(
-                        null,
-                        request.horasConsumidas(),
-                        request.observacao(),
-                        request.motivoAtraso(),
-                        request.diasAtraso()));
-        return ResponseEntity.ok(UserStoryResponse.from(service.consultarItem(id, itemId)));
-    }
-
-    @PostMapping("/{id}/dependencias")
-    public ResponseEntity<DependenciaBacklogResponse> criarDependencia(
-            @PathVariable UUID id, @RequestBody @Valid DependenciaBacklogRequest request) {
-        DependenciaBacklogOutput output = service.criarDependencia(
-                id,
-                new DependenciaBacklogInput(
-                        request.idPredecessora(), request.idSucessora(), request.tipo(), request.obrigatoria()));
-        return ResponseEntity.created(URI.create("/api/devflow/projetos/%s/dependencias/%s".formatted(id, output.id())))
-                .body(DependenciaBacklogResponse.from(output));
-    }
-
-    @GetMapping("/{id}/dependencias")
-    public ResponseEntity<List<DependenciaBacklogResponse>> listarDependencias(@PathVariable UUID id) {
-        return ResponseEntity.ok(service.listarDependencias(id).stream()
-                .map(DependenciaBacklogResponse::from)
-                .toList());
-    }
-
-    @PostMapping("/{id}/analise-atraso")
-    public ResponseEntity<ReprogramacaoSprintResponse> analisarAtraso(
-            @PathVariable UUID id, @RequestBody @Valid AtrasoSprintRequest request) {
-        PlanoReprogramacao plano = verificadorAtrasos.analisarAtraso(
-                id, new AtrasoSprintInput(request.itemId(), request.motivo(), request.diasAtraso()));
-        return ResponseEntity.ok(ReprogramacaoSprintResponse.from(plano));
-    }
-
-    @PostMapping("/{id}/aplicar-adiantamento")
-    public ResponseEntity<List<UserStoryResponse>> aplicarAdiantamento(
-            @PathVariable UUID id, @RequestBody @Valid AplicarAdiantamentoRequest request) {
-        verificadorAtrasos.aplicarAdiantamento(id, request.itemAtrasadoId(), request.itemAdiantadoId());
-        return ResponseEntity.ok(
-                service.listarItens(id).stream().map(UserStoryResponse::from).toList());
+    public ResponseEntity<UserStoryResponse> buscarItemPorId(@PathVariable UUID id, @PathVariable UUID itemId) {
+        return ResponseEntity.ok(UserStoryResponse.from(service.buscarItemPorId(id, itemId)));
     }
 }

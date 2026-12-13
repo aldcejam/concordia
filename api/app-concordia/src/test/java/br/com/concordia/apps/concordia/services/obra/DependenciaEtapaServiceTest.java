@@ -197,11 +197,11 @@ class DependenciaEtapaServiceTest {
     @Test
     void recusaMedicaoDeEtapaBloqueada() {
         vincular(fundacao, estrutura, TipoDependencia.FI);
-        MedicaoInput medicao = new MedicaoInput(new BigDecimal("30"), BigDecimal.ONE, null, null, null);
+        MedicaoInput medicao = new MedicaoInput(new BigDecimal("30"), new BigDecimal("0.3"), null, null, null);
 
         assertThatThrownBy(() -> gerenciadorMedicoes.registrarMedicao(ID_OBRA, estrutura.getId(), medicao))
                 .isInstanceOf(ConflitoException.class)
-                .hasMessageStartingWith("Atividade bloqueada: aguarda 2.1.");
+                .hasMessageContaining("os serviços 2.1 precisam terminar antes");
     }
 
     @Test

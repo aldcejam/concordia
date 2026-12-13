@@ -51,8 +51,8 @@ public class EmpresaController {
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<EmpresaResponse> consultar(@PathVariable @Valid UUID id) {
-        return ResponseEntity.ok(mapper.toResponseDto(service.consultar(id)));
+    public ResponseEntity<EmpresaResponse> buscarPorId(@PathVariable @Valid UUID id) {
+        return ResponseEntity.ok(mapper.toResponseDto(service.buscarPorId(id)));
     }
 
     @PutMapping("/{id}")

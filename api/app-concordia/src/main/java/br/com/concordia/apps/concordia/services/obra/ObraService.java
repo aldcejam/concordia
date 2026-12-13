@@ -100,7 +100,7 @@ public class ObraService {
     }
 
     @Transactional(readOnly = true)
-    public ObraOutput consultar(UUID id) {
+    public ObraOutput buscarPorId(UUID id) {
         ProjetoObra obra = obraRepository
                 .findById(id)
                 .orElseThrow(() -> new EntityNotFoundException("Obra com ID %s não foi encontrada".formatted(id)));
@@ -200,7 +200,7 @@ public class ObraService {
     }
 
     @Transactional(readOnly = true)
-    public EtapaOutput consultarEtapa(UUID obraId, UUID etapaId) {
+    public EtapaOutput buscarEtapaPorId(UUID obraId, UUID etapaId) {
         ProjetoObra obra = obterObra(obraId);
         AtividadeObra item = obra.getItensSinapi().stream()
                 .filter(eap -> eap.getId().equals(etapaId))
@@ -210,10 +210,6 @@ public class ObraService {
         return toEtapaOutput(item, contexto(obra));
     }
 
-    /**
-     * O {@link LeitorArquivoImportacao} escolhe o parser pela extensão; aqui cada tipo de conteúdo vira o seu builder.
-     * O {@code switch} é exaustivo sobre o tipo selado {@code ConteudoImportacao}: o restante da importação é igual.
-     */
     private ImportacaoObraBuilder builder(ArquivoImportacao arquivo, DadosObraImportacao dados, Empresa empresa) {
         return switch (leitor.ler(arquivo)) {
             case PlanilhaOrcamento planilha -> new PlanilhaSinapiBuilder(planilha, dados, empresa);

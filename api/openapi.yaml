@@ -8,6 +8,8 @@ tags:
   - name: Health
   - name: DevFlow
     description: Segunda aplicação do ChronosFramework (backlog e sprints de software)
+  - name: ThesisFlow
+    description: Terceira aplicação do ChronosFramework (TCC, dissertações e pesquisa)
 paths:
   /api/health:
     get:
@@ -433,7 +435,7 @@ paths:
               $ref: '#/components/schemas/ProjetoSoftwareRequest'
         required: true
       responses:
-        '200':
+        '201':
           description: OK
           content:
             application/json:
@@ -478,7 +480,7 @@ paths:
               $ref: '#/components/schemas/UserStoryRequest'
         required: true
       responses:
-        '200':
+        '201':
           description: OK
           content:
             application/json:
@@ -554,7 +556,7 @@ paths:
               $ref: '#/components/schemas/EpicoRequest'
         required: true
       responses:
-        '200':
+        '201':
           description: OK
           content:
             application/json:
@@ -599,7 +601,7 @@ paths:
               $ref: '#/components/schemas/DependenciaBacklogRequest'
         required: true
       responses:
-        '200':
+        '201':
           description: OK
           content:
             application/json:
@@ -669,7 +671,7 @@ paths:
               $ref: '#/components/schemas/BacklogImportacaoRequest'
         required: true
       responses:
-        '200':
+        '201':
           description: OK
           content:
             application/json:
@@ -710,7 +712,7 @@ paths:
     get:
       tags:
       - DevFlow
-      operationId: consultar_4
+      operationId: buscarPorId_4
       parameters:
       - name: id
         in: path
@@ -729,7 +731,7 @@ paths:
     get:
       tags:
       - DevFlow
-      operationId: consultarItem
+      operationId: buscarItemPorId
       parameters:
       - name: id
         in: path
@@ -750,6 +752,366 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserStoryResponse'
+  /api/thesisflow/projetos:
+    get:
+      tags:
+      - ThesisFlow
+      operationId: listar
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ProjetoPesquisaResponse'
+    post:
+      tags:
+      - ThesisFlow
+      operationId: criar
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProjetoPesquisaRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjetoPesquisaResponse'
+  /api/thesisflow/projetos/{id}/dependencias:
+    get:
+      tags:
+      - ThesisFlow
+      operationId: listarDependencias
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/DependenciaPesquisaResponse'
+    post:
+      tags:
+      - ThesisFlow
+      operationId: criarDependencia
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/DependenciaPesquisaRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DependenciaPesquisaResponse'
+  /api/thesisflow/projetos/{id}/capitulos:
+    get:
+      tags:
+      - ThesisFlow
+      operationId: listarCapitulos
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CapituloPesquisaResponse'
+    post:
+      tags:
+      - ThesisFlow
+      operationId: criarCapitulo
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CapituloPesquisaRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapituloPesquisaResponse'
+  /api/thesisflow/projetos/{id}/capitulos/{capituloId}/apontamentos:
+    post:
+      tags:
+      - ThesisFlow
+      operationId: apontarAvanco
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: capituloId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApontamentoPesquisaRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapituloPesquisaResponse'
+  /api/thesisflow/projetos/{id}/blocos:
+    get:
+      tags:
+      - ThesisFlow
+      operationId: listarBlocos
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BlocoPesquisaResponse'
+    post:
+      tags:
+      - ThesisFlow
+      operationId: criarBloco
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/BlocoPesquisaRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BlocoPesquisaResponse'
+  /api/thesisflow/projetos/{id}/aplicar-adiantamento:
+    post:
+      tags:
+      - ThesisFlow
+      operationId: aplicarAdiantamento
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AplicarAdiantamentoTccRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/CapituloPesquisaResponse'
+  /api/thesisflow/projetos/{id}/analise-atraso:
+    post:
+      tags:
+      - ThesisFlow
+      operationId: analisarAtraso
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AtrasoPesquisaRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReprogramacaoTccResponse'
+  /api/thesisflow/projetos/importacoes/markdown:
+    post:
+      tags:
+      - ThesisFlow
+      operationId: importarMarkdown
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SumarioMarkdownImportacaoRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportacaoTccResponse'
+  /api/thesisflow/projetos/importacoes/json:
+    post:
+      tags:
+      - ThesisFlow
+      operationId: importarJson
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/EstruturaTccJsonImportacaoRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ImportacaoTccResponse'
+  /api/thesisflow/projetos/{id}/capitulos/{capituloId}/validacao:
+    patch:
+      tags:
+      - ThesisFlow
+      operationId: validarPaginas
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: capituloId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ValidacaoOrientadorRequest'
+        required: true
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapituloPesquisaResponse'
+  /api/thesisflow/projetos/{id}:
+    get:
+      tags:
+      - ThesisFlow
+      operationId: buscarPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ProjetoPesquisaResponse'
+  /api/thesisflow/projetos/{id}/capitulos/{capituloId}:
+    get:
+      tags:
+      - ThesisFlow
+      operationId: buscarCapituloPorId
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      - name: capituloId
+        in: path
+        required: true
+        schema:
+          type: string
+          format: uuid
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CapituloPesquisaResponse'
 components:
   schemas:
     HealthResponse:
@@ -1606,3 +1968,436 @@ components:
           type: array
           items:
             type: string
+    ProjetoPesquisaRequest:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+        autor:
+          type: string
+        orientador:
+          type: string
+          minLength: 1
+        programa:
+          type: string
+      required:
+      - orientador
+      - titulo
+    ProjetoPesquisaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        status:
+          type: string
+          enum:
+          - EM_ANDAMENTO
+          - CONCLUIDA
+          - CANCELADA
+          - EM_PLANEJAMENTO
+          - PAUSADA
+        autor:
+          type: string
+        orientador:
+          type: string
+        programa:
+          type: string
+        totalSecoes:
+          type: integer
+          format: int32
+        totalMetaPaginas:
+          type: number
+        totalPaginasValidadas:
+          type: number
+        progresso:
+          type: number
+    DependenciaPesquisaRequest:
+      type: object
+      properties:
+        idPredecessora:
+          type: string
+          format: uuid
+        idSucessora:
+          type: string
+          format: uuid
+        tipo:
+          type: string
+          enum:
+          - FI
+          - II
+          - FF
+        obrigatoria:
+          type: boolean
+      required:
+      - idPredecessora
+      - idSucessora
+    DependenciaPesquisaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        idPredecessora:
+          type: string
+          format: uuid
+        predecessora:
+          type: string
+        idSucessora:
+          type: string
+          format: uuid
+        sucessora:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - FI
+          - II
+          - FF
+        obrigatoria:
+          type: boolean
+    CapituloPesquisaRequest:
+      type: object
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        titulo:
+          type: string
+          minLength: 1
+        descricao:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - TEXTUAL
+          - EMPIRICA
+          - FORMATACAO
+        natureza:
+          type: string
+          enum:
+          - FUNDAMENTACAO
+          - SLR
+          - TEXTO_GERAL
+          - COLETA_CAMPO
+          - BENCHMARK_CLUSTER
+          - ANALISE_RESULTADOS
+          - ABNT_BIBTEX
+        metaQuantidade:
+          type: number
+          minimum: 0
+        unidadeMedida:
+          type: string
+        pesoEstimado:
+          type: number
+          minimum: 0
+        requerComiteEtica:
+          type: boolean
+        requerCluster:
+          type: boolean
+        inicio:
+          type: string
+          format: date-time
+        prazoEsperadoDias:
+          type: integer
+          format: int32
+          minimum: 0
+        idBloco:
+          type: string
+          format: uuid
+        posicao:
+          type: number
+          format: double
+          minimum: 0
+      required:
+      - codigo
+      - metaQuantidade
+      - titulo
+    CapituloPesquisaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        titulo:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - TEXTUAL
+          - EMPIRICA
+          - FORMATACAO
+        natureza:
+          type: string
+          enum:
+          - FUNDAMENTACAO
+          - SLR
+          - TEXTO_GERAL
+          - COLETA_CAMPO
+          - BENCHMARK_CLUSTER
+          - ANALISE_RESULTADOS
+          - ABNT_BIBTEX
+        idBloco:
+          type: string
+          format: uuid
+        metaQuantidade:
+          type: number
+        unidadeMedida:
+          type: string
+        pesoEstimado:
+          type: number
+        requerComiteEtica:
+          type: boolean
+        requerCluster:
+          type: boolean
+        medidaEmPaginas:
+          type: boolean
+        quantidadeExecutada:
+          type: number
+        paginasValidadas:
+          type: number
+        percentualAtual:
+          type: number
+        peso:
+          type: number
+        bloqueada:
+          type: boolean
+        bloqueadaPor:
+          type: array
+          items:
+            type: string
+    ApontamentoPesquisaRequest:
+      type: object
+      properties:
+        quantidadeExecutada:
+          type: number
+          minimum: 0.0
+        observacao:
+          type: string
+        motivoAtraso:
+          type: string
+        diasAtraso:
+          type: integer
+          format: int32
+          minimum: 0
+      required:
+      - quantidadeExecutada
+    BlocoPesquisaRequest:
+      type: object
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        nome:
+          type: string
+          minLength: 1
+        ementa:
+          type: string
+        posicao:
+          type: number
+          format: double
+          minimum: 0
+      required:
+      - codigo
+      - nome
+    BlocoPesquisaResponse:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        nome:
+          type: string
+        ementa:
+          type: string
+        progressoConsolidado:
+          type: number
+    AplicarAdiantamentoTccRequest:
+      type: object
+      properties:
+        capituloAtrasadoId:
+          type: string
+          format: uuid
+        capituloAdiantadoId:
+          type: string
+          format: uuid
+      required:
+      - capituloAdiantadoId
+      - capituloAtrasadoId
+    AtrasoPesquisaRequest:
+      type: object
+      properties:
+        capituloId:
+          type: string
+          format: uuid
+        motivo:
+          type: string
+          minLength: 1
+        diasAtraso:
+          type: integer
+          format: int32
+          minimum: 0
+      required:
+      - motivo
+    ReprogramacaoTccResponse:
+      type: object
+      properties:
+        capituloAtrasadoId:
+          type: string
+          format: uuid
+        capituloAtrasadoCodigo:
+          type: string
+        capituloAtrasadoTitulo:
+          type: string
+        motivo:
+          type: string
+        diasAtraso:
+          type: integer
+          format: int32
+        parecer:
+          type: string
+        sugestoes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ReprogramacaoTccResponseSugestaoCapituloResponse'
+    ReprogramacaoTccResponseSugestaoCapituloResponse:
+      type: object
+      properties:
+        capituloId:
+          type: string
+          format: uuid
+        codigo:
+          type: string
+        titulo:
+          type: string
+        justificativa:
+          type: string
+    SumarioMarkdownImportacaoRequest:
+      type: object
+      properties:
+        conteudo:
+          type: string
+          minLength: 1
+      required:
+      - conteudo
+    ImportacaoTccResponse:
+      type: object
+      properties:
+        projetoId:
+          type: string
+          format: uuid
+        titulo:
+          type: string
+        blocos:
+          type: integer
+          format: int32
+        secoes:
+          type: integer
+          format: int32
+        dependencias:
+          type: integer
+          format: int32
+    EstruturaTccJsonImportacaoRequest:
+      type: object
+      properties:
+        titulo:
+          type: string
+          minLength: 1
+        autor:
+          type: string
+        orientador:
+          type: string
+          minLength: 1
+        programa:
+          type: string
+        blocos:
+          type: array
+          items:
+            $ref: '#/components/schemas/EstruturaTccJsonImportacaoRequestBlocoJson'
+          minItems: 1
+      required:
+      - blocos
+      - orientador
+      - titulo
+    EstruturaTccJsonImportacaoRequestBlocoJson:
+      type: object
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        nome:
+          type: string
+          minLength: 1
+        ementa:
+          type: string
+        secoes:
+          type: array
+          items:
+            $ref: '#/components/schemas/EstruturaTccJsonImportacaoRequestSecaoJson'
+      required:
+      - codigo
+      - nome
+    EstruturaTccJsonImportacaoRequestSecaoJson:
+      type: object
+      properties:
+        codigo:
+          type: string
+          minLength: 1
+        titulo:
+          type: string
+          minLength: 1
+        descricao:
+          type: string
+        tipo:
+          type: string
+          enum:
+          - TEXTUAL
+          - EMPIRICA
+          - FORMATACAO
+        natureza:
+          type: string
+          enum:
+          - FUNDAMENTACAO
+          - SLR
+          - TEXTO_GERAL
+          - COLETA_CAMPO
+          - BENCHMARK_CLUSTER
+          - ANALISE_RESULTADOS
+          - ABNT_BIBTEX
+        meta:
+          type: number
+          minimum: 0
+        unidade:
+          type: string
+        peso:
+          type: number
+          minimum: 0
+        comite:
+          type: boolean
+        cluster:
+          type: boolean
+        dependeDe:
+          type: array
+          items:
+            type: string
+      required:
+      - codigo
+      - meta
+      - titulo
+    ValidacaoOrientadorRequest:
+      type: object
+      properties:
+        paginasValidadas:
+          type: number
+          minimum: 0.0
+        observacao:
+          type: string
+      required:
+      - paginasValidadas

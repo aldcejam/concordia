@@ -19,7 +19,10 @@ class ArquiteturaAplicacoesTest {
             "chronos-framework",
             new RegraIsolamento(
                     Path.of("..", "chronos-framework", "src", "main", "java", "br", "com", "chronos"),
-                    List.of("br.com.concordia.apps.concordia.", "br.com.concordia.apps.devflow.")),
+                    List.of(
+                            "br.com.concordia.apps.concordia.",
+                            "br.com.concordia.apps.devflow.",
+                            "br.com.concordia.apps.thesisflow.")),
             "app-concordia",
             new RegraIsolamento(
                     Path.of(
@@ -33,15 +36,32 @@ class ArquiteturaAplicacoesTest {
                             "concordia",
                             "apps",
                             "concordia"),
-                    List.of("br.com.concordia.apps.devflow.")),
+                    List.of("br.com.concordia.apps.devflow.", "br.com.concordia.apps.thesisflow.")),
             "app-devflow",
             new RegraIsolamento(
                     Path.of("..", "app-devflow", "src", "main", "java", "br", "com", "concordia", "apps", "devflow"),
-                    List.of("br.com.concordia.apps.concordia.")),
+                    List.of("br.com.concordia.apps.concordia.", "br.com.concordia.apps.thesisflow.")),
+            "app-thesisflow",
+            new RegraIsolamento(
+                    Path.of(
+                            "..",
+                            "app-thesisflow",
+                            "src",
+                            "main",
+                            "java",
+                            "br",
+                            "com",
+                            "concordia",
+                            "apps",
+                            "thesisflow"),
+                    List.of("br.com.concordia.apps.concordia.", "br.com.concordia.apps.devflow.")),
             "api-runtime/shared",
             new RegraIsolamento(
                     Path.of("src", "main", "java", "br", "com", "concordia", "shared"),
-                    List.of("br.com.concordia.apps.concordia.", "br.com.concordia.apps.devflow.")));
+                    List.of(
+                            "br.com.concordia.apps.concordia.",
+                            "br.com.concordia.apps.devflow.",
+                            "br.com.concordia.apps.thesisflow.")));
 
     @Test
     void cadaAplicacaoDependeApenasDoFramework() throws IOException {
