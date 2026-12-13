@@ -15,6 +15,8 @@ import { ImportErrorReport } from '@/components/molecules/ImportErrorReport/Impo
 import { ImportSummaryStats } from '@/components/molecules/ImportSummaryStats/ImportSummaryStats';
 import { StepIndicator } from '@/components/molecules/StepIndicator/StepIndicator';
 import { AppPageHeader } from '@/components/organisms/AppPageHeader/AppPageHeader';
+import { VerExemploArquivo } from '@/components/organisms/ExemploArquivoModal/ExemploArquivoModal';
+import { EXEMPLO_EAP_CSV, EXEMPLO_PLANILHA_SINTETICA, type ExemploArquivo } from '@/exemplos/exemplosImportacao';
 import { ImportPreviewPanel } from '@/components/organisms/ImportPreviewPanel/ImportPreviewPanel';
 import { BlueprintLayout } from '@/components/templates/BlueprintLayout/BlueprintLayout';
 import { ensureOk, problemErrors, problemMessage } from '@/services/apiProblem';
@@ -83,6 +85,16 @@ export const ImportarObraPage: React.FC = () => {
     importacao.reset();
   };
 
+  const usarExemplo = async (exemplo: ExemploArquivo) => {
+    const { nome, tipoMime, url } = exemplo.arquivo;
+    const conteudo = url
+      ? await (await fetch(url)).blob()
+      : exemplo.conteudo.tipo === 'texto'
+        ? exemplo.conteudo.texto
+        : '';
+    selecionar(new File([conteudo], nome, { type: tipoMime }));
+  };
+
   const confirmar = (event: React.FormEvent) => {
     event.preventDefault();
     if (file && descricao.trim()) importacao.mutate(file);
@@ -110,6 +122,12 @@ export const ImportarObraPage: React.FC = () => {
             <h2 id="upload-title" className="flex items-center gap-2 text-sm font-extrabold uppercase tracking-widest text-muted-foreground">
               <FileUp className="size-4" aria-hidden /> 1. Planilha orçamentária
             </h2>
+            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-dashed border-border bg-muted/30 px-4 py-3">
+              <p className="text-xs text-muted-foreground">
+                Não sabe como montar a planilha? Veja um orçamento completo, coluna a coluna.
+              </p>
+              <VerExemploArquivo exemplos={[EXEMPLO_PLANILHA_SINTETICA, EXEMPLO_EAP_CSV]} onUsar={usarExemplo} />
+            </div>
             <FileDropzone
               accept={ACCEPT}
               file={file}

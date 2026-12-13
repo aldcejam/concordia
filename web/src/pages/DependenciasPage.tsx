@@ -8,7 +8,7 @@ import {
   removerDependencia,
   useListarDependencias,
 } from '@/api/generated/dependências/dependências';
-import { getListarEtapasQueryKey, useConsultar, useListarEtapas } from '@/api/generated/obras/obras';
+import { getListarEtapasQueryKey, useBuscarObraPorId, useListarEtapas } from '@/api/generated/obras/obras';
 import { InlineAlert } from '@/components/atoms/InlineAlert/InlineAlert';
 import { TactileButton } from '@/components/atoms/TactileButton/TactileButton';
 import { AppPageHeader } from '@/components/organisms/AppPageHeader/AppPageHeader';
@@ -31,7 +31,7 @@ export const DependenciasPage: React.FC = () => {
   const [erroVinculo, setErroVinculo] = useState<string | null>(null);
   const [sucesso, setSucesso] = useState<string | null>(null);
 
-  const obraQuery = useConsultar(obraId, { query: { enabled: Boolean(obraId) } });
+  const obraQuery = useBuscarObraPorId(obraId, { query: { enabled: Boolean(obraId) } });
   const etapasQuery = useListarEtapas(obraId, { query: { enabled: Boolean(obraId) } });
   const dependenciasQuery = useListarDependencias(obraId, { query: { enabled: Boolean(obraId) } });
 

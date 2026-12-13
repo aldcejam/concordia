@@ -1,5 +1,6 @@
 import React from 'react';
-import { ArrowLeft, HardHat } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
+import { IconeAplicacao } from '@/aplicacoes/aplicacaoAtual';
 import { cn } from '@/utils/cn';
 
 export interface AppPageHeaderStat {
@@ -16,6 +17,7 @@ export interface AppPageHeaderProps {
   backLabel?: string;
   actions?: React.ReactNode;
   stats?: AppPageHeaderStat[];
+  icon?: React.ReactNode;
   className?: string;
 }
 
@@ -28,6 +30,7 @@ export const AppPageHeader: React.FC<AppPageHeaderProps> = ({
   backLabel = 'Voltar',
   actions,
   stats,
+  icon,
   className,
 }) => (
   <header className={cn('relative z-header border-b border-border bg-primary-deep text-white shadow-md', className)}>
@@ -44,7 +47,7 @@ export const AppPageHeader: React.FC<AppPageHeaderProps> = ({
       )}
       <div className="flex flex-wrap items-start gap-4">
         <span className="rounded-lg bg-white/10 p-2">
-          <HardHat className="size-8 text-white" aria-hidden />
+          {icon ?? <IconeAplicacao className="size-8 text-white" aria-hidden />}
         </span>
         <div className="min-w-0 flex-1">
           {eyebrow && <p className="text-[10px] font-extrabold uppercase tracking-widest text-white/70">{eyebrow}</p>}

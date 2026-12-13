@@ -1,5 +1,6 @@
 import React from 'react';
-import { HardHat, BookOpen } from 'lucide-react';
+import { BookOpen } from 'lucide-react';
+import { IconeAplicacao } from '@/aplicacoes/aplicacaoAtual';
 import { ProgressBarWithMetrics } from '@/components/molecules/ProgressBarWithMetrics';
 import { TactileButton } from '@/components/atoms/TactileButton';
 
@@ -50,7 +51,7 @@ export const TimelineHeader: React.FC<TimelineHeaderProps> = ({
         <div className="min-w-0 lg:min-w-64">
           <div className="flex items-center gap-2">
             <div className="grid size-9 shrink-0 place-items-center rounded-md bg-primary text-primary-foreground shadow-tactile select-none">
-              <HardHat className="size-5" />
+              <IconeAplicacao className="size-5" aria-hidden />
             </div>
             <div className="min-w-0">
               <p className="truncate text-sm font-extrabold sm:text-base text-foreground">

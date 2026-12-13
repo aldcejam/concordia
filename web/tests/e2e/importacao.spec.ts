@@ -112,6 +112,35 @@ test('UC01: valida a planilha, mostra o resumo e importa a obra', async ({ page 
   await expect(page).toHaveURL(/\/obras\/obra-nova\/dependencias$/);
 });
 
+test('UC01: o exemplo da planilha abre num modal, baixa o .xlsx e pode ser usado na importação', async ({ page }) => {
+  let enviado = '';
+  await page.route('**/api/obras/importacoes/pre-visualizacao', (route) => {
+    enviado = route.request().postDataBuffer()?.toString('latin1') ?? '';
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(resumoValido) });
+  });
+
+  await page.goto('/obras/nova');
+  await page.getByRole('button', { name: 'Ver exemplo do arquivo' }).click();
+  const modal = page.getByRole('dialog', { name: 'Planilha sintética (.xlsx)' });
+  await expect(modal).toBeVisible();
+  await expect(modal.getByRole('table')).toContainText('Tapume com telha metálica');
+  await expect(modal).toContainText('Residencial Exemplo — Bloco A');
+
+  const download = page.waitForEvent('download');
+  await modal.getByRole('button', { name: 'Baixar .xlsx' }).click();
+  expect((await download).suggestedFilename()).toBe('orcamento-sintetico-exemplo.xlsx');
+
+  await modal.getByRole('tab', { name: 'EAP em CSV' }).click();
+  await expect(page.getByRole('dialog', { name: 'EAP em CSV' })).toContainText('item;codigo;descricao;unidade;quantidade');
+  await page.getByRole('tab', { name: 'Planilha sintética (.xlsx)' }).click();
+  await page.getByRole('button', { name: 'Usar este exemplo' }).click();
+
+  await expect(page.getByRole('dialog')).toHaveCount(0);
+  await expect(page.getByText('Planilha válida')).toBeVisible();
+  expect(enviado).toContain('filename="orcamento-sintetico-exemplo.xlsx"');
+  expect(enviado).toContain('PK');
+});
+
 test('UC01 (3a): exibe o relatório de erros quando a planilha é inválida', async ({ page }) => {
   await page.route('**/api/obras/importacoes/pre-visualizacao', (route) =>
     route.fulfill({

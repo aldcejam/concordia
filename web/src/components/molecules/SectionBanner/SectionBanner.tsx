@@ -16,8 +16,23 @@ export interface SectionBannerProps {
     criticalAlerts: number;
   };
   onMemorialClick?: () => void;
+  statLabels?: SectionBannerStatLabels;
   className?: string;
 }
+
+export interface SectionBannerStatLabels {
+  total: string;
+  completed: string;
+  criticalSingular: string;
+  criticalPlural: string;
+}
+
+const DEFAULT_STAT_LABELS: SectionBannerStatLabels = {
+  total: 'SERVIÇOS',
+  completed: 'CONCLUÍDOS',
+  criticalSingular: 'ALERTA CRÍTICO',
+  criticalPlural: 'ALERTAS CRÍTICOS',
+};
 
 export const SectionBanner: React.FC<SectionBannerProps> = ({
   banner,
@@ -27,6 +42,7 @@ export const SectionBanner: React.FC<SectionBannerProps> = ({
   subtitle,
   stats,
   onMemorialClick,
+  statLabels = DEFAULT_STAT_LABELS,
   className = '',
 }) => {
   const resolvedTag = banner?.tag ?? tag ?? '';
@@ -78,18 +94,18 @@ export const SectionBanner: React.FC<SectionBannerProps> = ({
       <div className="grid grid-cols-3 divide-x divide-primary-foreground/15 border-t border-primary-foreground/15 bg-primary-deep/50 px-5 py-3 text-center">
         <MetricChip
           variant="header-strip"
-          label={`${resolvedStats.totalServices} SERVIÇOS`}
+          label={`${resolvedStats.totalServices} ${statLabels.total}`}
           className="justify-center"
         />
         <MetricChip
           variant="header-strip"
-          label={`${resolvedStats.completedServices} CONCLUÍDOS`}
+          label={`${resolvedStats.completedServices} ${statLabels.completed}`}
           className="justify-center"
         />
         <MetricChip
           variant="header-strip"
           label={`${resolvedStats.criticalAlerts} ${
-            resolvedStats.criticalAlerts === 1 ? 'ALERTA CRÍTICO' : 'ALERTAS CRÍTICOS'
+            resolvedStats.criticalAlerts === 1 ? statLabels.criticalSingular : statLabels.criticalPlural
           }`}
           className="justify-center text-amber-300"
         />

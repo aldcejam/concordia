@@ -21,6 +21,13 @@ SUITES=(
   "src/tests/m2_empirical_challenge.test.tsx"
   "src/tests/ImportacaoPlanilha.component.test.tsx"
   "src/tests/Dependencias.component.test.tsx"
+  "src/tests/BacklogItemDrawer.component.test.tsx"
+  "src/tests/SprintTrail.component.test.tsx"
+  "src/tests/BacklogImport.component.test.tsx"
+  "src/tests/SecaoPesquisaDrawer.component.test.tsx"
+  "src/tests/ResearchTrail.component.test.tsx"
+  "src/tests/TccImport.component.test.tsx"
+  "src/tests/ExemploArquivo.component.test.tsx"
 )
 
 TOTAL_SUITES=${#SUITES[@]}

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { AlertTriangle, Bot, CheckCircle2, Loader2, Sparkles, X, Info } from 'lucide-react';
 import { api } from '@/services/api';
+import { problemMessage } from '@/services/apiProblem';
 
 export interface SugestaoItem {
   etapaId: string;
@@ -19,6 +20,22 @@ export interface AnaliseAtrasoResult {
   sugestoes: SugestaoItem[];
 }
 
+export interface SugestaoAtrasoTextos {
+  titulo: string;
+  entidade: string;
+  secaoOpcoes: string;
+  acaoAdiantar: string;
+  motivoInicial: string;
+}
+
+const TEXTOS_OBRA: SugestaoAtrasoTextos = {
+  titulo: 'Reprogramação de etapas',
+  entidade: 'Etapa',
+  secaoOpcoes: 'Opções de Etapas para Adiantamento',
+  acaoAdiantar: 'Adiantar esta Etapa',
+  motivoInicial: 'Atraso no fornecimento de insumos e condições climáticas adversas',
+};
+
 export interface SugestaoAtrasoModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -30,6 +47,8 @@ export interface SugestaoAtrasoModalProps {
   obraId: string;
   onSuccess?: (resultado: AnaliseAtrasoResult) => void;
   onEscolherEtapa?: (sugestao: SugestaoItem, resultado: AnaliseAtrasoResult) => void;
+  analisar?: (entrada: { id: string; motivo: string; diasAtraso: number }) => Promise<AnaliseAtrasoResult>;
+  textos?: Partial<SugestaoAtrasoTextos>;
 }
 
 export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
@@ -39,8 +58,11 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
   obraId,
   onSuccess,
   onEscolherEtapa,
+  analisar,
+  textos,
 }) => {
-  const [motivo, setMotivo] = useState('Atraso no fornecimento de insumos e condições climáticas adversas');
+  const t = { ...TEXTOS_OBRA, ...textos };
+  const [motivo, setMotivo] = useState(t.motivoInicial);
   const [diasAtraso, setDiasAtraso] = useState<number>(5);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -59,15 +81,17 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
     setError(null);
 
     try {
-      const data = await api.post<AnaliseAtrasoResult>(`/obras/${obraId}/analise-atraso`, {
-        etapaId: etapa.id,
-        motivo,
-        diasAtraso,
-      });
+      const data = analisar
+        ? await analisar({ id: etapa.id, motivo, diasAtraso })
+        : await api.post<AnaliseAtrasoResult>(`/obras/${obraId}/analise-atraso`, {
+            etapaId: etapa.id,
+            motivo,
+            diasAtraso,
+          });
       setResultado(data);
       onSuccess?.(data);
     } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Falha ao consultar sugestões de adiantamento';
+      const msg = problemMessage(err, 'Falha ao consultar sugestões de adiantamento');
       setError(msg);
     } finally {
       setIsLoading(false);
@@ -96,14 +120,14 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 id="modal-title" className="text-lg font-extrabold text-foreground">
-                  Reprogramação de etapas
+                  {t.titulo}
                 </h3>
                 <span className="inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full bg-gold/15 text-gold-dark border border-gold/30">
                   <Sparkles className="size-3" /> Análise do cronograma
                 </span>
               </div>
               <p className="text-xs text-muted-foreground mt-0.5">
-                Etapa: <strong className="text-foreground">{etapa.codigoEap ? `${etapa.codigoEap} • ` : ''}{etapa.nome}</strong>
+                {t.entidade}: <strong className="text-foreground">{etapa.codigoEap ? `${etapa.codigoEap} • ` : ''}{etapa.nome}</strong>
               </p>
             </div>
           </div>
@@ -125,7 +149,7 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
             <div className="bg-warning/10 border border-warning/30 rounded-xl p-4 flex items-start gap-3 text-warning-dark">
               <AlertTriangle className="size-5 shrink-0 text-warning mt-0.5" />
               <div className="text-xs leading-relaxed text-foreground">
-                <strong className="block font-bold mb-1 text-warning">Indicar Atraso na Etapa:</strong>{' '}
+                <strong className="block font-bold mb-1 text-warning">Indicar Atraso {t.entidade === 'Etapa' ? 'na Etapa' : `no ${t.entidade}`}:</strong>{' '}
                 Informe os detalhes do atraso ocorrido. O sistema analisará o cronograma e as dependências cadastradas
                 para sugerir candidatas ao adiantamento ou à execução em paralelo.
               </div>
@@ -233,7 +257,7 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h4 className="text-xs font-extrabold uppercase tracking-wider text-foreground">
-                  Opções de Etapas para Adiantamento ({resultado.sugestoes.length})
+                  {t.secaoOpcoes} ({resultado.sugestoes.length})
                 </h4>
                 <span className="text-[10px] text-muted-foreground">Sugestões do Concordia</span>
               </div>
@@ -284,7 +308,7 @@ export const SugestaoAtrasoModal: React.FC<SugestaoAtrasoModalProps> = ({
                           title={`Adiantar ${sugestao.nome} para logo após a etapa atrasada`}
                         >
                           <Sparkles className="size-3.5" />
-                          Adiantar esta Etapa
+                          {t.acaoAdiantar}
                         </button>
                       </div>
                     </div>

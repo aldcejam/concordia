@@ -16,7 +16,9 @@
     "domscribe": "domscribe",
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build",
-    "generate:api": "orval --config orval.config.ts"
+    "generate:api": "orval --config orval.config.ts --project concordia",
+    "generate:api:devflow": "orval --config orval.config.ts --project devflow",
+    "generate:api:thesisflow": "orval --config orval.config.ts --project thesisflow"
   },
   "dependencies": {
     "@tanstack/react-query": "^5.62.8",

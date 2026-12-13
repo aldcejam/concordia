@@ -8,6 +8,7 @@ export interface DependencyTableProps {
   onRemove?: (id: string) => void;
   onSelectEtapa?: (etapaId: string) => void;
   removingId?: string | null;
+  emptyState?: { title: string; description: string };
   className?: string;
 }
 
@@ -17,16 +18,18 @@ export const DependencyTable: React.FC<DependencyTableProps> = ({
   onRemove,
   onSelectEtapa,
   removingId = null,
+  emptyState = {
+    title: 'Nenhuma dependência configurada',
+    description: 'Selecione uma etapa e vincule suas predecessoras para refinar o caminho crítico.',
+  },
   className,
 }) => {
   if (dependencias.length === 0) {
     return (
       <div className={cn('rounded-2xl border border-dashed border-border bg-card/70 p-8 text-center', className)}>
         <Network className="mx-auto size-8 text-muted-foreground" aria-hidden />
-        <p className="mt-2 font-bold text-foreground">Nenhuma dependência configurada</p>
-        <p className="text-sm text-muted-foreground">
-          Selecione uma etapa e vincule suas predecessoras para refinar o caminho crítico.
-        </p>
+        <p className="mt-2 font-bold text-foreground">{emptyState.title}</p>
+        <p className="text-sm text-muted-foreground">{emptyState.description}</p>
       </div>
     );
   }

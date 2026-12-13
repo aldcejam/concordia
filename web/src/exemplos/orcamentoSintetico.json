@@ -1,0 +1,18 @@
+{
+  "arquivo": "orcamento-sintetico-exemplo.xlsx",
+  "obra": "Residencial Exemplo — Bloco A",
+  "bdi": "25%",
+  "colunas": ["Item", "Código", "Banco", "Descrição", "Und", "Quant.", "Valor Unit.", "Total"],
+  "linhas": [
+    ["1", "", "", "SERVIÇOS PRELIMINARES", "", null, null, null],
+    ["1.1", "98459", "SINAPI", "Tapume com telha metálica", "m²", 120, 98.4, 11808],
+    ["1.2", "93584", "SINAPI", "Depósito em canteiro de obra", "m²", 18, 1150.32, 20705.76],
+    ["2", "", "", "FUNDAÇÕES", "", null, null, null],
+    ["2.1", "96523", "SINAPI", "Escavação manual para bloco de coroamento", "m³", 32.5, 112.85, 3667.63],
+    ["2.2", "96619", "SINAPI", "Lastro de concreto magro", "m²", 48, 39.9, 1915.2],
+    ["2.3", "94965", "SINAPI", "Concreto fck 25 MPa, preparo mecânico", "m³", 22, 520.15, 11443.3],
+    ["3", "", "", "ESTRUTURA", "", null, null, null],
+    ["3.1", "92775", "SINAPI", "Armação de pilar com aço CA-50 de 10 mm", "kg", 1450, 14.27, 20691.5],
+    ["3.2", "92873", "SINAPI", "Lançamento de concreto em pilares e vigas", "m³", 36, 158.6, 5709.6]
+  ]
+}
