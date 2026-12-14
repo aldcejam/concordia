@@ -2,8 +2,8 @@ package br.com.chronos.dependencias;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import br.com.chronos.entities.valueobjects.GrafoDependencias;
-import br.com.chronos.entities.valueobjects.GrafoDependencias.Aresta;
+import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias;
+import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias.Aresta;
 import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
 import java.math.BigDecimal;

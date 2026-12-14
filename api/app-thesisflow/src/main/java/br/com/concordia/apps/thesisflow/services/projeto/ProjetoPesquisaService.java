@@ -1,7 +1,7 @@
 package br.com.concordia.apps.thesisflow.services.projeto;
 
 import br.com.chronos.entities.dependencia.Dependencia;
-import br.com.chronos.entities.valueobjects.GrafoDependencias;
+import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias;
 import br.com.chronos.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;

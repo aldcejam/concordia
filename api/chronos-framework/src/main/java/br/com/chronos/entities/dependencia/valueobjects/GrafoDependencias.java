@@ -1,4 +1,4 @@
-package br.com.chronos.entities.valueobjects;
+package br.com.chronos.entities.dependencia.valueobjects;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;

@@ -1,8 +1,8 @@
 package br.com.concordia.apps.thesisflow.services.hot.importacao;
 
 import br.com.chronos.entities.dependencia.Dependencia;
+import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias;
 import br.com.chronos.entities.hierarquia.Projeto;
-import br.com.chronos.entities.valueobjects.GrafoDependencias;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
 import br.com.chronos.services.hot.importacao.ICronogramaBuilder;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AgrupamentoThesisFlow;

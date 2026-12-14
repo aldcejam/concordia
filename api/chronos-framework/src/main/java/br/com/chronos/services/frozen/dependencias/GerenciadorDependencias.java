@@ -1,9 +1,9 @@
 package br.com.chronos.services.frozen.dependencias;
 
 import br.com.chronos.entities.dependencia.Dependencia;
+import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias;
 import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
-import br.com.chronos.entities.valueobjects.GrafoDependencias;
 import br.com.chronos.port.IDependenciaRepository;
 import java.util.List;
 import java.util.Set;

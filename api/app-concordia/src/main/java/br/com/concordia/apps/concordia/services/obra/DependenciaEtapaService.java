@@ -1,9 +1,9 @@
 package br.com.concordia.apps.concordia.services.obra;
 
 import br.com.chronos.entities.dependencia.Dependencia;
+import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias;
+import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias.Aresta;
 import br.com.chronos.entities.hierarquia.Atividade;
-import br.com.chronos.entities.valueobjects.GrafoDependencias;
-import br.com.chronos.entities.valueobjects.GrafoDependencias.Aresta;
 import br.com.chronos.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
