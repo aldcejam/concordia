@@ -5,6 +5,7 @@ import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
+import br.com.concordia.apps.thesisflow.entities.hierarquia.AgrupamentoThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.ProjetoThesisFlow;
 import br.com.concordia.apps.thesisflow.port.IProjetoPesquisaRepository;
@@ -59,7 +60,12 @@ public class ThesisFlowChronosConfig {
     }
 
     @Bean
-    public GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
+    public GerenciadorCronograma<
+                    ProjetoThesisFlow,
+                    AgrupamentoThesisFlow,
+                    AtividadeThesisFlow,
+                    ProjetoPesquisaInput,
+                    CapituloPesquisaInput>
             gerenciadorCronogramaThesisFlow(
                     FabricaCronogramaThesisFlow fabrica,
                     IProjetoPesquisaRepository repository,

@@ -3,6 +3,7 @@ package br.com.concordia.apps.devflow.services.projeto;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
+import br.com.concordia.apps.devflow.entities.hierarquia.AgrupamentoDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;
 import br.com.concordia.apps.devflow.services.hot.importacao.ImportadorBacklogJson;
@@ -25,14 +26,17 @@ import org.springframework.transaction.annotation.Transactional;
 public class ProjetoSoftwareService {
 
     private final CronogramaSoftwareService cronogramaSoftwareService;
-    private final GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+    private final GerenciadorCronograma<
+                    ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
             cronograma;
     private final GerenciadorMedicoesDevFlow gerenciadorMedicoes;
     private final VerificadorAtrasosDevFlow verificadorAtrasos;
 
     public ProjetoSoftwareService(
             CronogramaSoftwareService cronogramaSoftwareService,
-            GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> cronograma,
+            GerenciadorCronograma<
+                            ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+                    cronograma,
             GerenciadorMedicoesDevFlow gerenciadorMedicoes,
             VerificadorAtrasosDevFlow verificadorAtrasos) {
         this.cronogramaSoftwareService = cronogramaSoftwareService;

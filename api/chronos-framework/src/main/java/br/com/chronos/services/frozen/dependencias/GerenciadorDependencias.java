@@ -34,8 +34,11 @@ public class GerenciadorDependencias {
                 .toList();
     }
 
-    @SuppressWarnings("unchecked")
-    public <A extends Atividade> List<A> buscarCandidatasIndependentes(A atrasada) {
+    /**
+     * Atividades que podem ser adiantadas no lugar da atrasada: não iniciadas, fora da cadeia de sucessoras dela e sem
+     * predecessora obrigatória pendente. Devolve o tipo do núcleo; quem precisa do tipo da aplicação usa o AcessoProjeto.
+     */
+    public List<Atividade> buscarCandidatasIndependentes(Atividade atrasada) {
         Projeto projeto = atrasada.getProjeto();
         if (projeto == null) {
             return List.of();
@@ -61,7 +64,6 @@ public class GerenciadorDependencias {
                 .filter(r -> !r.estaIniciada())
                 .filter(r -> !dependentesDaAtrasada.contains(r.getId()))
                 .filter(r -> !bloqueadas.contains(r.getId()))
-                .map(r -> (A) r)
                 .toList();
     }
 }

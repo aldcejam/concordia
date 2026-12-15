@@ -5,6 +5,7 @@ import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IRepositorioProjeto;
+import br.com.chronos.services.frozen.acesso.AcessoProjeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
@@ -16,11 +17,16 @@ import java.util.UUID;
 import java.util.function.Supplier;
 import org.springframework.transaction.support.TransactionOperations;
 
+/**
+ * Template Method da medição: {@link #registrarMedicao} fixa a ordem (validar, calcular, checar precedências ao iniciar
+ * a execução, registrar, propagar, gravar, detectar atraso) e chama a regra de progresso (Strategy) e os hot spots
+ * abaixo. O critério de início de execução é do núcleo ({@link Atividade#indicaExecucao}) e não pode ser trocado.
+ */
 public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade> {
 
     private final IRegraCalculoProgresso<A> regraProgresso;
     private final GerenciadorDependencias dependencias;
-    private final IRepositorioProjeto<P> repositorio;
+    private final AcessoProjeto<P, A> acesso;
     private final TransactionOperations tx;
 
     protected GerenciadorMedicoes(
@@ -37,19 +43,22 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
             TransactionOperations tx) {
         this.regraProgresso = regraProgresso;
         this.dependencias = dependencias;
-        this.repositorio = repositorio;
+        this.acesso = new AcessoProjeto<>(
+                repositorio, AcessoProjeto.tipoAtividadeDeclarado(getClass(), GerenciadorMedicoes.class, 1));
         this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
     }
 
     public final ComprovanteMedicao registrarMedicao(UUID projetoId, UUID atividadeId, MedicaoInput input) {
         return executarEmTransacao(() -> {
             P projeto = carregarProjeto(projetoId);
-            A atividade = localizarAtividade(projeto, atividadeId);
+            A atividade = acesso.buscarAtividade(projeto, atividadeId)
+                    .orElseThrow(() -> new EntityNotFoundException(
+                            "Atividade com ID %s não foi encontrada no projeto".formatted(atividadeId)));
 
             regraProgresso.validarMedicao(atividade, input);
             BigDecimal percentual = regraProgresso.calcularPercentual(atividade, input);
 
-            if (iniciaExecucao(atividade, input, percentual)) {
+            if (Atividade.indicaExecucao(percentual, input.quantidadeExecutada())) {
                 List<String> pendentes = dependencias.validarPrecedencias(atividade);
                 if (!pendentes.isEmpty()) {
                     throw new ConflitoException(mensagemBloqueio(atividade, pendentes));
@@ -63,7 +72,7 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
                     input.motivoAtraso(),
                     input.diasAtraso());
             atividade.propagarAvanco(regraProgresso);
-            salvarProjeto(projeto);
+            acesso.salvar(projeto);
 
             boolean atrasada = detectarAtraso(atividade, OffsetDateTime.now());
             if (atrasada) {
@@ -83,28 +92,9 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
         return tx.execute(status -> acao.get());
     }
 
-    @SuppressWarnings("unchecked")
-    private A localizarAtividade(Projeto projeto, UUID atividadeId) {
-        return projeto.listarAtividades().stream()
-                .filter(r -> r.getId().equals(atividadeId))
-                .findFirst()
-                .map(r -> (A) r)
-                .orElseThrow(() -> new EntityNotFoundException(
-                        "Atividade com ID %s não foi encontrada no projeto".formatted(atividadeId)));
-    }
-
-    protected P carregarProjeto(UUID id) {
-        return repositorio
-                .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Projeto com ID %s não foi encontrado".formatted(id)));
-    }
-
-    protected void salvarProjeto(P projeto) {
-        repositorio.save(projeto);
-    }
-
-    protected boolean iniciaExecucao(A atividade, MedicaoInput input, BigDecimal percentual) {
-        return Atividade.indicaExecucao(percentual, input.quantidadeExecutada());
+    /** Para operações próprias da aplicação que antes leem o projeto, como marcar critérios ou validar páginas. */
+    protected final P carregarProjeto(UUID id) {
+        return acesso.carregar(id);
     }
 
     protected abstract String mensagemBloqueio(A atividade, List<String> predecessorasPendentes);

@@ -12,7 +12,8 @@ import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityNotFoundException;
 
-public class FabricaCronogramaObra implements IFabricaCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> {
+public class FabricaCronogramaObra
+        implements IFabricaCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> {
 
     private final IEmpresaRepository empresaRepository;
 

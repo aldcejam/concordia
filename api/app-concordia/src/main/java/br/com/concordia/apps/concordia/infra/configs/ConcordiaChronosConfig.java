@@ -5,6 +5,7 @@ import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
+import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.port.IEmpresaRepository;
@@ -68,10 +69,11 @@ public class ConcordiaChronosConfig {
     }
 
     @Bean
-    public GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> gerenciadorCronograma(
-            FabricaCronogramaObra fabricaCronograma,
-            IObraRepository obraRepository,
-            IDependenciaRepository dependenciaRepository) {
+    public GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput>
+            gerenciadorCronograma(
+                    FabricaCronogramaObra fabricaCronograma,
+                    IObraRepository obraRepository,
+                    IDependenciaRepository dependenciaRepository) {
         return new GerenciadorCronograma<>(fabricaCronograma, obraRepository, dependenciaRepository);
     }
 }

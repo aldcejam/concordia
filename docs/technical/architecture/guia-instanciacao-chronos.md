@@ -12,10 +12,11 @@ Ele não é executável isoladamente. Ao instanciá-lo, uma aplicação herda gr
 
 - **Hierarquia Composite persistente** (`Projeto`, `Cronograma`, `Agrupamento`, `Atividade`, `Medicao`) com consolidação recursiva ponderada de progresso e controle de profundidade máxima;
 - **Grafo Acíclico Dirigido (DAG) de precedências** (`Dependencia`, `GrafoDependencias`, `TipoDependencia` `FI`/`II`/`FF`, `RegraLiberacao`, `GerenciadorDependencias`) com detecção automática de ciclos, bloqueio de atividades e busca de candidatas independentes não iniciadas;
-- **Gestão estrutural do cronograma** (`GerenciadorCronograma`): criação, listagem, consulta e remoção de projetos, anexação de grupos e atividades na árvore JPA, importação transacional com validação de vínculos e CRUD completo de dependências;
+- **Gestão estrutural do cronograma** (`GerenciadorCronograma<P, G, A, DP, DA>`): criação, listagem, consulta e remoção de projetos, anexação de grupos e atividades na árvore JPA (devolvidos já no tipo da aplicação), importação transacional com validação de vínculos e CRUD completo de dependências. Fábrica, repositório de projetos e repositório de dependências são obrigatórios: não existe modo sem as regras de vínculo;
+- **Acesso tipado ao projeto** (`AcessoProjeto<P, A>`, em `services/frozen/acesso/`): usado por composição pelos templates de medição e de reprogramação para carregar e gravar pela porta e devolver as atividades no tipo concreto da aplicação, com conversão checada;
 - **Fluxos com Inversão de Controle (Template Methods `final`)**:
   - `ImportadorCronograma.importar()` — montagem ordenada de projeto, árvore e vínculos;
-  - `GerenciadorMedicoes.registrarMedicao(...)` — validação de domínio, cálculo de percentual, checagem de bloqueio por predecessoras, registro, propagação na árvore, persistência via `IRepositorioProjeto` e detecção de atraso;
+  - `GerenciadorMedicoes.registrarMedicao(...)` — validação de domínio, cálculo de percentual, checagem de bloqueio por predecessoras quando a medição inicia a execução (`Atividade.indicaExecucao`, critério do núcleo que a aplicação não troca), registro, propagação na árvore, persistência via `AcessoProjeto` e detecção de atraso;
   - `VerificadorAtrasosERecomendacao.analisarAtraso(...)` e `aplicarAdiantamento(...)` — identificação de candidatas livres no DAG, invocação da estratégia de recomendação, guardas estruturais contra adiantamento inválido e reordenação fracionária na trilha.
 
 ---
@@ -35,16 +36,16 @@ Estenda as três classes abstratas do núcleo (mapeadas com `@Entity` e `@Table`
 ### Passo 2 — Implementar a Porta de Persistência (`port/` e `infra/repositories/`)
 
 1. Declare uma interface `I<Dominio>Repository extends IRepositorioProjeto<Projeto<Dominio>>` em `port/`;
-2. Implemente o adaptador Spring Data JPA em `infra/repositories/`, delegando `save`, `findById`, `findAll`, `existsById` e `deleteById`. O núcleo (`GerenciadorCronograma`, `GerenciadorMedicoes` e `VerificadorAtrasosERecomendacao`) consumirá essa porta automaticamente.
+2. Implemente o adaptador Spring Data JPA em `infra/repositories/`, delegando `save`, `findById`, `findAll`, `existsById` e `deleteById`. O núcleo (`GerenciadorCronograma` diretamente; `GerenciadorMedicoes` e `VerificadorAtrasosERecomendacao` pelo `AcessoProjeto`) consumirá essa porta automaticamente.
 
 ### Passo 3 — Implementar os Hot Spots dos 4 Pilares (`services/hot/`)
 
 | Pilar | Contrato no `chronos-framework` | Técnica | O que a aplicação implementa |
 | --- | --- | --- | --- |
-| **1. Criação** (`services/hot/criacao/`) | `IFabricaCronograma<P, A, DP, DA>` | Composição (*Abstract Factory*) | Como instanciar `P`, `Agrupamento` e `A` a partir dos DTOs de entrada `DP` e `DA`. |
+| **1. Criação** (`services/hot/criacao/`) | `IFabricaCronograma<P, G, A, DP, DA>` | Composição (*Abstract Factory*) | Como instanciar `P`, `G` (o agrupamento da aplicação) e `A` a partir dos DTOs de entrada `DP` e `DA`. O `GerenciadorCronograma` devolve `G` e `A` já tipados, sem conversão no service. |
 | **2. Importação** (`services/hot/importacao/`) | `ImportadorCronograma<P>` | Herança (*Template Method*) | `criarProjeto()`, `montarArvore(P)` e, opcionalmente, o hook `montarDependencias(P)` chamando `vincular(pred, suc)`. |
-| **3. Medição** (`services/hot/medicao/`) | `IRegraCalculoProgresso<A>` + `GerenciadorMedicoes<P, A>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `validarMedicao`, `calcularPercentual` e `calcularPeso`. No Gerenciador: `mensagemBloqueio` e `detectarAtraso` (com hooks opcionais `iniciaExecucao` e `aoDetectarAtraso`). |
-| **4. Reprogramação** (`services/hot/reprogramacao/`) | `IRegraRecomendacaoAdiantamento<A>` + `VerificadorAtrasosERecomendacao<P, A, I>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `recomendar(atrasada, livres, contexto)`. No Verificador: `montarContexto(P, I)` e, opcionalmente, o hook `validarAdiantamento(atrasada, escolhida)`. |
+| **3. Medição** (`services/hot/medicao/`) | `IRegraCalculoProgresso<A>` + `GerenciadorMedicoes<P, A>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `validarMedicao`, `calcularPercentual` e `calcularPeso`. No Gerenciador: `mensagemBloqueio` e `detectarAtraso` (com o hook opcional `aoDetectarAtraso`). O tipo `A` declarado em `extends GerenciadorMedicoes<P, A>` é lido pelo núcleo, então a subclasse precisa fixar tipos concretos. |
+| **4. Reprogramação** (`services/hot/reprogramacao/`) | `IRegraRecomendacaoAdiantamento<A>` + `VerificadorAtrasosERecomendacao<P, A, I>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `recomendar(atrasada, livres, contexto)`. No Verificador: `montarContexto(P, I)` e, opcionalmente, o hook `validarAdiantamento(atrasada, escolhida)`. Como na medição, `carregarProjeto` é `final` e a subclasse fixa tipos concretos. |
 
 ### Passo 4 — Configurar a Composição e o Isolamento de Runtime (`infra/configs/`)
 
@@ -84,18 +85,20 @@ O diagrama abaixo ilustra o Princípio de Hollywood (*"Don't call us, we call yo
 sequenceDiagram
     participant App as "<Dominio>Service"
     participant Tpl as "GerenciadorMedicoes (Frozen Template)"
+    participant Acesso as "AcessoProjeto<P, A> (Frozen)"
     participant Repo as "IRepositorioProjeto<P> (Port)"
     participant Regra as "IRegraCalculoProgresso<A> (Hot Spot)"
     participant Deps as "GerenciadorDependencias (Frozen)"
     participant Ativ as "Atividade / Agrupamento (Composite)"
 
     App->>Tpl: registrarMedicao(projetoId, atividadeId, input)
-    Tpl->>Repo: findById(projetoId)
-    Repo-->>Tpl: Projeto<Dominio>
+    Tpl->>Acesso: carregar(projetoId) e buscarAtividade(projeto, atividadeId)
+    Acesso->>Repo: findById(projetoId)
+    Acesso-->>Tpl: atividade no tipo A (conversão checada)
     Tpl->>Regra: validarMedicao(atividade, input)
     Tpl->>Regra: calcularPercentual(atividade, input)
     Regra-->>Tpl: percentual
-    alt iniciaExecucao(atividade, input, percentual)
+    alt Atividade.indicaExecucao(percentual, quantidade) [Frozen]
         Tpl->>Deps: validarPrecedencias(atividade)
         Deps-->>Tpl: predecessorasPendentes
         opt pendentes não vazias
@@ -106,7 +109,8 @@ sequenceDiagram
     Tpl->>Ativ: registrarMedicao(...)
     Tpl->>Ativ: propagarAvanco(regraProgresso)
     Ativ->>Regra: calcularPeso / calcularProgresso
-    Tpl->>Repo: save(projeto)
+    Tpl->>Acesso: salvar(projeto)
+    Acesso->>Repo: save(projeto)
     Tpl->>Tpl: detectarAtraso(atividade, agora) [Hot Spot]
     opt atrasada
         Tpl->>Tpl: aoDetectarAtraso(atividade, medicao) [Hook]
@@ -121,6 +125,9 @@ sequenceDiagram
 Toda nova aplicação ou manutenção no núcleo é verificada automaticamente na suíte `cd api && mvn test`:
 
 - `api/chronos-framework/src/test/java/br/com/chronos/ChronosFrameworkTest.java`: garante que `br.com.chronos` não importa nenhuma classe de `br.com.concordia.apps.*`, que toda classe da hierarquia Composite no núcleo permanece `abstract` e que os invariantes de início de execução e reprogramação valem para qualquer instância;
+- `api/chronos-framework/src/test/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoesTest.java` e `.../services/hot/reprogramacao/VerificadorAtrasosERecomendacaoTest.java`: testam os dois Template Methods sozinhos, com hot spots falsos (bloqueio por precedência com a mensagem da aplicação, medição sem execução que não consulta precedências, parecer do núcleo sem candidatas, veto de `validarAdiantamento` sem gravar);
+- `api/chronos-framework/src/test/java/br/com/chronos/services/frozen/acesso/AcessoProjetoTest.java`: garante que o tipo de atividade é lido da subclasse do template e que uma atividade de outro tipo falha cedo;
+- `api/chronos-framework/src/test/java/br/com/chronos/services/frozen/criacao/GerenciadorCronogramaDependenciasTest.java`: regras de vínculo do núcleo, colaboradores obrigatórios e `criarGrupo` devolvendo o agrupamento tipado;
 - `api/api-runtime/src/test/java/br/com/concordia/ArquiteturaAplicacoesTest.java`: garante isolamento mútuo entre as aplicações (`app-concordia`, `app-devflow`, `app-thesisflow`) e o pacote `shared`;
 - `api/api-runtime/src/test/java/br/com/concordia/ArquiteturaDtosTest.java`: garante que DTOs HTTP (`*Request`/`*Response`) permanecem na fronteira `controllers/` e DTOs de aplicação (`*Input`/`*Output`) em pastas `dtos/`;
 - `api/api-runtime/src/test/java/br/com/concordia/SelecaoAplicacaoChronosTest.java`: sobe o runtime real com PostgreSQL (Testcontainers) para cada valor de `CHRONOS_APLICACAO` e comprova que apenas os beans e entidades JPA da aplicação selecionada são carregados.

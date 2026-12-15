@@ -3,6 +3,7 @@ package br.com.concordia.apps.thesisflow.services.projeto;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
+import br.com.concordia.apps.thesisflow.entities.hierarquia.AgrupamentoThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.ProjetoThesisFlow;
 import br.com.concordia.apps.thesisflow.services.hot.importacao.ImportadorEstruturaTcc;
@@ -29,14 +30,23 @@ public class ProjetoPesquisaService {
 
     private final CronogramaPesquisaService cronogramaPesquisaService;
     private final GerenciadorCronograma<
-                    ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
+                    ProjetoThesisFlow,
+                    AgrupamentoThesisFlow,
+                    AtividadeThesisFlow,
+                    ProjetoPesquisaInput,
+                    CapituloPesquisaInput>
             cronograma;
     private final GerenciadorMedicoesThesisFlow gerenciadorMedicoes;
     private final VerificadorAtrasosThesisFlow verificadorAtrasos;
 
     public ProjetoPesquisaService(
             CronogramaPesquisaService cronogramaPesquisaService,
-            GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
+            GerenciadorCronograma<
+                            ProjetoThesisFlow,
+                            AgrupamentoThesisFlow,
+                            AtividadeThesisFlow,
+                            ProjetoPesquisaInput,
+                            CapituloPesquisaInput>
                     cronograma,
             GerenciadorMedicoesThesisFlow gerenciadorMedicoes,
             VerificadorAtrasosThesisFlow verificadorAtrasos) {

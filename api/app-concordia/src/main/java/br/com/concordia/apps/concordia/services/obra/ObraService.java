@@ -4,6 +4,7 @@ import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
+import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.services.hot.importacao.ImportadorEapCsv;
@@ -34,14 +35,14 @@ import org.springframework.validation.annotation.Validated;
 public class ObraService {
 
     private final CronogramaObraService cronogramaObraService;
-    private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma;
+    private final GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> cronograma;
     private final GerenciadorMedicoesObra gerenciadorMedicoes;
     private final VerificadorAtrasosObra verificadorAtrasos;
     private final LeitorArquivoImportacao leitor;
 
     public ObraService(
             CronogramaObraService cronogramaObraService,
-            GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma,
+            GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> cronograma,
             GerenciadorMedicoesObra gerenciadorMedicoes,
             VerificadorAtrasosObra verificadorAtrasos,
             LeitorArquivoImportacao leitor) {

@@ -12,7 +12,11 @@ import jakarta.annotation.Nullable;
 
 public class FabricaCronogramaThesisFlow
         implements IFabricaCronograma<
-                ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput> {
+                ProjetoThesisFlow,
+                AgrupamentoThesisFlow,
+                AtividadeThesisFlow,
+                ProjetoPesquisaInput,
+                CapituloPesquisaInput> {
 
     @Override
     public ProjetoThesisFlow criarProjeto(ProjetoPesquisaInput input) {

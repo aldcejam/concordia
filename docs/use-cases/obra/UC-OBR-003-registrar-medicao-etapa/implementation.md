@@ -18,8 +18,8 @@
    - Bean Validation garante `@NotNull`, `@DecimalMin("0")`, `@DecimalMax("100")` para `percentualExecutado` e `@NotNull`, `@DecimalMin("0")` para `quantidadeExecutada`.
 2. **Controle Transacional e Persistência:**
    - `ObraService.registrarMedicao()` executa dentro de `@Transactional` e delega a `GerenciadorMedicoesObra.registrarMedicao(obraId, etapaId, input)` (método `final` de `GerenciadorMedicoes`).
-   - O template carrega `ProjetoObra` via `IRepositorioProjeto`, localiza `AtividadeObra`, valida e calcula o percentual via `RegraFinanceiraObra`, e quando `iniciaExecucao()` (`Atividade.indicaExecucao(percentual, quantidade)`) é verdadeiro, consulta `GerenciadorDependencias.validarPrecedencias(atividade)` e lança `ConflitoException` antes de tocar na entidade.
-   - Registra `Medicao` em `Atividade.registrarMedicao(...)`, propaga o avanço na árvore Composite (`propagarAvanco`), salva via `IRepositorioProjeto` e executa `detectarAtraso()`.
+   - O template carrega `ProjetoObra` e localiza `AtividadeObra` pelo `AcessoProjeto` (sobre `IRepositorioProjeto`, com conversão checada), valida e calcula o percentual via `RegraFinanceiraObra`, e quando `Atividade.indicaExecucao(percentual, quantidade)` é verdadeiro (critério fixo do núcleo), consulta `GerenciadorDependencias.validarPrecedencias(atividade)` e lança `ConflitoException` antes de tocar na entidade.
+   - Registra `Medicao` em `Atividade.registrarMedicao(...)`, propaga o avanço na árvore Composite (`propagarAvanco`), salva via `AcessoProjeto` e executa `detectarAtraso()`.
    - Ao final, `ObraService.registrarMedicao()` retorna `CronogramaObraService.buscarEtapaPorId(obraId, etapaId)`.
 3. **Eventos e Processamento Assíncrono:**
    - Não há mensageria. O desbloqueio de etapas sucessoras não exige atualização física nas linhas das sucessoras porque o campo `bloqueada` e a satisfação de cada vínculo são calculados sob demanda a partir de `predecessora.percentualAtual()` em `RegraLiberacao.satisfeita()`.

@@ -16,7 +16,7 @@
    - `POST /api/obras/{id}/reordenar-etapa` recebe `ReordenarEtapaRequest` (`etapaAtrasadaId`, `etapaAdiantadaId`) e retorna `200 OK` com `List<EtapaResponse>` já ordenada pela nova posição.
 2. **Controle Transacional e Persistência:**
    - `ObraService.reordenarEtapa()` executa sob `@Transactional` e delega a `VerificadorAtrasosObra.aplicarAdiantamento(obraId, etapaAtrasadaId, etapaAdiantadaId)` (método `final` herdado de `VerificadorAtrasosERecomendacao`).
-   - O template carrega a obra via `IRepositorioProjeto`, localiza `atrasada` e `escolhida`, recusa com `ConflitoException` (HTTP `409`) se a escolhida for a própria atrasada, já estiver iniciada (`estaIniciada()`) ou não constar em `GerenciadorDependencias.buscarCandidatasIndependentes(atrasada)`, executa o hook `validarAdiantamento(atrasada, escolhida)`, calcula `novaPosicao = (posAtrasada + proximaPosicao) / 2.0`, invoca `escolhida.moverParaLogoApos(atrasada, novaPosicao)` e salva via `IRepositorioProjeto`.
+   - O template carrega a obra e localiza `atrasada` e `escolhida` pelo `AcessoProjeto` (sobre `IRepositorioProjeto`), recusa com `ConflitoException` (HTTP `409`) se a escolhida for a própria atrasada, já estiver iniciada (`estaIniciada()`) ou não constar em `GerenciadorDependencias.buscarCandidatasIndependentes(atrasada)`, executa o hook `validarAdiantamento(atrasada, escolhida)`, calcula `novaPosicao = (posAtrasada + proximaPosicao) / 2.0`, invoca `escolhida.moverParaLogoApos(atrasada, novaPosicao)` e salva via `AcessoProjeto`.
    - Ao final, `ObraService.reordenarEtapa()` retorna `CronogramaObraService.listarEtapas(obraId)`.
 
 ## 3. Guardrails e Restrições Técnicas (O que NÃO fazer)

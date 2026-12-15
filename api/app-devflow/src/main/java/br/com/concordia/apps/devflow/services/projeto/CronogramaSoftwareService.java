@@ -26,13 +26,16 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CronogramaSoftwareService {
 
-    private final GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+    private final GerenciadorCronograma<
+                    ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
             cronograma;
     private final IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso;
     private final GerenciadorDependencias etapas;
 
     public CronogramaSoftwareService(
-            GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> cronograma,
+            GerenciadorCronograma<
+                            ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+                    cronograma,
             IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso,
             GerenciadorDependencias etapas) {
         this.cronograma = cronograma;
@@ -55,8 +58,7 @@ public class CronogramaSoftwareService {
 
     @Transactional
     public EpicoOutput criarEpico(UUID projetoId, EpicoInput input) {
-        AgrupamentoDevFlow epico = (AgrupamentoDevFlow)
-                cronograma.criarGrupo(projetoId, input.nome(), input.chave(), null, input.posicao());
+        AgrupamentoDevFlow epico = cronograma.criarGrupo(projetoId, input.nome(), input.chave(), null, input.posicao());
         epico.definirObjetivo(input.objetivo());
         return toOutput(epico);
     }

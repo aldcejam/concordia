@@ -5,6 +5,7 @@ import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
+import br.com.concordia.apps.devflow.entities.hierarquia.AgrupamentoDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;
 import br.com.concordia.apps.devflow.port.IProjetoSoftwareRepository;
@@ -63,7 +64,8 @@ public class DevFlowChronosConfig {
     }
 
     @Bean
-    public GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+    public GerenciadorCronograma<
+                    ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
             gerenciadorCronogramaDevFlow(
                     FabricaCronogramaDevFlow fabrica,
                     IProjetoSoftwareRepository repository,

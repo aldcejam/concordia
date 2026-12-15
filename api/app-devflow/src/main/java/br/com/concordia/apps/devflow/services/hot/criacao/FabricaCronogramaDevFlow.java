@@ -11,7 +11,8 @@ import br.com.concordia.apps.devflow.services.projeto.dtos.UserStoryInput;
 import jakarta.annotation.Nullable;
 
 public class FabricaCronogramaDevFlow
-        implements IFabricaCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> {
+        implements IFabricaCronograma<
+                ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> {
 
     @Override
     public ProjetoDevFlow criarProjeto(ProjetoSoftwareInput input) {

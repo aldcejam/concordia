@@ -12,6 +12,7 @@ import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.concordia.apps.devflow.entities.hierarquia.AgrupamentoDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;
+import br.com.concordia.apps.devflow.services.hot.criacao.FabricaCronogramaDevFlow;
 import br.com.concordia.apps.devflow.services.hot.importacao.ImportadorBacklogJson;
 import br.com.concordia.apps.devflow.services.hot.importacao.dtos.BacklogImportado;
 import br.com.concordia.apps.devflow.services.hot.importacao.dtos.EpicoImportado;
@@ -83,8 +84,12 @@ class ImportadorBacklogJsonTest {
         ImportadorBacklogJson importador =
                 new ImportadorBacklogJson(backlog(List.of(item("A", 1, List.of("B")), item("B", 1, List.of("A")))));
         List<Dependencia> gravadas = new ArrayList<>();
-        GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> cronograma =
-                new GerenciadorCronograma<>(null, new ProjetoRepositoryFake(), new DependenciaRepositoryFake(gravadas));
+        GerenciadorCronograma<
+                        ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
+                cronograma = new GerenciadorCronograma<>(
+                        new FabricaCronogramaDevFlow(),
+                        new ProjetoRepositoryFake(),
+                        new DependenciaRepositoryFake(gravadas));
 
         assertThatThrownBy(() -> cronograma.importar(importador))
                 .isInstanceOf(ConflitoException.class)

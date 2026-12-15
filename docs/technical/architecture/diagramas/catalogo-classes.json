@@ -218,9 +218,9 @@
  "GerenciadorMedicoes": {
   "desc": "Fluxo fixo de registro de medição (Template Method) com persistência via IRepositorioProjeto.",
   "faz": [
-   "carrega e salva o projeto via IRepositorioProjeto",
+   "carrega e salva o projeto pelo AcessoProjeto (porta IRepositorioProjeto)",
    "valida e calcula pela regra de progresso (IRegraCalculoProgresso)",
-   "bloqueia por precedência quando iniciaExecucao() (Atividade.indicaExecucao) é verdadeiro",
+   "bloqueia por precedência quando Atividade.indicaExecucao() é verdadeiro (critério do núcleo, não é hook)",
    "propaga o avanço na árvore e pergunta à aplicação se há atraso"
   ]
  },
@@ -1103,6 +1103,14 @@
   "faz": [
    "cria e lista projetos, blocos e capítulos pelo GerenciadorCronograma",
    "cria e lista dependências entre seções pelo GerenciadorCronograma"
+  ]
+ },
+ "AcessoProjeto": {
+  "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+  "faz": [
+   "carrega e grava o projeto pela porta IRepositorioProjeto",
+   "devolve as atividades no tipo concreto da aplicação",
+   "recusa atividade de outro tipo com IllegalStateException"
   ]
  }
 }

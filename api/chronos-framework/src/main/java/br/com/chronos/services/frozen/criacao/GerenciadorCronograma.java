@@ -19,29 +19,35 @@ import java.util.Collections;
 import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, DA> {
+/**
+ * Frozen spot da estrutura do cronograma: cria e remove projetos, monta a árvore pela fábrica (hot spot), grava a
+ * importação e cadastra dependências. Tem um só comportamento: os três colaboradores são obrigatórios, então toda
+ * aplicação passa pelas mesmas regras de vínculo (sem duplicata, sem ciclo, desfasamento limitado).
+ *
+ * @param <G> agrupamento concreto da aplicação: {@link #criarGrupo} o devolve já tipado
+ */
+public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A extends Atividade, DP, DA> {
     public static final int DESFASAMENTO_MAXIMO_DIAS = 365;
 
-    private final IFabricaCronograma<P, A, DP, DA> fabrica;
+    private final IFabricaCronograma<P, G, A, DP, DA> fabrica;
     private final IRepositorioProjeto<P> repositorio;
     private final IDependenciaRepository dependenciaRepository;
 
-    public GerenciadorCronograma(IFabricaCronograma<P, A, DP, DA> fabrica, IRepositorioProjeto<P> repositorio) {
-        this(fabrica, repositorio, null);
-    }
-
     public GerenciadorCronograma(
-            IFabricaCronograma<P, A, DP, DA> fabrica,
+            IFabricaCronograma<P, G, A, DP, DA> fabrica,
             IRepositorioProjeto<P> repositorio,
-            @Nullable IDependenciaRepository dependenciaRepository) {
-        this.fabrica = fabrica;
-        this.repositorio = repositorio;
-        this.dependenciaRepository = dependenciaRepository;
+            IDependenciaRepository dependenciaRepository) {
+        this.fabrica = Objects.requireNonNull(fabrica, "O GerenciadorCronograma exige a fábrica da aplicação.");
+        this.repositorio =
+                Objects.requireNonNull(repositorio, "O GerenciadorCronograma exige o repositório de projetos.");
+        this.dependenciaRepository = Objects.requireNonNull(
+                dependenciaRepository, "O GerenciadorCronograma exige o repositório de dependências.");
     }
 
     public P criarProjeto(DP dados) {
@@ -89,11 +95,11 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, D
         return anexar(projeto, atividade, pai);
     }
 
-    public Agrupamento criarGrupo(
+    public G criarGrupo(
             UUID projetoId, String nome, @Nullable String codigo, @Nullable UUID paiId, @Nullable Double posicao) {
         P projeto = carregar(projetoId);
         Agrupamento pai = localizarGrupoPai(projeto, paiId);
-        Agrupamento grupo = fabrica.criarGrupo(projeto, nome, codigo, pai, posicao);
+        G grupo = fabrica.criarGrupo(projeto, nome, codigo, pai, posicao);
         return anexar(projeto, grupo, pai);
     }
 
@@ -120,9 +126,7 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, D
             throw new IllegalArgumentException("Uma atividade não pode depender de si mesma.");
         }
         int desfasamento = desfasamentoValido(desfasamentoDias == null ? 0 : desfasamentoDias);
-        if (dependenciaRepository != null) {
-            validarContraExistentes(projeto, predecessora, sucessora);
-        }
+        validarContraExistentes(projeto, predecessora, sucessora);
         Dependencia dependencia = new Dependencia(
                 projeto,
                 predecessora,
@@ -130,15 +134,15 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, D
                 tipo == null ? TipoDependencia.FI : tipo,
                 desfasamento,
                 obrigatoria == null || obrigatoria);
-        return dependenciaRepository != null ? dependenciaRepository.save(dependencia) : dependencia;
+        return dependenciaRepository.save(dependencia);
     }
 
     public List<Dependencia> listarDependencias(UUID projetoId) {
-        return repositorioDependencias().findByProjetoId(projetoId);
+        return dependenciaRepository.findByProjetoId(projetoId);
     }
 
     public Dependencia buscarDependencia(UUID projetoId, UUID dependenciaId) {
-        return repositorioDependencias()
+        return dependenciaRepository
                 .findById(dependenciaId)
                 .filter(d -> d.getProjeto().getId().equals(projetoId))
                 .orElseThrow(() -> new EntityNotFoundException(
@@ -161,7 +165,7 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, D
     }
 
     public void removerDependencia(UUID projetoId, UUID dependenciaId) {
-        repositorioDependencias().delete(buscarDependencia(projetoId, dependenciaId));
+        dependenciaRepository.delete(buscarDependencia(projetoId, dependenciaId));
     }
 
     private void validarContraExistentes(P projeto, Atividade predecessora, Atividade sucessora) {
@@ -196,13 +200,6 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, D
                     .formatted(DESFASAMENTO_MAXIMO_DIAS, DESFASAMENTO_MAXIMO_DIAS));
         }
         return dias;
-    }
-
-    private IDependenciaRepository repositorioDependencias() {
-        if (dependenciaRepository == null) {
-            throw new IllegalStateException("GerenciadorCronograma sem repositório de dependências.");
-        }
-        return dependenciaRepository;
     }
 
     private static String rotulo(Atividade atividade) {

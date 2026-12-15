@@ -1791,7 +1791,7 @@
       "fabDev",
       "fabTcc"
      ],
-     "desc": "GerenciadorCronograma cria projetos, atividades e grupos via a IFabricaCronograma da aplicação e persiste via IRepositorioProjeto; também cadastra, lista, atualiza e remove dependências, com as recusas (autodependência, duplicata, ciclo, desfasamento fora de ±365 dias) iguais para as três aplicações."
+     "desc": "GerenciadorCronograma cria projetos, atividades e grupos (já no tipo G da aplicação) via a IFabricaCronograma da aplicação e persiste via IRepositorioProjeto; também cadastra, lista, atualiza e remove dependências, com as recusas (autodependência, duplicata, ciclo, desfasamento fora de ±365 dias) iguais para as três aplicações."
     },
     {
      "id": "g-medicao",
@@ -1806,7 +1806,7 @@
       "gerMedTcc",
       "regraPag"
      ],
-     "desc": "registrarMedicao() é final: valida e calcula pela regra, bloqueia por precedência quando a medição inicia a execução, registra, propaga e detecta atraso. Hooks: carregarProjeto, salvarProjeto, iniciaExecucao, mensagemBloqueio, detectarAtraso e aoDetectarAtraso."
+     "desc": "registrarMedicao() é final: valida e calcula pela regra, bloqueia por precedência quando a medição inicia a execução, registra, propaga e detecta atraso. Hot spots: mensagemBloqueio e detectarAtraso; hook opcional: aoDetectarAtraso. Carregar, gravar e tipar a atividade ficam no AcessoProjeto, e o critério de início de execução (Atividade.indicaExecucao) é do núcleo."
     },
     {
      "id": "g-repro",
@@ -1831,6 +1831,14 @@
       "liberacao"
      ],
      "desc": "Regras de bloqueio (FI/II/FF) e busca de atividades independentes, compartilhadas pelas três aplicações."
+    },
+    {
+     "id": "g-acesso",
+     "label": "services/frozen/acesso · composição",
+     "members": [
+      "acesso"
+     ],
+     "desc": "AcessoProjeto é usado por composição por GerenciadorMedicoes e VerificadorAtrasosERecomendacao: carrega e grava pela porta da aplicação e devolve as atividades no tipo concreto dela, lido da assinatura da subclasse (ex.: GerenciadorMedicoesObra extends GerenciadorMedicoes<ProjetoObra, AtividadeObra>)."
     },
     {
      "id": "g-grafo",
@@ -1879,13 +1887,13 @@
    "classes": [
     {
      "id": "gerCron",
-     "name": "GerenciadorCronograma<P,A>",
+     "name": "GerenciadorCronograma<P,G,A>",
      "stereotype": "control",
      "tone": "frozen",
      "methods": [
       "+criarProjeto(dados): P",
       "+adicionarAtividade(projetoId, dados, paiId): A",
-      "+criarGrupo(...): Agrupamento",
+      "+criarGrupo(...): G",
       "+removerCronograma(projeto, cronograma)",
       "+cadastrarDependencia(projeto, pred, suc, tipo?, desfasamentoDias?, obrigatoria?): Dependencia",
       "+listarDependencias(projetoId): List<Dependencia>",
@@ -1893,7 +1901,7 @@
       "+atualizarDependencia(projetoId, dependenciaId, tipo?, desfasamentoDias?, obrigatoria?): Dependencia",
       "+removerDependencia(projetoId, dependenciaId)"
      ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -1908,15 +1916,15 @@
     },
     {
      "id": "fabrica",
-     "name": "IFabricaCronograma<P,A>",
+     "name": "IFabricaCronograma<P,G,A>",
      "stereotype": "interface",
      "tone": "frozen",
      "methods": [
       "+criarProjeto(dados): P",
       "+criarAtividade(projeto, dados): A",
-      "+criarGrupo(...): Agrupamento"
+      "+criarGrupo(...): G"
      ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:9",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:16",
      "desc": "Hot spot de criação (Factory Method).",
      "razao": "O framework não conhece as classes concretas de cada aplicação.",
      "faz": [
@@ -1968,14 +1976,12 @@
      "tone": "frozen",
      "methods": [
       "+registrarMedicao(projetoId, atividadeId, MedicaoInput): ComprovanteMedicao «final»",
-      "#carregarProjeto(id)*",
-      "#salvarProjeto(p)*",
-      "#iniciaExecucao(a, input, %): boolean*",
+      "#carregarProjeto(id) «final»",
       "#mensagemBloqueio(a, pendentes): String*",
       "#detectarAtraso(a, ref): boolean*",
       "#aoDetectarAtraso(a, m)"
      ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:17",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:25",
      "desc": "Fluxo fixo de registro de medição (Template Method).",
      "razao": "Toda aplicação mede, mas o fluxo e o bloqueio por precedência não podem variar.",
      "faz": [
@@ -2009,9 +2015,6 @@
      "stereotype": "control",
      "tone": "obra",
      "methods": [
-      "#carregarProjeto(id) → IObraRepository",
-      "#salvarProjeto(p)",
-      "#iniciaExecucao: medir serviço",
       "#detectarAtraso: avanço físico 10 pontos abaixo do previsto"
      ],
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/medicao/GerenciadorMedicoesObra.java:15",
@@ -2046,9 +2049,6 @@
      "stereotype": "control",
      "tone": "dev",
      "methods": [
-      "#carregarProjeto(id) → IProjetoSoftwareRepository",
-      "#salvarProjeto(p)",
-      "#iniciaExecucao: apontar horas",
       "#detectarAtraso: horas acima da estimativa sem aceite"
      ],
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/medicao/GerenciadorMedicoesDevFlow.java:15",
@@ -2085,12 +2085,11 @@
      "methods": [
       "+analisarAtraso(projetoId, input): PlanoReprogramacao «final»",
       "+aplicarAdiantamento(projetoId, atrasadaId, escolhidaId) «final»",
-      "#carregarProjeto(id)*",
-      "#salvarProjeto(p)*",
+      "#carregarProjeto(id) «final»",
       "#montarContexto(p, input): ContextoAtraso*",
       "#validarAdiantamento(atrasada, escolhida)*"
      ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:14",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
      "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method, PV3).",
      "razao": "Filtrar candidatas seguras é igual em toda aplicação; ranquear não é.",
      "faz": [
@@ -2189,7 +2188,7 @@
      "tone": "frozen",
      "methods": [
       "+validarPrecedencias(atividade): List<String>",
-      "+buscarCandidatasIndependentes(atrasada): List<A>"
+      "+buscarCandidatasIndependentes(atrasada): List<Atividade>"
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/GerenciadorDependencias.java:14",
      "desc": "Serviço de regras de precedência.",
@@ -2197,6 +2196,28 @@
      "faz": [
       "lista predecessoras pendentes",
       "busca candidatas independentes"
+     ]
+    },
+    {
+     "id": "acesso",
+     "name": "AcessoProjeto<P,A>",
+     "stereotype": "control",
+     "tone": "frozen",
+     "methods": [
+      "+carregar(projetoId): P",
+      "+salvar(projeto): P",
+      "+atividades(projeto): List<A>",
+      "+buscarAtividade(projeto, atividadeId): Optional<A>",
+      "+tipar(atividades): List<A>",
+      "+tipoAtividadeDeclarado(subclasse, template, indice): Class<A> «static»"
+     ],
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
+     "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+     "razao": "Carregar, gravar e devolver atividades no tipo da aplicação é igual para todas; a conversão checada falha cedo, com o nome da classe, em vez de estourar dentro de um hot spot.",
+     "faz": [
+      "carrega e grava o projeto pela porta IRepositorioProjeto",
+      "devolve as atividades no tipo concreto da aplicação",
+      "recusa atividade de outro tipo com IllegalStateException"
      ]
     },
     {
@@ -2445,7 +2466,6 @@
      "tone": "tcc",
      "methods": [
       "+validarPaginas(projetoId, secaoId, paginas, obs)",
-      "#iniciaExecucao: escrever página",
       "#detectarAtraso: ritmo de escrita 15 pontos abaixo do previsto"
      ],
      "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/medicao/GerenciadorMedicoesThesisFlow.java:21"
@@ -2742,6 +2762,25 @@
      "to": "grafo",
      "kind": "dependency",
      "label": "recusa ciclo"
+    },
+    {
+     "from": "gerMed",
+     "to": "acesso",
+     "kind": "association",
+     "directed": true,
+     "label": "acesso"
+    },
+    {
+     "from": "verif",
+     "to": "acesso",
+     "kind": "association",
+     "directed": true,
+     "label": "acesso"
+    },
+    {
+     "from": "acesso",
+     "to": "repoProjeto",
+     "kind": "dependency"
     }
    ],
    "path": [
@@ -3048,9 +3087,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,A>",
+     "name": "GerenciadorCronograma<P,G,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "members": [
       "criarProjeto(dados)",
       "adicionarAtividade(projetoId, dados, paiId)",
@@ -3067,10 +3106,10 @@
     },
     {
      "id": "fab",
-     "name": "IFabricaCronograma<P,A>",
+     "name": "IFabricaCronograma<P,G,A>",
      "kind": "control",
      "stereotype": "hot spot · factory",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:9",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:16",
      "members": [
       "criarProjeto(dados)",
       "criarAtividade(projeto, dados)"
@@ -3252,9 +3291,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,A>",
+     "name": "GerenciadorCronograma<P,G,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -3266,9 +3305,9 @@
     },
     {
      "id": "fab",
-     "name": "IFabricaCronograma<P,A>",
+     "name": "IFabricaCronograma<P,G,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:9",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:16",
      "desc": "Hot spot de criação (Factory Method).",
      "razao": "O framework não conhece as classes concretas de cada aplicação.",
      "faz": [
@@ -3638,14 +3677,11 @@
      "name": "GerenciadorMedicoes<A>",
      "kind": "control",
      "stereotype": "template method",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:17",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:25",
      "members": [
       "registrarMedicao(projetoId, atividadeId, input)",
-      "carregarProjeto(projetoId) «hook»",
-      "localizarAtividade(projeto, atividadeId)",
-      "iniciaExecucao(atividade, input, %) «hook»",
+      "carregarProjeto(projetoId) «final»",
       "mensagemBloqueio(atividade, pendentes) «hook»",
-      "salvarProjeto(projeto) «hook»",
       "detectarAtraso(atividade, agora) «hook»",
       "aoDetectarAtraso(atividade, medicao) «hook»"
      ],
@@ -3655,6 +3691,25 @@
       "valida e calcula pela regra",
       "bloqueia por precedência",
       "propaga avanço e detecta atraso"
+     ]
+    },
+    {
+     "id": "acesso",
+     "name": "AcessoProjeto<P,A>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
+     "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+     "razao": "Carregar, gravar e devolver atividades no tipo da aplicação é igual para todas; a conversão checada falha cedo, com o nome da classe, em vez de estourar dentro de um hot spot.",
+     "faz": [
+      "carrega e grava o projeto pela porta IRepositorioProjeto",
+      "devolve as atividades no tipo concreto da aplicação",
+      "recusa atividade de outro tipo com IllegalStateException"
+     ],
+     "stereotype": "frozen · composição",
+     "members": [
+      "carregar(projetoId)",
+      "buscarAtividade(projeto, atividadeId)",
+      "salvar(projeto)"
      ]
     },
     {
@@ -3735,6 +3790,7 @@
       "-medicoes: List<Medicao>"
      ],
      "members": [
+      "indicaExecucao(%, qtd) «static»",
       "registrarMedicao(%, qtd, obs, motivo, dias)",
       "propagarAvanco(regra)",
       "estaAtrasada(agora)"
@@ -3841,6 +3897,10 @@
     {
      "from": "svcApp",
      "to": "gm"
+    },
+    {
+     "from": "gm",
+     "to": "acesso"
     }
    ]
   },
@@ -3881,13 +3941,26 @@
      "id": "gm",
      "name": "GerenciadorMedicoes<A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:17",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:25",
      "desc": "Fluxo fixo de registro de medição (Template Method).",
      "razao": "Toda aplicação mede, mas o fluxo e o bloqueio por precedência não podem variar.",
      "faz": [
       "valida e calcula pela regra",
       "bloqueia por precedência",
       "propaga avanço e detecta atraso"
+     ]
+    },
+    {
+     "id": "acesso",
+     "name": "AcessoProjeto<P,A>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
+     "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+     "razao": "Carregar, gravar e devolver atividades no tipo da aplicação é igual para todas; a conversão checada falha cedo, com o nome da classe, em vez de estourar dentro de um hot spot.",
+     "faz": [
+      "carrega e grava o projeto pela porta IRepositorioProjeto",
+      "devolve as atividades no tipo concreto da aplicação",
+      "recusa atividade de outro tipo com IllegalStateException"
      ]
     },
     {
@@ -4003,13 +4076,13 @@
     },
     {
      "from": "gm",
-     "to": "gm",
-     "text": "carregarProjeto(projetoId) «hook»"
+     "to": "acesso",
+     "text": "carregar(projetoId)"
     },
     {
      "from": "gm",
-     "to": "gm",
-     "text": "localizarAtividade(projeto, atividadeId)"
+     "to": "acesso",
+     "text": "buscarAtividade(projeto, atividadeId)"
     },
     {
      "from": "gm",
@@ -4023,8 +4096,8 @@
     },
     {
      "from": "gm",
-     "to": "gm",
-     "text": "iniciaExecucao(atividade, input, %) «hook»"
+     "to": "atv",
+     "text": "indicaExecucao(%, qtd) «frozen»"
     },
     {
      "frag": "opt",
@@ -4098,8 +4171,8 @@
     },
     {
      "from": "gm",
-     "to": "gm",
-     "text": "salvarProjeto(projeto) «hook»"
+     "to": "acesso",
+     "text": "salvar(projeto)"
     },
     {
      "from": "gm",
@@ -4315,10 +4388,10 @@
      "name": "VerificadorAtrasosERecomendacao<A>",
      "kind": "control",
      "stereotype": "template method",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:14",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
      "members": [
       "analisarAtraso(projetoId, input)",
-      "carregarProjeto(projetoId) «hook»",
+      "carregarProjeto(projetoId) «final»",
       "montarContexto(projeto, input) «hook»",
       "identificarAtividadeAtrasada(atividades, id)"
      ],
@@ -4328,6 +4401,25 @@
       "identifica a atrasada e as candidatas livres",
       "pede o ranking à regra",
       "reposiciona a escolhida"
+     ]
+    },
+    {
+     "id": "acesso",
+     "name": "AcessoProjeto<P,A>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
+     "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+     "razao": "Carregar, gravar e devolver atividades no tipo da aplicação é igual para todas; a conversão checada falha cedo, com o nome da classe, em vez de estourar dentro de um hot spot.",
+     "faz": [
+      "carrega e grava o projeto pela porta IRepositorioProjeto",
+      "devolve as atividades no tipo concreto da aplicação",
+      "recusa atividade de outro tipo com IllegalStateException"
+     ],
+     "stereotype": "frozen · composição",
+     "members": [
+      "carregar(projetoId)",
+      "atividades(projeto)",
+      "tipar(candidatas)"
      ]
     },
     {
@@ -4508,6 +4600,10 @@
     {
      "from": "svcApp",
      "to": "ver"
+    },
+    {
+     "from": "ver",
+     "to": "acesso"
     }
    ]
   },
@@ -4548,13 +4644,26 @@
      "id": "ver",
      "name": "VerificadorAtrasosERecomendacao<A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:14",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
      "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method, PV3).",
      "razao": "Filtrar candidatas seguras é igual em toda aplicação; ranquear não é.",
      "faz": [
       "identifica a atrasada e as candidatas livres",
       "pede o ranking à regra",
       "reposiciona a escolhida"
+     ]
+    },
+    {
+     "id": "acesso",
+     "name": "AcessoProjeto<P,A>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
+     "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+     "razao": "Carregar, gravar e devolver atividades no tipo da aplicação é igual para todas; a conversão checada falha cedo, com o nome da classe, em vez de estourar dentro de um hot spot.",
+     "faz": [
+      "carrega e grava o projeto pela porta IRepositorioProjeto",
+      "devolve as atividades no tipo concreto da aplicação",
+      "recusa atividade de outro tipo com IllegalStateException"
      ]
     },
     {
@@ -4665,8 +4774,8 @@
     },
     {
      "from": "ver",
-     "to": "ver",
-     "text": "carregarProjeto(projetoId) «hook»"
+     "to": "acesso",
+     "text": "carregar(projetoId)"
     },
     {
      "from": "ver",
@@ -4702,6 +4811,11 @@
      "from": "ver",
      "to": "gd",
      "text": "buscarCandidatasIndependentes(atrasada)"
+    },
+    {
+     "from": "ver",
+     "to": "acesso",
+     "text": "tipar(candidatas)"
     },
     {
      "from": "gd",
@@ -4932,13 +5046,12 @@
      "name": "VerificadorAtrasosERecomendacao<A>",
      "kind": "control",
      "stereotype": "template method",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:14",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
      "members": [
       "aplicarAdiantamento(projetoId, atrasadaId, escolhidaId)",
-      "carregarProjeto(projetoId) «hook»",
+      "carregarProjeto(projetoId) «final»",
       "validarAdiantamento(atrasada, escolhida) «hook»",
-      "calcularNovaPosicao(ordenadas, atrasada, escolhida)",
-      "salvarProjeto(projeto) «hook»"
+      "calcularNovaPosicao(ordenadas, atrasada, escolhida)"
      ],
      "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method, PV3).",
      "razao": "Filtrar candidatas seguras é igual em toda aplicação; ranquear não é.",
@@ -4946,6 +5059,25 @@
       "identifica a atrasada e as candidatas livres",
       "pede o ranking à regra",
       "reposiciona a escolhida"
+     ]
+    },
+    {
+     "id": "acesso",
+     "name": "AcessoProjeto<P,A>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
+     "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+     "razao": "Carregar, gravar e devolver atividades no tipo da aplicação é igual para todas; a conversão checada falha cedo, com o nome da classe, em vez de estourar dentro de um hot spot.",
+     "faz": [
+      "carrega e grava o projeto pela porta IRepositorioProjeto",
+      "devolve as atividades no tipo concreto da aplicação",
+      "recusa atividade de outro tipo com IllegalStateException"
+     ],
+     "stereotype": "frozen · composição",
+     "members": [
+      "carregar(projetoId)",
+      "buscarAtividade(projeto, id)",
+      "salvar(projeto)"
      ]
     },
     {
@@ -5018,6 +5150,10 @@
     {
      "from": "svcApp",
      "to": "ver"
+    },
+    {
+     "from": "ver",
+     "to": "acesso"
     }
    ]
   },
@@ -5058,13 +5194,26 @@
      "id": "ver",
      "name": "VerificadorAtrasosERecomendacao<A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:14",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
      "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method, PV3).",
      "razao": "Filtrar candidatas seguras é igual em toda aplicação; ranquear não é.",
      "faz": [
       "identifica a atrasada e as candidatas livres",
       "pede o ranking à regra",
       "reposiciona a escolhida"
+     ]
+    },
+    {
+     "id": "acesso",
+     "name": "AcessoProjeto<P,A>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
+     "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
+     "razao": "Carregar, gravar e devolver atividades no tipo da aplicação é igual para todas; a conversão checada falha cedo, com o nome da classe, em vez de estourar dentro de um hot spot.",
+     "faz": [
+      "carrega e grava o projeto pela porta IRepositorioProjeto",
+      "devolve as atividades no tipo concreto da aplicação",
+      "recusa atividade de outro tipo com IllegalStateException"
      ]
     },
     {
@@ -5112,8 +5261,8 @@
     },
     {
      "from": "ver",
-     "to": "ver",
-     "text": "carregarProjeto(projetoId) «hook»"
+     "to": "acesso",
+     "text": "carregar(projetoId)"
     },
     {
      "from": "ver",
@@ -5159,8 +5308,8 @@
     },
     {
      "from": "ver",
-     "to": "ver",
-     "text": "salvarProjeto(projeto) «hook»"
+     "to": "acesso",
+     "text": "salvar(projeto)"
     },
     {
      "from": "ver",
@@ -5571,7 +5720,7 @@
       "receberVinculo()"
      ],
      "notes": [
-      "Realizada pelo controller de cada aplicação (CronogramaCronogramaObraController, CronogramaSoftwareController, CronogramaPesquisaController), que só fala com o service da própria aplicação."
+      "Realizada pelo controller de cada aplicação (CronogramaObraController, CronogramaSoftwareController, CronogramaPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -5668,7 +5817,7 @@
      "stereotype": "hot spot da aplicação",
      "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por CronogramaCronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
+      "Implementado por CronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
      ],
      "members": [
       "criarDependencia(projetoId, input)"
@@ -5688,9 +5837,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,A>",
+     "name": "GerenciadorCronograma<P,G,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "members": [
       "cadastrarDependencia(projeto, pred, suc, tipo?, desfasamentoDias?, obrigatoria?)"
      ],
@@ -5814,7 +5963,7 @@
      "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por CronogramaCronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
+      "Implementado por CronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
      ]
     },
     {
@@ -5827,9 +5976,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,A>",
+     "name": "GerenciadorCronograma<P,G,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -7444,7 +7593,6 @@
      "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/medicao/GerenciadorMedicoesObra.java:15",
      "members": [
       "registrarMedicao(obraId, etapaId, MedicaoInput)",
-      "iniciaExecucao(atividade, input, %) «hook»",
       "mensagemBloqueio(atividade, pendentes) «hook»",
       "detectarAtraso(atividade, agora) «hook»"
      ],
@@ -7549,6 +7697,7 @@
       "-posicao"
      ],
      "members": [
+      "indicaExecucao(%, qtd) «static»",
       "registrarMedicao(%, qtd, obs, motivo, dias)",
       "propagarAvanco(regra)",
       "estaAtrasada(agora)",
@@ -7859,8 +8008,8 @@
     },
     {
      "from": "gm",
-     "to": "gm",
-     "text": "iniciaExecucao(atividade, input, %) «hook»"
+     "to": "atv",
+     "text": "indicaExecucao(%, qtd) «frozen»"
     },
     {
      "frag": "opt",
@@ -9281,7 +9430,7 @@
       "removerVinculo()"
      ],
      "notes": [
-      "Realizado no código por: CronogramaCronogramaObraController → CronogramaObraService → GerenciadorCronograma (que recusa duplicata e ciclo com GrafoDependencias e limita o desfasamento a ±365 dias)"
+      "Realizado no código por: CronogramaObraController → CronogramaObraService → GerenciadorCronograma (que recusa duplicata e ciclo com GrafoDependencias e limita o desfasamento a ±365 dias)"
      ]
     },
     {
@@ -9367,9 +9516,9 @@
     },
     {
      "id": "ctrl",
-     "name": "CronogramaCronogramaObraController",
+     "name": "CronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaCronogramaObraController.java:28",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaObraController.java:38",
      "members": [
       "POST /api/obras/{id}/dependencias",
       "PATCH /api/obras/{id}/dependencias/{dependenciaId}",
@@ -9402,9 +9551,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
+     "name": "GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -9592,9 +9741,9 @@
     },
     {
      "id": "ctrl",
-     "name": "CronogramaCronogramaObraController",
+     "name": "CronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaCronogramaObraController.java:28",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaObraController.java:38",
      "desc": "API REST de dependências entre etapas.",
      "razao": "Vínculos têm ciclo de vida próprio dentro da obra.",
      "faz": [
@@ -9615,9 +9764,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
+     "name": "GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -10113,9 +10262,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
+     "name": "GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "members": [
       "criarProjeto(input)",
       "adicionarAtividade(obraId, input, idItemPai)"
@@ -10332,9 +10481,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
+     "name": "GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -11733,9 +11882,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
+     "name": "GerenciadorCronograma<ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "members": [
       "criarProjeto(input)",
       "criarGrupo(projetoId, nome, chave, null, posicao)",
@@ -11962,9 +12111,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
+     "name": "GerenciadorCronograma<ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -13034,7 +13183,6 @@
      "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/medicao/GerenciadorMedicoesDevFlow.java:15",
      "members": [
       "registrarMedicao(projetoId, itemId, MedicaoInput(null, horas, ...))",
-      "iniciaExecucao(atividade, input, %) «hook»",
       "mensagemBloqueio(atividade, pendentes) «hook»",
       "detectarAtraso(atividade, agora) «hook»"
      ],
@@ -13139,6 +13287,7 @@
       "-criteriosAtendidos"
      ],
      "members": [
+      "indicaExecucao(%, qtd) «static»",
       "marcarCriterios(atendidos)",
       "registrarMedicao(%, horas, obs, motivo, dias)",
       "propagarAvanco(regra)",
@@ -13477,8 +13626,8 @@
     },
     {
      "from": "gm",
-     "to": "gm",
-     "text": "iniciaExecucao(atividade, input, %) «hook»"
+     "to": "item",
+     "text": "indicaExecucao(%, qtd) «frozen»"
     },
     {
      "frag": "opt",
@@ -13733,9 +13882,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
+     "name": "GerenciadorCronograma<ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "members": [
       "cadastrarDependencia(projeto, pred, suc, tipo, null, obrigatoria)",
       "listarDependencias(projetoId)"
@@ -13898,9 +14047,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
+     "name": "GerenciadorCronograma<ProjetoDevFlow, AgrupamentoDevFlow, AtividadeDevFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -15037,9 +15186,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AgrupamentoThesisFlow, AtividadeThesisFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -15232,9 +15381,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AgrupamentoThesisFlow, AtividadeThesisFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -16375,7 +16524,6 @@
      ],
      "members": [
       "registrarMedicao(projetoId, secaoId, MedicaoInput(null, quantidade, ...))",
-      "iniciaExecucao(secao, input, %) «hook»",
       "mensagemBloqueio(secao, pendentes) «hook»",
       "detectarAtraso(secao, agora) «hook»",
       "validarPaginas(projetoId, secaoId, paginasValidadas, obs)",
@@ -16476,6 +16624,7 @@
       "informa a quantidade executada"
      ],
      "members": [
+      "indicaExecucao(%, qtd) «static»",
       "registrarMedicao(%, quantidade, obs, motivo, dias)",
       "propagarAvanco(regra)",
       "estaAtrasada(agora)",
@@ -16754,8 +16903,8 @@
     },
     {
      "from": "gm",
-     "to": "gm",
-     "text": "iniciaExecucao(secao, input, %) «hook»"
+     "to": "secao",
+     "text": "indicaExecucao(%, qtd) «frozen»"
     },
     {
      "frag": "opt",
@@ -17054,9 +17203,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AgrupamentoThesisFlow, AtividadeThesisFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
@@ -17213,9 +17362,9 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AgrupamentoThesisFlow, AtividadeThesisFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
      "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [

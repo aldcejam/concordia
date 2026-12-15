@@ -10,6 +10,7 @@ import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.valueobjects.UnidadeFederativa;
@@ -60,7 +61,7 @@ class ObraServiceDependenciasTest {
         ObraServiceDependenciasTest.DependenciaRepositoryFake dependenciaRepository = new DependenciaRepositoryFake();
         IEmpresaRepository empresaRepository = Mockito.mock(IEmpresaRepository.class);
         RegraFinanceiraObra regraProgresso = new RegraFinanceiraObra();
-        GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
+        GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
                 new GerenciadorCronograma<>(
                         new FabricaCronogramaObra(empresaRepository), obraRepository, dependenciaRepository);
 

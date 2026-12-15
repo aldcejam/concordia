@@ -4,13 +4,16 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.chronos.entities.dependencia.Dependencia;
+import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.port.IRepositorioProjeto;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
+import br.com.chronos.services.hot.criacao.IFabricaCronograma;
 import br.com.chronos.services.hot.importacao.ImportadorCronograma;
+import jakarta.annotation.Nullable;
 import jakarta.persistence.EntityNotFoundException;
 import java.util.ArrayList;
 import java.util.List;
@@ -24,7 +27,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 class GerenciadorCronogramaDependenciasTest {
 
     private final List<Dependencia> dependencias = new ArrayList<>();
-    private GerenciadorCronograma<Projeto, Atividade, Object, Object> cronograma;
+    private GerenciadorCronograma<Projeto, GrupoSimples, Atividade, Object, Object> cronograma;
     private Projeto projeto;
     private Atividade fundacao;
     private Atividade estrutura;
@@ -37,7 +40,33 @@ class GerenciadorCronogramaDependenciasTest {
         fundacao = atividade("Fundação");
         estrutura = atividade("Estrutura");
         alvenaria = atividade("Alvenaria");
-        cronograma = new GerenciadorCronograma<>(null, new ProjetoRepositoryFake(), new DependenciaRepositoryFake());
+        cronograma = new GerenciadorCronograma<>(
+                new FabricaFake(), new ProjetoRepositoryFake(), new DependenciaRepositoryFake());
+    }
+
+    @Test
+    void exigeFabricaRepositorioEDependencias() {
+        FabricaFake fabrica = new FabricaFake();
+        ProjetoRepositoryFake projetos = new ProjetoRepositoryFake();
+        DependenciaRepositoryFake vinculos = new DependenciaRepositoryFake();
+
+        assertThatThrownBy(() -> new GerenciadorCronograma<>(null, projetos, vinculos))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("fábrica");
+        assertThatThrownBy(() -> new GerenciadorCronograma<>(fabrica, null, vinculos))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("repositório de projetos");
+        assertThatThrownBy(() -> new GerenciadorCronograma<>(fabrica, projetos, null))
+                .isInstanceOf(NullPointerException.class)
+                .hasMessageContaining("repositório de dependências");
+    }
+
+    @Test
+    void criarGrupoDevolveOAgrupamentoDaAplicacaoSemConversao() {
+        GrupoSimples grupo = cronograma.criarGrupo(projeto.getId(), "Fundações", "1", null, 500.0);
+
+        assertThat(grupo.getCodigo()).isEqualTo("1");
+        assertThat(projeto.getCronogramas()).contains(grupo);
     }
 
     @Test
@@ -157,10 +186,44 @@ class GerenciadorCronogramaDependenciasTest {
         }
     }
 
-    private static final class ProjetoRepositoryFake implements IRepositorioProjeto<Projeto> {
+    private static final class GrupoSimples extends Agrupamento {
+        private GrupoSimples(
+                Projeto projeto,
+                String nome,
+                @Nullable String codigo,
+                @Nullable Agrupamento pai,
+                @Nullable Double posicao) {
+            super(projeto, nome, codigo, pai, posicao);
+        }
+    }
+
+    private static final class FabricaFake
+            implements IFabricaCronograma<Projeto, GrupoSimples, Atividade, Object, Object> {
+        @Override
+        public Projeto criarProjeto(Object dados) {
+            return new Projeto(dados.toString()) {};
+        }
+
+        @Override
+        public Atividade criarAtividade(Projeto projeto, Object dados) {
+            return new AtividadeSimples(projeto, dados.toString());
+        }
+
+        @Override
+        public GrupoSimples criarGrupo(
+                Projeto projeto,
+                String nome,
+                @Nullable String codigo,
+                @Nullable Agrupamento pai,
+                @Nullable Double posicao) {
+            return new GrupoSimples(projeto, nome, codigo, pai, posicao);
+        }
+    }
+
+    private final class ProjetoRepositoryFake implements IRepositorioProjeto<Projeto> {
         @Override
         public Optional<Projeto> findById(UUID id) {
-            return Optional.empty();
+            return projeto.getId().equals(id) ? Optional.of(projeto) : Optional.empty();
         }
 
         @Override

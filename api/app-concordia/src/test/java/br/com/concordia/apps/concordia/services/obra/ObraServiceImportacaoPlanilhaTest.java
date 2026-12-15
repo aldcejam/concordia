@@ -2,17 +2,21 @@ package br.com.concordia.apps.concordia.services.obra;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.chronos.entities.hierarquia.Cronograma;
+import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
+import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.valueobjects.UnidadeFederativa;
 import br.com.concordia.apps.concordia.infra.exceptions.PlanilhaInvalidaException;
 import br.com.concordia.apps.concordia.port.IEmpresaRepository;
 import br.com.concordia.apps.concordia.port.IObraRepository;
+import br.com.concordia.apps.concordia.services.hot.criacao.FabricaCronogramaObra;
 import br.com.concordia.apps.concordia.services.hot.importacao.ImportadorPlanilhaSinapi;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ItemPlanilha;
@@ -43,8 +47,9 @@ class ObraServiceImportacaoPlanilhaTest {
     private PlanilhaOrcamento lida;
 
     private final ObraRepositoryFake obras = new ObraRepositoryFake();
-    private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
-            new GerenciadorCronograma<>(null, obras, null);
+    private final GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
+            new GerenciadorCronograma<>(
+                    new FabricaCronogramaObra(new EmpresaRepositoryFake()), obras, mock(IDependenciaRepository.class));
 
     private final ObraService service = new ObraService(
             new CronogramaObraService(new EmpresaRepositoryFake(), null, null, cronograma),

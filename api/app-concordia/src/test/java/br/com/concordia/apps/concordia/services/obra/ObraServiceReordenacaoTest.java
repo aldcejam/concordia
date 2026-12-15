@@ -6,6 +6,7 @@ import static org.mockito.Mockito.*;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
+import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.valueobjects.UnidadeFederativa;
@@ -38,7 +39,7 @@ class ObraServiceReordenacaoTest {
         IObraMapper obraMapper = mock(IObraMapper.class);
         IDependenciaRepository deps = mock(IDependenciaRepository.class);
         RegraFinanceiraObra regraProgresso = new RegraFinanceiraObra();
-        GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
+        GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
                 new GerenciadorCronograma<>(new FabricaCronogramaObra(empresaRepository), obraRepository, deps);
         VerificadorAtrasosObra verificadorAtrasos = new VerificadorAtrasosObra(
                 new RecomendacaoCanteiroObra(mock()), new GerenciadorDependencias(deps), obraRepository);

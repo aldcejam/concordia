@@ -4,6 +4,7 @@ import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IRepositorioProjeto;
+import br.com.chronos.services.frozen.acesso.AcessoProjeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.dtos.ContextoAtraso;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
@@ -13,11 +14,16 @@ import java.util.List;
 import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
+/**
+ * Template Method da reprogramação: {@link #analisarAtraso} monta o contexto (hot spot), filtra as candidatas
+ * independentes (frozen) e pede a recomendação à regra da aplicação (Strategy); {@link #aplicarAdiantamento} aplica as
+ * travas do núcleo antes do veto opcional da aplicação ({@link #validarAdiantamento}).
+ */
 public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A extends Atividade, I> {
 
     private final IRegraRecomendacaoAdiantamento<A> regraRecomendacao;
     private final GerenciadorDependencias dependencias;
-    private final IRepositorioProjeto<P> repositorio;
+    private final AcessoProjeto<P, A> acesso;
     private final TransactionOperations tx;
 
     protected VerificadorAtrasosERecomendacao(
@@ -34,23 +40,23 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
             TransactionOperations tx) {
         this.regraRecomendacao = regraRecomendacao;
         this.dependencias = dependencias;
-        this.repositorio = repositorio;
+        this.acesso = new AcessoProjeto<>(
+                repositorio,
+                AcessoProjeto.tipoAtividadeDeclarado(getClass(), VerificadorAtrasosERecomendacao.class, 1));
         this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
     }
 
     public final PlanoReprogramacao analisarAtraso(UUID projetoId, I input) {
         return tx.execute(status -> {
             P projeto = carregarProjeto(projetoId);
-            @SuppressWarnings("unchecked")
-            List<A> atividades =
-                    projeto.listarAtividades().stream().map(r -> (A) r).toList();
+            List<A> atividades = acesso.atividades(projeto);
             if (atividades.isEmpty()) {
                 throw new IllegalArgumentException("O projeto não possui atividades cadastradas para análise.");
             }
 
             ContextoAtraso ctx = montarContexto(projeto, input);
             A atrasada = identificarAtividadeAtrasada(atividades, ctx.atividadeAtrasadaId());
-            List<A> livres = dependencias.buscarCandidatasIndependentes(atrasada);
+            List<A> livres = acesso.tipar(dependencias.buscarCandidatasIndependentes(atrasada));
 
             String codigoAtrasada = atrasada.getCodigo() != null ? atrasada.getCodigo() : "";
             if (livres.isEmpty()) {
@@ -76,23 +82,16 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
         });
     }
 
-    @SuppressWarnings("unchecked")
     public final void aplicarAdiantamento(UUID projetoId, UUID atrasadaId, UUID escolhidaId) {
         tx.executeWithoutResult(status -> {
             P projeto = carregarProjeto(projetoId);
             List<Atividade> atividades = projeto.listarAtividades();
 
-            A atrasada = atividades.stream()
-                    .filter(r -> r.getId() != null && r.getId().equals(atrasadaId))
-                    .findFirst()
-                    .map(r -> (A) r)
+            A atrasada = acesso.buscarAtividade(projeto, atrasadaId)
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade atrasada com ID %s não encontrada".formatted(atrasadaId)));
 
-            A escolhida = atividades.stream()
-                    .filter(r -> r.getId() != null && r.getId().equals(escolhidaId))
-                    .findFirst()
-                    .map(r -> (A) r)
+            A escolhida = acesso.buscarAtividade(projeto, escolhidaId)
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade adiantada com ID %s não encontrada".formatted(escolhidaId)));
 
@@ -105,7 +104,7 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
                         "%s já está em execução: adiantar serve para atividades que ainda não começaram."
                                 .formatted(rotulo(escolhida)));
             }
-            List<A> candidatas = dependencias.buscarCandidatasIndependentes(atrasada);
+            List<Atividade> candidatas = dependencias.buscarCandidatasIndependentes(atrasada);
             if (candidatas.stream().noneMatch(c -> escolhida.getId().equals(c.getId()))) {
                 throw new ConflitoException(
                         "%s não pode ser adiantada para compensar %s: depende da atividade atrasada ou possui predecessoras obrigatórias pendentes."
@@ -114,7 +113,7 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
             validarAdiantamento(atrasada, escolhida);
             double novaPosicao = calcularNovaPosicao(atividades, atrasada, escolhida);
             escolhida.moverParaLogoApos(atrasada, novaPosicao);
-            salvarProjeto(projeto);
+            acesso.salvar(projeto);
         });
     }
 
@@ -149,14 +148,8 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
                 : atividade.getCodigo();
     }
 
-    protected P carregarProjeto(UUID id) {
-        return repositorio
-                .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Projeto com ID %s não foi encontrado".formatted(id)));
-    }
-
-    protected void salvarProjeto(P projeto) {
-        repositorio.save(projeto);
+    protected final P carregarProjeto(UUID id) {
+        return acesso.carregar(id);
     }
 
     protected abstract ContextoAtraso montarContexto(P projeto, I input);

@@ -15,6 +15,7 @@ import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.ProjetoThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.valueobjects.NaturezaSecao;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.valueobjects.TipoSecaoPesquisa;
+import br.com.concordia.apps.thesisflow.services.hot.criacao.FabricaCronogramaThesisFlow;
 import br.com.concordia.apps.thesisflow.services.hot.importacao.ImportadorEstruturaTccJson;
 import br.com.concordia.apps.thesisflow.services.hot.importacao.ImportadorSumarioMarkdown;
 import br.com.concordia.apps.thesisflow.services.hot.importacao.dtos.BlocoTccImportado;
@@ -155,9 +156,16 @@ class ImportadoresTccTest {
 
         ImportadorEstruturaTccJson importador = new ImportadorEstruturaTccJson(estrutura);
         List<Dependencia> gravadas = new ArrayList<>();
-        GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
+        GerenciadorCronograma<
+                        ProjetoThesisFlow,
+                        AgrupamentoThesisFlow,
+                        AtividadeThesisFlow,
+                        ProjetoPesquisaInput,
+                        CapituloPesquisaInput>
                 cronograma = new GerenciadorCronograma<>(
-                        null, new ProjetoRepositoryFake(), new DependenciaRepositoryFake(gravadas));
+                        new FabricaCronogramaThesisFlow(),
+                        new ProjetoRepositoryFake(),
+                        new DependenciaRepositoryFake(gravadas));
 
         assertThatThrownBy(() -> cronograma.importar(importador))
                 .isInstanceOf(ConflitoException.class)

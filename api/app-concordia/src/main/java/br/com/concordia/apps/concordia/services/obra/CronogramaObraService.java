@@ -7,6 +7,7 @@ import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
+import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.port.IEmpresaRepository;
@@ -40,13 +41,13 @@ public class CronogramaObraService {
     private final IEmpresaRepository empresaRepository;
     private final IObraMapper mapper;
     private final IRegraCalculoProgresso<AtividadeObra> regraProgresso;
-    private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma;
+    private final GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> cronograma;
 
     public CronogramaObraService(
             IEmpresaRepository empresaRepository,
             IObraMapper mapper,
             IRegraCalculoProgresso<AtividadeObra> regraProgresso,
-            GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma) {
+            GerenciadorCronograma<ProjetoObra, AgrupamentoObra, AtividadeObra, ObraInput, EtapaInput> cronograma) {
         this.empresaRepository = empresaRepository;
         this.mapper = mapper;
         this.regraProgresso = regraProgresso;

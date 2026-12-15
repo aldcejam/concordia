@@ -27,13 +27,22 @@ import org.springframework.transaction.annotation.Transactional;
 public class CronogramaPesquisaService {
 
     private final GerenciadorCronograma<
-                    ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
+                    ProjetoThesisFlow,
+                    AgrupamentoThesisFlow,
+                    AtividadeThesisFlow,
+                    ProjetoPesquisaInput,
+                    CapituloPesquisaInput>
             cronograma;
     private final IRegraCalculoProgresso<AtividadeThesisFlow> regraProgresso;
     private final GerenciadorDependencias etapas;
 
     public CronogramaPesquisaService(
-            GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
+            GerenciadorCronograma<
+                            ProjetoThesisFlow,
+                            AgrupamentoThesisFlow,
+                            AtividadeThesisFlow,
+                            ProjetoPesquisaInput,
+                            CapituloPesquisaInput>
                     cronograma,
             IRegraCalculoProgresso<AtividadeThesisFlow> regraProgresso,
             GerenciadorDependencias etapas) {
@@ -57,7 +66,7 @@ public class CronogramaPesquisaService {
 
     @Transactional
     public BlocoPesquisaOutput criarBloco(UUID projetoId, BlocoPesquisaInput input) {
-        AgrupamentoThesisFlow bloco = (AgrupamentoThesisFlow)
+        AgrupamentoThesisFlow bloco =
                 cronograma.criarGrupo(projetoId, input.nome(), input.codigo(), null, input.posicao());
         bloco.definirEmenta(input.ementa());
         return toOutput(bloco);
