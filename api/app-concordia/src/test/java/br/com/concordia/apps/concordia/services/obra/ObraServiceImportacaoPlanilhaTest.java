@@ -5,15 +5,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.chronos.entities.hierarquia.Cronograma;
-import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
+import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.valueobjects.UnidadeFederativa;
-import br.com.concordia.apps.concordia.exceptions.PlanilhaInvalidaException;
+import br.com.concordia.apps.concordia.infra.exceptions.PlanilhaInvalidaException;
 import br.com.concordia.apps.concordia.port.IEmpresaRepository;
 import br.com.concordia.apps.concordia.port.IObraRepository;
-import br.com.concordia.apps.concordia.services.hot.importacao.PlanilhaSinapiBuilder;
+import br.com.concordia.apps.concordia.services.hot.importacao.ImportadorPlanilhaSinapi;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ItemPlanilha;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.NoEapResumo;
@@ -40,14 +40,17 @@ class ObraServiceImportacaoPlanilhaTest {
     /** planilha que o parser falso devolve: o LeitorArquivoImportacao o escolhe pela extensão */
     private PlanilhaOrcamento lida;
 
+    private final ObraRepositoryFake obras = new ObraRepositoryFake();
+
     private final ObraService service = new ObraService(
-            new ObraRepositoryFake(),
+            obras,
             new EmpresaRepositoryFake(),
             null,
             null,
             null,
+            new GerenciadorCronograma<>(null, obras, null),
             null,
-            new ImportadorCronogramaDirector(),
+            null,
             new LeitorArquivoImportacao(List.of(new ParserFake(List.of(".xlsx", ".xls"), conteudo -> lida))));
 
     private static ArquivoImportacao arquivo(String nome) {
@@ -123,7 +126,7 @@ class ObraServiceImportacaoPlanilhaTest {
 
         assertThat(resumo.composicoesProprias()).isEqualTo(2);
         NoEapResumo pavimentacao = resumo.eap().get(1).filhos().get(0);
-        assertThat(pavimentacao.banco()).isEqualTo(PlanilhaSinapiBuilder.COMPOSICAO_PROPRIA);
+        assertThat(pavimentacao.banco()).isEqualTo(ImportadorPlanilhaSinapi.COMPOSICAO_PROPRIA);
         assertThat(resumo.avisos()).anyMatch(aviso -> aviso.contains("composição própria"));
     }
 

@@ -30,7 +30,6 @@ class ObraServiceReordenacaoTest {
 
     private IObraRepository obraRepository;
     private ObraService obraService;
-    private VerificadorAtrasosObra verificadorAtrasos;
 
     @BeforeEach
     void setUp() {
@@ -41,9 +40,18 @@ class ObraServiceReordenacaoTest {
         RegraFinanceiraObra regraProgresso = new RegraFinanceiraObra();
         GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
                 new GerenciadorCronograma<>(new FabricaCronogramaObra(empresaRepository), obraRepository, deps);
-        obraService = new ObraService(obraRepository, empresaRepository, obraMapper, deps, regraProgresso, cronograma);
-        verificadorAtrasos = new VerificadorAtrasosObra(
+        VerificadorAtrasosObra verificadorAtrasos = new VerificadorAtrasosObra(
                 new RecomendacaoCanteiroObra(mock()), new GerenciadorDependencias(deps), obraRepository);
+        obraService = new ObraService(
+                obraRepository,
+                empresaRepository,
+                obraMapper,
+                deps,
+                regraProgresso,
+                cronograma,
+                null,
+                verificadorAtrasos,
+                null);
     }
 
     @Test
@@ -74,8 +82,7 @@ class ObraServiceReordenacaoTest {
 
         when(obraRepository.findById(obraId)).thenReturn(Optional.of(obra));
 
-        verificadorAtrasos.aplicarAdiantamento(obraId, idEtapa1, idEtapa3);
-        List<EtapaOutput> resultado = obraService.listarEtapas(obraId);
+        List<EtapaOutput> resultado = obraService.reordenarEtapa(obraId, idEtapa1, idEtapa3);
 
         assertEquals(3, resultado.size());
         assertEquals("Demolição", resultado.get(0).nome());

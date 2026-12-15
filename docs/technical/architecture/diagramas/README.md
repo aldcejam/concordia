@@ -5,7 +5,7 @@ organizados por frozen spots e hot spots do ChronosFramework.
 
 | Arquivo | O que é |
 |---|---|
-| `diagramas.json` | Os diagramas. O `path` de cada um define a posição no menu lateral (`["Hot spots", "Importação · ICronogramaBuilder", "Obra · UC-OBR-001 Importar planilha"]`); `nav` dá a descrição de cada grupo. |
+| `diagramas.json` | Os diagramas. O `path` de cada um define a posição no menu lateral (`["Hot spots", "Importação · ImportadorCronograma", "Obra · UC-OBR-001 Importar planilha"]`); `nav` dá a descrição de cada grupo. |
 | `catalogo-classes.json` | Uma entrada por classe: `desc` (para que serve, uma frase) e `faz` (principais responsabilidades). Vale para a classe em todos os diagramas. |
 
 ## Ao mudar o código

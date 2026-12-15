@@ -6,31 +6,39 @@ import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
-import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
+import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.port.IEmpresaRepository;
 import br.com.concordia.apps.concordia.port.IObraRepository;
-import br.com.concordia.apps.concordia.services.hot.importacao.EapCsvBuilder;
-import br.com.concordia.apps.concordia.services.hot.importacao.ImportacaoObraBuilder;
-import br.com.concordia.apps.concordia.services.hot.importacao.PlanilhaSinapiBuilder;
+import br.com.concordia.apps.concordia.services.hot.importacao.ImportadorEapCsv;
+import br.com.concordia.apps.concordia.services.hot.importacao.ImportadorObra;
+import br.com.concordia.apps.concordia.services.hot.importacao.ImportadorPlanilhaSinapi;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.PlanilhaOrcamento;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ResumoImportacao;
+import br.com.concordia.apps.concordia.services.hot.medicao.GerenciadorMedicoesObra;
+import br.com.concordia.apps.concordia.services.hot.reprogramacao.VerificadorAtrasosObra;
 import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaInput;
+import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaOutput;
+import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaOutput.EtapaResumo;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.EtapaOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.MedicaoOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ObraOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ResultadoImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.SugestaoAtrasoInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.VinculoEtapaOutput;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.Valid;
 import java.math.BigDecimal;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -38,7 +46,6 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
@@ -53,7 +60,8 @@ public class ObraService {
     private final IDependenciaRepository dependenciaRepository;
     private final IRegraCalculoProgresso<AtividadeObra> regraProgresso;
     private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma;
-    private final ImportadorCronogramaDirector director;
+    private final GerenciadorMedicoesObra gerenciadorMedicoes;
+    private final VerificadorAtrasosObra verificadorAtrasos;
     private final LeitorArquivoImportacao leitor;
 
     public ObraService(
@@ -62,29 +70,10 @@ public class ObraService {
             IObraMapper mapper,
             IDependenciaRepository dependenciaRepository,
             IRegraCalculoProgresso<AtividadeObra> regraProgresso,
-            GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma) {
-        this(
-                obraRepository,
-                empresaRepository,
-                mapper,
-                dependenciaRepository,
-                regraProgresso,
-                cronograma,
-                new ImportadorCronogramaDirector(),
-                null);
-    }
-
-    @Autowired
-    public ObraService(
-            IObraRepository obraRepository,
-            IEmpresaRepository empresaRepository,
-            IObraMapper mapper,
-            IDependenciaRepository dependenciaRepository,
-            IRegraCalculoProgresso<AtividadeObra> regraProgresso,
             GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma,
-            ImportadorCronogramaDirector director,
+            GerenciadorMedicoesObra gerenciadorMedicoes,
+            VerificadorAtrasosObra verificadorAtrasos,
             LeitorArquivoImportacao leitor) {
-        this.director = director;
         this.leitor = leitor;
         this.obraRepository = obraRepository;
         this.empresaRepository = empresaRepository;
@@ -92,11 +81,54 @@ public class ObraService {
         this.dependenciaRepository = dependenciaRepository;
         this.regraProgresso = regraProgresso;
         this.cronograma = cronograma;
+        this.gerenciadorMedicoes = gerenciadorMedicoes;
+        this.verificadorAtrasos = verificadorAtrasos;
     }
+
+    // ======= vvv hot spots vvv =======
+
+    public ResumoImportacao resumir(@Valid ArquivoImportacao arquivo) {
+        return importador(arquivo, null, null).validar();
+    }
+
+    @Transactional
+    public ResultadoImportacao importar(@Valid ArquivoImportacao arquivo, DadosObraImportacao dados) {
+        ImportadorObra importador = importador(arquivo, dados, obterEmpresa(dados.idEmpresa()));
+        ResumoImportacao resumo = importador.validar();
+        ProjetoObra salva = cronograma.importar(importador);
+        return new ResultadoImportacao(salva.getId(), salva.getDescricao(), resumo);
+    }
+
+    @Transactional
+    public EtapaOutput registrarMedicao(UUID obraId, UUID etapaId, MedicaoInput input) {
+        gerenciadorMedicoes.registrarMedicao(obraId, etapaId, input);
+        return buscarEtapaPorId(obraId, etapaId);
+    }
+
+    @Transactional
+    public PlanoReprogramacao analisarAtraso(UUID obraId, SugestaoAtrasoInput input) {
+        return verificadorAtrasos.analisarAtraso(obraId, input);
+    }
+
+    @Transactional
+    public List<EtapaOutput> reordenarEtapa(UUID obraId, UUID etapaAtrasadaId, UUID etapaAdiantadaId) {
+        verificadorAtrasos.aplicarAdiantamento(obraId, etapaAtrasadaId, etapaAdiantadaId);
+        return listarEtapas(obraId);
+    }
+
+    // ======= ^^^ hot spots ^^^ =======
+
+    // ======= vvv frozen spots vvv ======
 
     @Transactional
     public ObraOutput criar(ObraInput request) {
         return mapper.toOutputDto(cronograma.criarProjeto(request));
+    }
+
+    @Transactional(readOnly = true)
+    public List<ObraOutput> listar() {
+        List<ProjetoObra> obras = obraRepository.findAll();
+        return mapper.toOutputDto(obras);
     }
 
     @Transactional(readOnly = true)
@@ -133,31 +165,10 @@ public class ObraService {
         obraRepository.deleteById(id);
     }
 
-    @Transactional(readOnly = true)
-    public List<ObraOutput> listar() {
-        List<ProjetoObra> obras = obraRepository.findAll();
-        return mapper.toOutputDto(obras);
-    }
-
-    /**
-     * UC-OBR-001 — pré-visualização da importação: lê o arquivo (planilha Excel ou EAP em CSV), valida e devolve o
-     * resumo da EAP sem persistir nada.
-     */
-    public ResumoImportacao resumir(@Valid ArquivoImportacao arquivo) {
-        return builder(arquivo, null, null).validar();
-    }
-
-    /**
-     * UC-OBR-001 — cria uma obra nova a partir do arquivo: o formato (pela extensão) só decide o parser e o builder;
-     * o Director conduz a montagem e a obra é persistida com a EAP completa.
-     */
     @Transactional
-    public ResultadoImportacao importar(@Valid ArquivoImportacao arquivo, DadosObraImportacao dados) {
-        ImportacaoObraBuilder builder = builder(arquivo, dados, obterEmpresa(dados.idEmpresa()));
-        ResumoImportacao resumo = builder.validar();
-        ProjetoObra obra = (ProjetoObra) director.construirCronograma(builder);
-        ProjetoObra salva = obraRepository.save(obra);
-        return new ResultadoImportacao(salva.getId(), salva.getDescricao(), resumo);
+    public EtapaOutput criarEtapa(UUID obraId, EtapaInput request) {
+        AtividadeObra item = cronograma.adicionarAtividade(obraId, request, request.idItemPai());
+        return toEtapaOutput(item, contexto((ProjetoObra) item.getProjeto()));
     }
 
     @Transactional(readOnly = true)
@@ -169,10 +180,15 @@ public class ObraService {
                 .toList();
     }
 
-    @Transactional
-    public EtapaOutput criarEtapa(UUID obraId, EtapaInput request) {
-        AtividadeObra item = cronograma.adicionarAtividade(obraId, request, request.idItemPai());
-        return toEtapaOutput(item, contexto((ProjetoObra) item.getProjeto()));
+    @Transactional(readOnly = true)
+    public EtapaOutput buscarEtapaPorId(UUID obraId, UUID etapaId) {
+        ProjetoObra obra = obterObra(obraId);
+        AtividadeObra item = obra.getItensSinapi().stream()
+                .filter(eap -> eap.getId().equals(etapaId))
+                .findFirst()
+                .orElseThrow(() ->
+                        new EntityNotFoundException("Etapa com ID %s não foi encontrada na obra".formatted(etapaId)));
+        return toEtapaOutput(item, contexto(obra));
     }
 
     @Transactional
@@ -200,20 +216,45 @@ public class ObraService {
     }
 
     @Transactional(readOnly = true)
-    public EtapaOutput buscarEtapaPorId(UUID obraId, UUID etapaId) {
-        ProjetoObra obra = obterObra(obraId);
-        AtividadeObra item = obra.getItensSinapi().stream()
-                .filter(eap -> eap.getId().equals(etapaId))
-                .findFirst()
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Etapa com ID %s não foi encontrada na obra".formatted(etapaId)));
-        return toEtapaOutput(item, contexto(obra));
+    public List<DependenciaOutput> listarDependencias(UUID obraId) {
+        Map<UUID, AtividadeObra> etapas = etapasPorId(obterObra(obraId));
+        return cronograma.listarDependencias(obraId).stream()
+                .sorted(Comparator.comparing((Dependencia d) -> posicao(etapas, d.getSucessora()))
+                        .thenComparing(d -> posicao(etapas, d.getPredecessora())))
+                .map(dependencia -> toDependenciaOutput(dependencia, etapas))
+                .toList();
     }
 
-    private ImportacaoObraBuilder builder(ArquivoImportacao arquivo, DadosObraImportacao dados, Empresa empresa) {
+    @Transactional
+    public DependenciaOutput criarDependencia(UUID obraId, DependenciaInput input) {
+        ProjetoObra obra = obterObra(obraId);
+        Map<UUID, AtividadeObra> etapas = etapasPorId(obra);
+        AtividadeObra predecessora = obterEtapa(etapas, input.predecessoraId(), "predecessora");
+        AtividadeObra sucessora = obterEtapa(etapas, input.sucessoraId(), "sucessora");
+        Dependencia dependencia = cronograma.cadastrarDependencia(
+                obra, predecessora, sucessora, input.tipo(), input.desfasamentoDias(), input.obrigatoria());
+        return toDependenciaOutput(dependencia, etapas);
+    }
+
+    @Transactional
+    public DependenciaOutput atualizarDependencia(UUID obraId, UUID dependenciaId, DependenciaInput input) {
+        Map<UUID, AtividadeObra> etapas = etapasPorId(obterObra(obraId));
+        Dependencia dependencia = cronograma.atualizarDependencia(
+                obraId, dependenciaId, input.tipo(), input.desfasamentoDias(), input.obrigatoria());
+        return toDependenciaOutput(dependencia, etapas);
+    }
+
+    @Transactional
+    public void removerDependencia(UUID obraId, UUID dependenciaId) {
+        cronograma.removerDependencia(obraId, dependenciaId);
+    }
+
+    // ======= ^^^ frozen spots ^^^ ======
+
+    private ImportadorObra importador(ArquivoImportacao arquivo, DadosObraImportacao dados, Empresa empresa) {
         return switch (leitor.ler(arquivo)) {
-            case PlanilhaOrcamento planilha -> new PlanilhaSinapiBuilder(planilha, dados, empresa);
-            case EapCsv eap -> new EapCsvBuilder(eap.linhas(), dados, empresa);
+            case PlanilhaOrcamento planilha -> new ImportadorPlanilhaSinapi(planilha, dados, empresa);
+            case EapCsv eap -> new ImportadorEapCsv(eap.linhas(), dados, empresa);
         };
     }
 
@@ -339,5 +380,44 @@ public class ObraService {
                 medicao.getMotivoAtraso(),
                 medicao.getDiasAtraso(),
                 medicao.getRegistradaEm());
+    }
+
+    private static Map<UUID, AtividadeObra> etapasPorId(ProjetoObra obra) {
+        return obra.getItensSinapi().stream().collect(Collectors.toMap(AtividadeObra::getId, Function.identity()));
+    }
+
+    private static AtividadeObra obterEtapa(Map<UUID, AtividadeObra> etapas, UUID id, String papel) {
+        if (id == null) {
+            throw new IllegalArgumentException("Informe a etapa %s.".formatted(papel));
+        }
+        AtividadeObra item = etapas.get(id);
+        if (item == null) {
+            throw new EntityNotFoundException("Etapa %s com ID %s não foi encontrada na obra".formatted(papel, id));
+        }
+        return item;
+    }
+
+    private static double posicao(Map<UUID, AtividadeObra> etapas, Atividade etapa) {
+        AtividadeObra item = etapas.get(etapa.getId());
+        return item == null ? Double.MAX_VALUE : item.getPosicao();
+    }
+
+    private static DependenciaOutput toDependenciaOutput(Dependencia dependencia, Map<UUID, AtividadeObra> etapas) {
+        return new DependenciaOutput(
+                dependencia.getId(),
+                resumo(etapas.get(dependencia.getPredecessora().getId()), dependencia.getPredecessora()),
+                resumo(etapas.get(dependencia.getSucessora().getId()), dependencia.getSucessora()),
+                dependencia.getTipo(),
+                dependencia.getDesfasamentoDias(),
+                dependencia.isObrigatoria(),
+                RegraLiberacao.estaSatisfeita(
+                        dependencia.getTipo(), dependencia.getPredecessora().obterPercentualAtual()),
+                dependencia.getCriadaEm());
+    }
+
+    private static EtapaResumo resumo(AtividadeObra item, Atividade etapa) {
+        return item == null
+                ? new EtapaResumo(etapa.getId(), null, etapa.getDescricao())
+                : new EtapaResumo(etapa.getId(), item.getCodigo(), item.getNome());
     }
 }

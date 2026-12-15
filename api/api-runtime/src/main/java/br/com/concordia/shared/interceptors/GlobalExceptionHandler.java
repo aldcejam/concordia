@@ -1,6 +1,6 @@
 package br.com.concordia.shared.interceptors;
 
-import br.com.chronos.exceptions.ConflitoException;
+import br.com.chronos.infra.exceptions.ConflitoException;
 import jakarta.persistence.EntityNotFoundException;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.ConstraintViolationException;

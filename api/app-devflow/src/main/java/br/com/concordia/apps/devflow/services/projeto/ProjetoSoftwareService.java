@@ -1,20 +1,20 @@
 package br.com.concordia.apps.devflow.services.projeto;
 
 import br.com.chronos.entities.dependencia.Dependencia;
-import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias;
-import br.com.chronos.exceptions.ConflitoException;
-import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
-import br.com.chronos.services.frozen.dependencias.TipoDependencia;
-import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
+import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
 import br.com.concordia.apps.devflow.entities.hierarquia.AgrupamentoDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;
 import br.com.concordia.apps.devflow.port.IProjetoSoftwareRepository;
-import br.com.concordia.apps.devflow.services.hot.importacao.BacklogJsonBuilder;
+import br.com.concordia.apps.devflow.services.hot.importacao.ImportadorBacklogJson;
 import br.com.concordia.apps.devflow.services.hot.importacao.dtos.BacklogImportado;
+import br.com.concordia.apps.devflow.services.hot.medicao.GerenciadorMedicoesDevFlow;
+import br.com.concordia.apps.devflow.services.hot.reprogramacao.VerificadorAtrasosDevFlow;
+import br.com.concordia.apps.devflow.services.projeto.dtos.AtrasoSprintInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.EpicoInput;
@@ -30,7 +30,10 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Casos de uso do DevFlow que não são fluxos frozen: cadastro do backlog, consultas e dependências. */
+/**
+ * Porta única do DevFlow para o controller: cadastro do backlog, consultas e dependências, e a delegação aos templates
+ * do ChronosFramework (apontamento de horas e reprogramação de sprint).
+ */
 @Service
 @Transactional(readOnly = true)
 public class ProjetoSoftwareService {
@@ -40,42 +43,71 @@ public class ProjetoSoftwareService {
             cronograma;
     private final IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso;
     private final GerenciadorDependencias etapas;
-    private final IDependenciaRepository dependenciaRepository;
-    private final ImportadorCronogramaDirector director;
+    private final GerenciadorMedicoesDevFlow gerenciadorMedicoes;
+    private final VerificadorAtrasosDevFlow verificadorAtrasos;
 
     public ProjetoSoftwareService(
             IProjetoSoftwareRepository repository,
             GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> cronograma,
             IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso,
             GerenciadorDependencias etapas,
-            IDependenciaRepository dependenciaRepository,
-            ImportadorCronogramaDirector director) {
+            GerenciadorMedicoesDevFlow gerenciadorMedicoes,
+            VerificadorAtrasosDevFlow verificadorAtrasos) {
         this.repository = repository;
-        this.director = director;
         this.cronograma = cronograma;
         this.regraProgresso = regraProgresso;
         this.etapas = etapas;
-        this.dependenciaRepository = dependenciaRepository;
+        this.gerenciadorMedicoes = gerenciadorMedicoes;
+        this.verificadorAtrasos = verificadorAtrasos;
     }
+
+    // ======= vvv hot spots vvv =======
+
+    /**
+     * Importa um backlog: o ImportadorBacklogJson (hot spot) lê o arquivo e o GerenciadorCronograma grava o projeto e
+     * cadastra os vínculos pela regra do cadastro manual. Um ciclo no arquivo desfaz a transação inteira.
+     */
+    @Transactional
+    public ImportacaoBacklogOutput importarBacklog(BacklogImportado backlog) {
+        ImportadorBacklogJson importador = new ImportadorBacklogJson(backlog);
+        ProjetoDevFlow salvo = cronograma.importar(importador);
+        return new ImportacaoBacklogOutput(
+                salvo.getId(),
+                salvo.getDescricao(),
+                importador.getQuantidadeEpicos(),
+                importador.getQuantidadeItens(),
+                importador.getVinculos().size());
+    }
+
+    /**
+     * Aponta horas no item pelo template do framework e devolve o item já atualizado. A transação do template (REQUIRED)
+     * participa desta, então a leitura final vê o estado em memória da mesma sessão.
+     */
+    @Transactional
+    public UserStoryOutput apontarHoras(UUID projetoId, UUID itemId, MedicaoInput input) {
+        gerenciadorMedicoes.registrarMedicao(projetoId, itemId, input);
+        return buscarItemPorId(projetoId, itemId);
+    }
+
+    @Transactional
+    public PlanoReprogramacao analisarAtraso(UUID projetoId, AtrasoSprintInput input) {
+        return verificadorAtrasos.analisarAtraso(projetoId, input);
+    }
+
+    /** Puxa o item adiantado para logo após o atrasado e devolve o backlog na nova ordem. */
+    @Transactional
+    public List<UserStoryOutput> aplicarAdiantamento(UUID projetoId, UUID itemAtrasadoId, UUID itemAdiantadoId) {
+        verificadorAtrasos.aplicarAdiantamento(projetoId, itemAtrasadoId, itemAdiantadoId);
+        return listarItens(projetoId);
+    }
+
+    // ======= ^^^ hot spots ^^^ =======
+
+    // ======= vvv frozen spots vvv ======
 
     @Transactional
     public ProjetoSoftwareOutput criar(ProjetoSoftwareInput input) {
         return toOutput(cronograma.criarProjeto(input));
-    }
-
-    /** Importa um backlog: o Director conduz o BacklogJsonBuilder e as dependências são gravadas após o projeto. */
-    @Transactional
-    public ImportacaoBacklogOutput importarBacklog(BacklogImportado backlog) {
-        BacklogJsonBuilder builder = new BacklogJsonBuilder(backlog);
-        ProjetoDevFlow projeto = (ProjetoDevFlow) director.construirCronograma(builder);
-        ProjetoDevFlow salvo = repository.save(projeto);
-        builder.getDependencias().forEach(dependenciaRepository::save);
-        return new ImportacaoBacklogOutput(
-                salvo.getId(),
-                salvo.getDescricao(),
-                builder.getQuantidadeEpicos(),
-                builder.getQuantidadeItens(),
-                builder.getDependencias().size());
     }
 
     public List<ProjetoSoftwareOutput> listar() {
@@ -132,38 +164,19 @@ public class ProjetoSoftwareService {
         ProjetoDevFlow projeto = obter(projetoId);
         AtividadeDevFlow predecessora = obterItem(projeto, input.idPredecessora());
         AtividadeDevFlow sucessora = obterItem(projeto, input.idSucessora());
-        List<Dependencia> existentes = dependenciaRepository.findByProjetoId(projetoId);
-        boolean duplicada = existentes.stream()
-                .anyMatch(d -> d.getPredecessora().getId().equals(predecessora.getId())
-                        && d.getSucessora().getId().equals(sucessora.getId()));
-        if (duplicada) {
-            throw new ConflitoException(
-                    "%s já depende de %s.".formatted(sucessora.getCodigo(), predecessora.getCodigo()));
-        }
-        GrafoDependencias grafo = new GrafoDependencias(existentes.stream()
-                .map(d -> new GrafoDependencias.Aresta(
-                        d.getPredecessora().getId(), d.getSucessora().getId()))
-                .toList());
-        grafo.detectarCicloAoAdicionar(predecessora.getId(), sucessora.getId()).ifPresent(ciclo -> {
-            throw new ConflitoException("Dependência recusada: %s → %s fecharia um ciclo no backlog."
-                    .formatted(predecessora.getCodigo(), sucessora.getCodigo()));
-        });
         Dependencia dependencia = cronograma.cadastrarDependencia(
-                projeto,
-                predecessora,
-                sucessora,
-                input.tipo() == null ? TipoDependencia.FI : input.tipo(),
-                0,
-                input.obrigatoria() == null || input.obrigatoria());
+                projeto, predecessora, sucessora, input.tipo(), null, input.obrigatoria());
         return toOutput(dependencia);
     }
 
     public List<DependenciaBacklogOutput> listarDependencias(UUID projetoId) {
         obter(projetoId);
-        return dependenciaRepository.findByProjetoId(projetoId).stream()
+        return cronograma.listarDependencias(projetoId).stream()
                 .map(this::toOutput)
                 .toList();
     }
+
+    // ======= ^^^ frozen spots ^^^ ======
 
     private ProjetoDevFlow obter(UUID id) {
         return repository

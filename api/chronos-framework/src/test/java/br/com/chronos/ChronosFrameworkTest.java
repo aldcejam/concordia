@@ -8,8 +8,7 @@ import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
-import br.com.chronos.services.hot.importacao.ICronogramaBuilder;
-import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
+import br.com.chronos.services.hot.importacao.ImportadorCronograma;
 import br.com.chronos.services.hot.medicao.GerenciadorMedicoes;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
@@ -152,36 +151,47 @@ class ChronosFrameworkTest {
     }
 
     @Test
-    void directorExecutaPassosDoBuilderNaOrdemEstrita() {
+    void importadorExecutaOsPassosNaOrdemDoNucleo() {
         List<String> passos = new ArrayList<>();
         Projeto produto = new Projeto("Produto") {};
-        ICronogramaBuilder builder = new ICronogramaBuilder() {
+        ImportadorCronograma<Projeto> importador = new ImportadorCronograma<>() {
             @Override
-            public void buildCabecalhoProjeto() {
+            protected Projeto criarProjeto() {
                 passos.add("cabecalho");
+                return produto;
             }
 
             @Override
-            public void buildArvoreCronogramas() {
+            protected void montarArvore(Projeto projeto) {
                 passos.add("arvore");
             }
 
             @Override
-            public void buildGrafoDependencias() {
+            protected void montarDependencias(Projeto projeto) {
                 passos.add("dependencias");
-            }
-
-            @Override
-            public Projeto getProjetoEstruturado() {
-                passos.add("produto");
-                return produto;
             }
         };
 
-        Projeto resultado = new ImportadorCronogramaDirector().construirCronograma(builder);
+        Projeto resultado = importador.importar();
 
         assertThat(resultado).isSameAs(produto);
-        assertThat(passos).containsExactly("cabecalho", "arvore", "dependencias", "produto");
+        assertThat(passos).containsExactly("cabecalho", "arvore", "dependencias");
+    }
+
+    @Test
+    void importadorSemDependenciasUsaOHookVazio() {
+        Projeto produto = new Projeto("Produto") {};
+        ImportadorCronograma<Projeto> importador = new ImportadorCronograma<>() {
+            @Override
+            protected Projeto criarProjeto() {
+                return produto;
+            }
+
+            @Override
+            protected void montarArvore(Projeto projeto) {}
+        };
+
+        assertThat(importador.importar()).isSameAs(produto);
     }
 
     @Test

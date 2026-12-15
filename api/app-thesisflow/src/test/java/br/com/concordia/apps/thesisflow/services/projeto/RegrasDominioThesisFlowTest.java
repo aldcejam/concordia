@@ -5,7 +5,7 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.when;
 
-import br.com.chronos.exceptions.ConflitoException;
+import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;

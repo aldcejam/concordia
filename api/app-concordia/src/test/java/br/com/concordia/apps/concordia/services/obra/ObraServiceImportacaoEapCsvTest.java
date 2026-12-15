@@ -5,13 +5,13 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.chronos.entities.hierarquia.Cronograma;
-import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
+import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.valueobjects.UnidadeFederativa;
-import br.com.concordia.apps.concordia.exceptions.PlanilhaInvalidaException;
+import br.com.concordia.apps.concordia.infra.exceptions.PlanilhaInvalidaException;
 import br.com.concordia.apps.concordia.port.IObraRepository;
-import br.com.concordia.apps.concordia.services.hot.importacao.EapCsvBuilder;
+import br.com.concordia.apps.concordia.services.hot.importacao.ImportadorEapCsv;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.EapCsv;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ErroImportacao;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.LinhaImportacao;
@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Importação pela rota única com um arquivo .csv: o ObraService escolhe o parser CSV e o EapCsvBuilder. */
+/** Importação pela rota única com um arquivo .csv: o ObraService escolhe o parser CSV e o ImportadorEapCsv. */
 class ObraServiceImportacaoEapCsvTest {
     private static final DadosObraImportacao DADOS =
             new DadosObraImportacao("Obra do CSV", UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
@@ -38,14 +38,17 @@ class ObraServiceImportacaoEapCsvTest {
     /** linhas que o parser falso devolve: o LeitorArquivoImportacao o escolhe pela extensão .csv */
     private List<LinhaImportacao> lidas = List.of();
 
+    private final ObraRepositoryFake obras = new ObraRepositoryFake();
+
     private final ObraService service = new ObraService(
-            new ObraRepositoryFake(),
+            obras,
             null,
             null,
             null,
             null,
+            new GerenciadorCronograma<>(null, obras, null),
             null,
-            new ImportadorCronogramaDirector(),
+            null,
             new LeitorArquivoImportacao(List.of(new ParserFake(List.of(".csv"), conteudo -> new EapCsv(lidas)))));
 
     private static ArquivoImportacao csv() {
@@ -72,7 +75,7 @@ class ObraServiceImportacaoEapCsvTest {
 
         ProjetoObra obra = salvas.getFirst();
         assertThat(resultado.descricaoObra()).isEqualTo("Obra do CSV");
-        assertThat(resultado.resumo().formato()).isEqualTo(EapCsvBuilder.FORMATO);
+        assertThat(resultado.resumo().formato()).isEqualTo(ImportadorEapCsv.FORMATO);
         assertThat(obra.getCronogramas())
                 .extracting(Cronograma::getNome)
                 .containsExactly("SERVIÇOS PRELIMINARES", "CANTEIRO", "PLACA", "INSTALAÇÕES");

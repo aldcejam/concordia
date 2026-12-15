@@ -1556,7 +1556,7 @@
         pkg: 'domain.obra',
         zone: 'services',
         x: 80, y: 1320,
-        desc: 'Orquestra o ciclo de vida de Obras, criação/consulta de Etapas, cálculo de pesos financeiros, verificação de bloqueio por predecessoras (RN02), registro de medições e reordenação fracionária da trilha (UC05) e a importação da EAP por planilha orçamentária (UC01) ou CSV (UC08), via ImportadorCronogramaDirector.',
+        desc: 'Orquestra o ciclo de vida de Obras, criação/consulta de Etapas, cálculo de pesos financeiros, verificação de bloqueio por predecessoras (RN02), registro de medições e reordenação fracionária da trilha (UC05) e a importação da EAP por planilha orçamentária (UC01) ou CSV (UC08), chamando importar() do ImportadorPlanilhaSinapi ou do ImportadorEapCsv (Template Method do ImportadorCronograma).',
         attrs: [
           { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
           { vis: '-', name: 'empresaRepository', type: 'EmpresaRepository' },
@@ -1569,28 +1569,33 @@
           '+ registrarMedicao(obraId, etapaId, req) : EtapaOutput',
           '+ reordenarEtapaLogoApos(obraId, atrasadaId, adiantadaId) : List<EtapaOutput>',
           '+ resumir(arquivo: ArquivoImportacao) : ResumoImportacao',
-          '+ importar(arquivo: ArquivoImportacao, dados: DadosObraImportacao) : ResultadoImportacao'
+          '+ importar(arquivo: ArquivoImportacao, dados: DadosObraImportacao) : ResultadoImportacao',
+          '+ listarDependencias(obraId: UUID) : List<DependenciaOutput>',
+          '+ criarDependencia(obraId: UUID, input: DependenciaInput) : DependenciaOutput',
+          '+ atualizarDependencia(obraId, dependenciaId, input) : DependenciaOutput',
+          '+ removerDependencia(obraId: UUID, dependenciaId: UUID) : void'
         ]
       },
       {
-        id: 'DependenciaEtapaService',
-        name: 'DependenciaEtapaService',
+        id: 'GerenciadorCronograma',
+        name: 'GerenciadorCronograma',
         kind: 'service',
-        stereotype: '@Service',
+        stereotype: 'frozen spot',
         table: 'UC06',
-        pkg: 'domain.obra',
+        pkg: 'chronos.services.frozen.criacao',
         zone: 'services',
         x: 740, y: 1320,
-        desc: 'Gerencia os vínculos de precedência entre etapas da EAP. Constrói o GrafoDependencias em memória para impedir ciclos (deadlocks) e valida limites de desfasamento (-365 a +365 dias).',
+        desc: 'Frozen spot do ChronosFramework que monta a árvore do cronograma e mantém as dependências de todas as aplicações. Ao cadastrar um vínculo aplica os padrões (FI, 0 dias, obrigatória) e recusa autodependência, vínculo repetido, ciclo (GrafoDependencias, BFS) e desfasamento fora de ±DESFASAMENTO_MAXIMO_DIAS (365). O ObraService só carrega a obra e as etapas e delega a ele.',
         attrs: [
-          { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
-          { vis: '-', name: 'repository', type: 'DependenciaEtapaRepository' }
+          { vis: '+', name: 'DESFASAMENTO_MAXIMO_DIAS', type: 'int = 365' },
+          { vis: '-', name: 'dependenciaRepository', type: 'IDependenciaRepository' }
         ],
         methods: [
-          '+ listar(obraId: UUID) : List<DependenciaOutput>',
-          '+ criar(obraId: UUID, input: DependenciaInput) : DependenciaOutput',
-          '+ atualizar(obraId, depId, input) : DependenciaOutput',
-          '+ remover(obraId: UUID, dependenciaId: UUID) : void'
+          '+ cadastrarDependencia(projeto, pred, suc, tipo?, desfasamentoDias?, obrigatoria?) : Dependencia',
+          '+ listarDependencias(projetoId: UUID) : List<Dependencia>',
+          '+ buscarDependencia(projetoId, dependenciaId) : Dependencia',
+          '+ atualizarDependencia(projetoId, dependenciaId, tipo?, desfasamentoDias?, obrigatoria?) : Dependencia',
+          '+ removerDependencia(projetoId: UUID, dependenciaId: UUID) : void'
         ]
       },
       {
@@ -1673,8 +1678,9 @@
       // Services relationships
       { from: 'ObraService', to: 'Obra', type: 'dependency', fromMult: '', toMult: '', label: 'gerencia' },
       { from: 'ObraService', to: 'RegraLiberacao', type: 'dependency', fromMult: '', toMult: '', label: 'valida bloqueio' },
-      { from: 'DependenciaEtapaService', to: 'DependenciaEtapa', type: 'dependency', fromMult: '', toMult: '', label: 'mantém vínculos' },
-      { from: 'DependenciaEtapaService', to: 'GrafoDependencias', type: 'dependency', fromMult: '', toMult: '', label: 'impede ciclos' },
+      { from: 'ObraService', to: 'GerenciadorCronograma', type: 'dependency', fromMult: '', toMult: '', label: 'delega dependências' },
+      { from: 'GerenciadorCronograma', to: 'DependenciaEtapa', type: 'dependency', fromMult: '', toMult: '', label: 'mantém vínculos' },
+      { from: 'GerenciadorCronograma', to: 'GrafoDependencias', type: 'dependency', fromMult: '', toMult: '', label: 'impede ciclos' },
       { from: 'SugestaoAdiantamentoService', to: 'GrafoDependencias', type: 'dependency', fromMult: '', toMult: '', label: 'filtra descendentes' },
       { from: 'SugestaoAdiantamentoService', to: 'IaReprogramacaoClient', type: 'association', fromMult: '1', toMult: '1', label: 'consulta IA' }
     ];
@@ -1704,7 +1710,8 @@
     DependenciaEtapa "*" --> "1" TipoDependencia : tipo
 
     RegraLiberacao ..> TipoDependencia : avalia RN02
-    DependenciaEtapaService ..> GrafoDependencias : impede ciclos (BFS)
+    ObraService ..> GerenciadorCronograma : delega dependências
+    GerenciadorCronograma ..> GrafoDependencias : impede ciclos (BFS)
     SugestaoAdiantamentoService ..> GrafoDependencias : filtra descendentes (RN03)
     SugestaoAdiantamentoService --> IaReprogramacaoClient : porta IA
 
@@ -2254,7 +2261,7 @@
       selectedClassId = id;
       document.getElementById('inspBadge').textContent = cls.stereotype;
       document.getElementById('inspTitle').textContent = cls.name;
-      document.getElementById('inspPkg').textContent = `br.com.concordia.${cls.pkg} • ${cls.table}`;
+      document.getElementById('inspPkg').textContent = `${cls.pkg.startsWith('chronos.') ? 'br.com.' : 'br.com.concordia.'}${cls.pkg} • ${cls.table}`;
       document.getElementById('inspDesc').textContent = cls.desc;
 
       // Populate Relationships

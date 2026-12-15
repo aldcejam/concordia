@@ -7,7 +7,7 @@ import static org.mockito.Mockito.when;
 
 import br.com.chronos.entities.Medicao;
 import br.com.chronos.entities.dependencia.Dependencia;
-import br.com.chronos.exceptions.ConflitoException;
+import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;

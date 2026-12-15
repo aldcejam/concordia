@@ -114,7 +114,7 @@ No centro, o que o framework resolve para todas as aplicações. Em volta, os en
 | **O item de trabalho**<br><sub>`IFabricaCronograma`</sub> | Serviço da planilha SINAPI, com quantidade, unidade e preço | História ou tarefa com story points, valor de negócio e critérios de aceite | Seção textual, empírica ou de formatação, com meta e peso estimado |
 | **Como medir o avanço**<br><sub>`IRegraCalculoProgresso`</sub> | Quantidade executada sobre a orçada; peso pelo valor em R$ | Horas sobre as estimadas, travado em 99% sem aceite; peso pelos pontos | Páginas validadas pelo orientador sobre a meta; peso estimado |
 | **O que adiantar primeiro**<br><sub>`IRegraRecomendacaoAdiantamento`</sub> | IA escolhe as etapas livres; sem IA, as de maior valor orçado | Mais valor por ponto primeiro, sem estourar a velocity | Fundamentação e SLR primeiro, nada que dependa de comitê ou cluster |
-| **De onde vem o cronograma**<br><sub>`ICronogramaBuilder`</sub> | Planilha orçamentária `.xlsx` ou EAP em CSV | Backlog em JSON com épicos e dependências | Sumário em Markdown ou estrutura em JSON |
+| **De onde vem o cronograma**<br><sub>`ImportadorCronograma`</sub> | Planilha orçamentária `.xlsx` ou EAP em CSV | Backlog em JSON com épicos e dependências | Sumário em Markdown ou estrutura em JSON |
 | **Quando está atrasado**<br><sub>hook `detectarAtraso`</sub> | Avanço físico 10 pontos abaixo do previsto | Horas acima da estimativa sem o aceite | Ritmo de escrita 15 pontos abaixo do previsto |
 
 ## 🧩 As três aplicações
@@ -195,14 +195,14 @@ flowchart TB
         f["IFabricaCronograma"]
         p["IRegraCalculo<br/>Progresso"]
         r["IRegraRecomendacao<br/>Adiantamento"]
-        b["ICronogramaBuilder"]
+        b["ImportadorCronograma<br/>criarProjeto · montarArvore"]
     end
 
     subgraph nucleo["chronos-framework · frozen spots"]
         gc["GerenciadorCronograma<br/>Composite"]
         gm["GerenciadorMedicoes<br/>Template Method"]
         va["VerificadorAtrasos<br/>Template Method"]
-        di["ImportadorCronograma<br/>Director · Builder"]
+        di["ImportadorCronograma.importar()<br/>Template Method"]
         gd["GerenciadorDependencias<br/>grafo FI · II · FF"]
     end
 
@@ -264,10 +264,9 @@ A [página de arquitetura](https://vmi3625988.tail51cab2.ts.net/arquitetura.html
 | Padrão | Onde |
 | --- | --- |
 | **Composite** | `Projeto` → `Agrupamento` → `Atividade`: o progresso desce e o avanço sobe pela árvore. |
-| **Template Method** | `GerenciadorMedicoes` e `VerificadorAtrasosERecomendacao`: o fluxo é `final` e os hooks ficam com a aplicação. |
+| **Template Method** | `GerenciadorMedicoes`, `VerificadorAtrasosERecomendacao` e `ImportadorCronograma`: o fluxo é `final` e os hooks ficam com a aplicação. Na importação, `importar()` fixa a ordem cabeçalho → árvore → grafo de dependências (`criarProjeto`, `montarArvore` e o hook `montarDependencias`). |
 | **Strategy** | `IRegraCalculoProgresso` e `IRegraRecomendacaoAdiantamento`. |
 | **Factory Method** | `IFabricaCronograma`, usada pelo `GerenciadorCronograma`. |
-| **Builder** | `ImportadorCronogramaDirector` com `ICronogramaBuilder`: cabeçalho → árvore → grafo de dependências. |
 | **Ports & Adapters** | Repositórios e o cliente de IA como portas, com os adaptadores em `infra`. |
 
 </details>

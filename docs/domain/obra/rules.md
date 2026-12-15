@@ -4,13 +4,13 @@
 
 - **Classificação:** `Invariante de Domínio`
 - **Consumidores (Casos de Uso):** [UC-OBR-001](../../use-cases/obra/UC-OBR-001-importar-planilha-orcamentaria/README.md), [UC-OBR-002](../../use-cases/obra/UC-OBR-002-visualizar-trilha-obra/README.md), [UC-OBR-007](../../use-cases/obra/UC-OBR-007-gerenciar-obras-etapas/README.md), [UC-OBR-008](../../use-cases/obra/UC-OBR-008-importar-eap-csv/README.md)
-- **Referências:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java` (`PlanilhaSinapiBuilder.montarResumo()` (gancho do Template Method em `ImportacaoObraBuilder`), `PlanilhaSinapiBuilder.ancestral()`, `PlanilhaSinapiBuilder.valorSemBdi()`, `PlanilhaSinapiBuilder.No.somarTotal()`, `PlanilhaSinapiBuilder.No.calcularPeso()`), `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java` (`ObraService.contexto()`, `ObraService.toEtapaOutput()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoPlanilhaTest.java` (`ObraServiceImportacaoPlanilhaTest.resumeArvoreCustosEPesos()`), `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaServiceTest.java` (`DependenciaEtapaServiceTest.calculaPesoPercentualDaEtapa()`)
+- **Referências:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorPlanilhaSinapi.java` (`ImportadorPlanilhaSinapi.montarResumo()` (gancho do Template Method em `ImportadorObra`), `ImportadorPlanilhaSinapi.ancestral()`, `ImportadorPlanilhaSinapi.valorSemBdi()`, `ImportadorPlanilhaSinapi.No.somarTotal()`, `ImportadorPlanilhaSinapi.No.calcularPeso()`), `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java` (`ObraService.contexto()`, `ObraService.toEtapaOutput()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceImportacaoPlanilhaTest.java` (`ObraServiceImportacaoPlanilhaTest.resumeArvoreCustosEPesos()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceDependenciasTest.java` (`ObraServiceDependenciasTest.calculaPesoPercentualDaEtapa()`)
 
 ### Enunciado
 Quando itens e seções da EAP são montados na importação de planilha ou listados na consulta de etapas da obra, o sistema:
 1. Vincula cada seção ou item de serviço ao ancestral mais próximo cujo `codigoEap` seja prefixo hierárquico separado por ponto (ex.: `1.1.1` busca `1.1` e, na ausência deste, `1`).
 2. Calcula o `valorTotal` de cada seção (macroetapa ou subetapa) pela soma recursiva do `valorTotal` de seus filhos (`No.somarTotal()`).
-3. Calcula o `valorTotalSemBdi` global somando, para cada item de serviço, `valorUnitarioBase * quantidade` (quando ambos existem) ou dividindo o `valorTotal` por `1 + (percentualBdi / 100)` com escala de 6 casas na razão e 2 casas (`HALF_UP`) no resultado (`PlanilhaSinapiBuilder.valorSemBdi()`).
+3. Calcula o `valorTotalSemBdi` global somando, para cada item de serviço, `valorUnitarioBase * quantidade` (quando ambos existem) ou dividindo o `valorTotal` por `1 + (percentualBdi / 100)` com escala de 6 casas na razão e 2 casas (`HALF_UP`) no resultado (`ImportadorPlanilhaSinapi.valorSemBdi()`).
 4. Calcula o `pesoPercentual` de cada nó ou etapa pela fórmula `(valorTotal * 100) / totalOrcadoObra` com precisão de 4 casas decimais e arredondamento `RoundingMode.HALF_UP`.
 
 ### Exceções e Limites
@@ -28,7 +28,7 @@ Quando itens e seções da EAP são montados na importação de planilha ou list
 
 - **Classificação:** `Invariante de Domínio`
 - **Consumidores (Casos de Uso):** [UC-OBR-002](../../use-cases/obra/UC-OBR-002-visualizar-trilha-obra/README.md), [UC-OBR-003](../../use-cases/obra/UC-OBR-003-registrar-medicao-etapa/README.md), [UC-OBR-004](../../use-cases/obra/UC-OBR-004-analisar-atraso-sugerir-adiantamento/README.md), [UC-OBR-006](../../use-cases/obra/UC-OBR-006-configurar-dependencias-construtivas/README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/RegraLiberacao.java` (`RegraLiberacao.satisfeita()`), `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java` (`ObraService.registrarMedicao()`, `ObraService.ContextoEtapas.predecessorasPendentes()`), `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaServiceTest.java` (`DependenciaEtapaServiceTest.bloqueiaSucessoraAteAPredecessoraConcluir()`, `DependenciaEtapaServiceTest.inicioInicioLiberaQuandoAPredecessoraComeca()`, `DependenciaEtapaServiceTest.vinculoNaoObrigatorioNaoBloqueia()`, `DependenciaEtapaServiceTest.recusaMedicaoDeEtapaBloqueada()`), `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/GrafoDependenciasTest.java` (`GrafoDependenciasTest.regraDeLiberacaoPorTipo()`)
+- **Referências:** `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/RegraLiberacao.java` (`RegraLiberacao.satisfeita()`), `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java` (`ObraService.registrarMedicao()`, `ObraService.ContextoEtapas.predecessorasPendentes()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceDependenciasTest.java` (`ObraServiceDependenciasTest.bloqueiaSucessoraAteAPredecessoraConcluir()`, `ObraServiceDependenciasTest.inicioInicioLiberaQuandoAPredecessoraComeca()`, `ObraServiceDependenciasTest.vinculoNaoObrigatorioNaoBloqueia()`, `ObraServiceDependenciasTest.recusaMedicaoDeEtapaBloqueada()`), `api/chronos-framework/src/test/java/br/com/chronos/dependencias/GrafoDependenciasTest.java` (`GrafoDependenciasTest.regraDeLiberacaoPorTipo()`)
 
 ### Enunciado
 Quando o sistema avalia se uma etapa está liberada ou bloqueada na trilha (`bloqueada`) ou valida o registro de uma medição de progresso, cada vínculo de precedência em que a etapa figura como sucessora é verificado segundo seu `TipoDependencia` e o `percentualAtual()` da etapa predecessora (`RegraLiberacao.satisfeita()`):
@@ -79,25 +79,29 @@ As candidatas elegíveis são enviadas ao provedor de IA (`IaReprogramacaoClient
 
 - **Classificação:** `Invariante de Domínio`
 - **Consumidores (Casos de Uso):** [UC-OBR-006](../../use-cases/obra/UC-OBR-006-configurar-dependencias-construtivas/README.md), [UC-OBR-004](../../use-cases/obra/UC-OBR-004-analisar-atraso-sugerir-adiantamento/README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaService.java` (`DependenciaEtapaService.criar()`, `DependenciaEtapaService.desfasamento()`), `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/GrafoDependencias.java` (`GrafoDependencias.cicloAoAdicionar()`, `GrafoDependencias.caminho()`), `api/src/main/resources/db/migration/V3__dependencias_etapa.sql`, `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaServiceTest.java` (`DependenciaEtapaServiceTest.recusaCicloInformandoOCaminho()`, `DependenciaEtapaServiceTest.recusaVinculoDuplicadoEAutoDependencia()`, `DependenciaEtapaServiceTest.recusaDesfasamentoForaDoLimite()`)
+- **Referências:** `api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java` (`GerenciadorCronograma.cadastrarDependencia()`, `GerenciadorCronograma.atualizarDependencia()`, `GerenciadorCronograma.DESFASAMENTO_MAXIMO_DIAS`), `api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java` (`GrafoDependencias.detectarCicloAoAdicionar()`, `GrafoDependencias.buscarCaminho()`), `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java` (`ObraService.criarDependencia()`, `ObraService.atualizarDependencia()`), `api/api-runtime/src/main/resources/db/migration/V4__chronos_framework.sql`, `api/chronos-framework/src/test/java/br/com/chronos/services/frozen/criacao/GerenciadorCronogramaDependenciasTest.java` (`GerenciadorCronogramaDependenciasTest.recusaAutodependenciaDuplicataECiclo()`, `GerenciadorCronogramaDependenciasTest.limitaODesfasamento()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceDependenciasTest.java` (`ObraServiceDependenciasTest.recusaCicloInformandoOCaminho()`, `ObraServiceDependenciasTest.recusaVinculoDuplicadoEAutoDependencia()`, `ObraServiceDependenciasTest.recusaDesfasamentoForaDoLimite()`, `ObraServiceDependenciasTest.recusaEtapaDeOutraObra()`)
 
 ### Enunciado
 Ao criar ou atualizar um vínculo de precedência entre duas etapas da mesma obra, o sistema garante que:
 1. Ambas as etapas (`predecessora` e `sucessora`) pertençam à obra informada.
 2. Uma etapa nunca dependa de si mesma (`predecessora != sucessora`).
 3. Não exista mais de um vínculo direcionado com o mesmo par `(predecessora, sucessora)`.
-4. A inclusão da aresta `predecessora → sucessora` não forme ciclo direto ou indireto no grafo dirigido da EAP (`GrafoDependencias.cicloAoAdicionar()`), verificado por busca em largura (BFS) a partir de `sucessora` até `predecessora`.
-5. O `desfasamentoDias` esteja compreendido no intervalo fechado `[-365, 365]`.
+4. A inclusão da aresta `predecessora → sucessora` não forme ciclo direto ou indireto no grafo dirigido da EAP (`GrafoDependencias.detectarCicloAoAdicionar()`), verificado por busca em largura (BFS) a partir de `sucessora` até `predecessora`.
+5. O `desfasamentoDias` esteja compreendido no intervalo fechado `[-365, 365]` (`GerenciadorCronograma.DESFASAMENTO_MAXIMO_DIAS`).
+
+O item 1 é verificado pelo `ObraService`, que carrega a obra e as etapas antes de delegar. Os itens 2 a 5 e os padrões abaixo são do frozen spot `GerenciadorCronograma` do ChronosFramework (`cadastrarDependencia()` e `atualizarDependencia()`): a mesma regra vale para DevFlow e ThesisFlow, e nenhuma aplicação valida o vínculo por conta própria.
 
 ### Exceções e Limites
 - Quando `tipo` não é informado na criação, assume o padrão `TipoDependencia.FI`.
 - Quando `desfasamentoDias` não é informado na criação, assume `0`.
 - Quando `obrigatoria` não é informada na criação, assume `true`.
+- Autodependência e desfasamento fora do limite lançam `IllegalArgumentException` (HTTP `400`); vínculo repetido lança `ConflitoException` (HTTP `409`).
+- Na atualização, só o que vier preenchido muda (predecessora e sucessora não mudam, então não há ciclo novo a checar).
 - Caso um ciclo seja detectado, o sistema lança `ConflitoException` (HTTP `409`) informando o menor caminho do ciclo formatado com os códigos EAP (ou nomes) separados por ` → ` (ex.: `4.1 → 2.1 → 3.1 → 4.1`).
 
 ### Exemplos Concretos
 - **Exemplo válido:** Existindo `2.1 → 3.1` e `2.1 → 4.1`, adicionar `3.1 → 4.1` é aceito porque constitui caminhos paralelos convergentes sem ciclo (DAG válido).
-- **Exemplo inválido / borda:** Existindo `2.1 → 3.1` e `3.1 → 4.1`, tentar criar `4.1 → 2.1` é recusado com `ConflitoException`: `"Vínculo recusado: criaria um ciclo na EAP (4.1 → 2.1 → 3.1 → 4.1). Uma etapa não pode depender, direta ou indiretamente, de si mesma."`.
+- **Exemplo inválido / borda:** Existindo `2.1 → 3.1` e `3.1 → 4.1`, tentar criar `4.1 → 2.1` é recusado com `ConflitoException`: `"Vínculo recusado: criaria um ciclo no cronograma (4.1 → 2.1 → 3.1 → 4.1). Uma atividade não pode depender, direta ou indiretamente, de si mesma."`.
 
 ---
 

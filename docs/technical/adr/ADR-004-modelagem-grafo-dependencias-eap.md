@@ -6,7 +6,7 @@
 | **Status** | `Aceito` |
 | **Data** | `2026-04-19` |
 | **Decisores** | Equipe de Engenharia Concordia |
-| **Escopo** | Domínio de Obra (`GrafoDependencias`, `RegraLiberacao`, `DependenciaEtapaService`, `ObraService`, `ItemEap`) |
+| **Escopo** | Domínio de Obra (`GrafoDependencias`, `RegraLiberacao`, `GerenciadorCronograma`, `ObraService`, `ItemEap`) |
 | **Substitui** | `N/A` |
 | **Substituído por** | `N/A` |
 
@@ -32,7 +32,7 @@ Em uma obra civil, a ordem de apresentação das etapas na trilha (`ItemEap.posi
 
 Escolhemos a **Opção 1**:
 
-1. **Validação de DAG em `GrafoDependencias`:** `GrafoDependencias` representa as arestas `predecessora -> sucessora` da obra em memória e executa busca em largura (`cicloAoAdicionar`) a partir de `sucessora` até `predecessora` antes de inserir qualquer nova `DependenciaEtapa`, reconstruindo o menor caminho do ciclo (`4.1 → 2.1 → 3.1 → 4.1`) em caso de violação ([RN-OBR-004](../../domain/obra/rules.md#rn-obr-004--integridade-aciclica-e-unicidade-do-grafo-de-dependencias)).
+1. **Validação de DAG em `GrafoDependencias`:** `GrafoDependencias` representa as arestas `predecessora -> sucessora` da obra em memória e executa busca em largura (`detectarCicloAoAdicionar`) a partir de `sucessora` até `predecessora` antes de inserir qualquer nova `Dependencia`, reconstruindo o menor caminho do ciclo (`4.1 → 2.1 → 3.1 → 4.1`) em caso de violação ([RN-OBR-004](../../domain/obra/rules.md#rn-obr-004--integridade-aciclica-e-unicidade-do-grafo-de-dependencias)). A checagem é feita pelo frozen spot `GerenciadorCronograma.cadastrarDependencia()` do ChronosFramework, junto com as recusas de autodependência, vínculo repetido e desfasamento fora de ±365 dias, e vale igualmente para Concordia, DevFlow e ThesisFlow.
 2. **Avaliação Dinâmica de Bloqueio (`RegraLiberacao`):** O status `bloqueada` e a satisfação de cada vínculo são calculados sob demanda em `ObraService.contexto(obra)` usando `RegraLiberacao.satisfeita()`, onde `FI` exige `percentualPredecessora >= 100`, `II` exige `> 0` e `FF` retorna `true` para liberação de início ([RN-OBR-002](../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia)).
 3. **Posicionamento Fracionário e Realinhamento de EAP ([RN-OBR-005](../../domain/obra/rules.md#rn-obr-005--posicionamento-fracionario-na-reordenacao-da-trilha)):** Na importação inicial, os itens recebem posições espaçadas em múltiplos de `1000.0`. Ao mover `itemAdiantado` para logo após `itemAtrasado`, calcula-se `novaPosicao = (posAtrasado + proximaPosicao) / 2.0` e invoca-se `ItemEap.moverParaLogoApos(itemAtrasado, novaPosicao)` para atualizar `posicao`, `pai` e `macroetapa`.
 
@@ -52,8 +52,8 @@ Escolhemos a **Opção 1**:
 - **Casos de Uso afetados:** [UC-OBR-002](../../use-cases/obra/UC-OBR-002-visualizar-trilha-obra/README.md), [UC-OBR-003](../../use-cases/obra/UC-OBR-003-registrar-medicao-etapa/README.md), [UC-OBR-004](../../use-cases/obra/UC-OBR-004-analisar-atraso-sugerir-adiantamento/README.md), [UC-OBR-005](../../use-cases/obra/UC-OBR-005-reordenar-etapa-adiantada/README.md), [UC-OBR-006](../../use-cases/obra/UC-OBR-006-configurar-dependencias-construtivas/README.md)
 - **Regras de Negócio:** [RN-OBR-002](../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia), [RN-OBR-004](../../domain/obra/rules.md#rn-obr-004--integridade-aciclica-e-unicidade-do-grafo-de-dependencias), [RN-OBR-005](../../domain/obra/rules.md#rn-obr-005--posicionamento-fracionario-na-reordenacao-da-trilha)
 - **Módulos / Caminhos de código:**
-  - `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/GrafoDependencias.java`
-  - `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/RegraLiberacao.java`
-  - `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaService.java`
+  - `api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java`
+  - `api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/RegraLiberacao.java`
+  - `api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java`
   - `api/src/main/java/br/com/concordia/obra/domain/obra/entities/ItemEap.java`
   - `api/src/main/resources/db/migration/V3__dependencias_etapa.sql`

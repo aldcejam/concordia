@@ -3,7 +3,7 @@ package br.com.chronos.services.hot.medicao;
 import br.com.chronos.entities.Medicao;
 import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
-import br.com.chronos.exceptions.ConflitoException;
+import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;

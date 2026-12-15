@@ -58,5 +58,5 @@
 ## 7. Limitações Conhecidas
 
 - O parser lê apenas a primeira aba (`workbook.getSheetAt(0)`) da pasta de trabalho Excel (`OrcamentoPlanilhaParser.ler()`).
-- A importação cria os registros de `ItemEap` e `EtapaObra` com os dados orçamentários diretamente em `ItemEap`, mas não cria automaticamente vínculos de precedência construtiva (`DependenciaEtapa`) nem preenche datas de início ou prazo esperado das etapas (`inicio = null`, `prazoEsperadoDias = null` em `PlanilhaSinapiBuilder.persistir()`).
+- A importação cria os registros de `ItemEap` e `EtapaObra` com os dados orçamentários diretamente em `ItemEap`, mas não cria automaticamente vínculos de precedência construtiva (`DependenciaEtapa`) nem preenche datas de início ou prazo esperado das etapas (`inicio = null`, `prazoEsperadoDias = null` em `ImportadorPlanilhaSinapi.persistir()`).
 - Não há verificação de idempotência na confirmação de importação (`POST /api/obras/importacoes`): reenviar o mesmo arquivo cria uma nova instância de `Obra` com um novo UUID.

@@ -35,9 +35,9 @@
   {
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder"
+    "Importação · ImportadorCronograma"
    ],
-   "desc": "Builder que transforma uma fonte externa (planilha, CSV, JSON) na árvore do projeto."
+   "desc": "Template Method que transforma uma fonte externa (planilha, CSV, JSON) na árvore do projeto: o núcleo fixa a ordem e cada aplicação diz como ler a sua fonte."
   },
   {
    "path": [
@@ -109,8 +109,8 @@
     "Frozen spots",
     "Cadastrar dependência"
    ],
-   "desc": "Cria um vínculo de precedência entre duas atividades.",
-   "razao": "Toda aplicação precisa de precedência FI/II/FF com o mesmo modelo de dados.",
+   "desc": "Cria, atualiza e remove vínculos de precedência entre duas atividades.",
+   "razao": "Toda aplicação precisa de precedência FI/II/FF com o mesmo modelo de dados e as mesmas recusas (autodependência, duplicata, ciclo, desfasamento fora de ±365 dias), feitas pelo GerenciadorCronograma.",
    "objetivo": "A aplicação grava o vínculo para que medições e análises passem a respeitá-lo."
   },
   {
@@ -136,7 +136,7 @@
    "razao": "A ordem construtiva define o que pode ser medido e o que pode ser adiantado.",
    "objetivo": "Engenheiro modela a precedência real da obra, sem ciclos.",
    "notes": [
-    "Especializa o frozen spot Cadastrar dependência (a obra grava o vínculo direto pelo repositório)."
+    "Especializa o frozen spot Cadastrar dependência: o ObraService delega ao GerenciadorCronograma, como as outras aplicações."
    ]
   },
   {
@@ -181,7 +181,7 @@
   {
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-001 Importar planilha"
    ],
    "desc": "Cria uma obra nova a partir da planilha orçamentária Excel.",
@@ -191,7 +191,7 @@
   {
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-008 Importar obra via CSV"
    ],
    "desc": "Cria uma obra nova com a árvore de etapas lida de um CSV, pela mesma rota e tela da planilha Excel.",
@@ -199,20 +199,20 @@
    "objetivo": "Engenheiro envia o .csv na tela de importação, revisa o resumo e cria a obra.",
    "notes": [
     "Especializa o frozen spot Importar cronograma.",
-    "Formato CSV da importação do UC-OBR-001: o ObraService escolhe parser e builder pela extensão."
+    "Formato CSV da importação do UC-OBR-001: o ObraService escolhe parser e importador pela extensão."
    ]
   },
   {
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "DevFlow · Importar backlog JSON"
    ],
    "desc": "Cria um projeto completo com épicos, itens e dependências a partir de um JSON.",
    "razao": "Backlogs já existem em outras ferramentas; recriar item a item não escala.",
    "objetivo": "Gestor importa o backlog inteiro de uma vez, sem ciclos de dependência.",
    "notes": [
-    "Especializa o frozen spot Importar cronograma (com buildGrafoDependencias)."
+    "Especializa o frozen spot Importar cronograma (sobrescreve o hook montarDependencias)."
    ]
   },
   {
@@ -302,15 +302,15 @@
   {
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "ThesisFlow · Importar sumário"
    ],
    "desc": "Cria o projeto de pesquisa inteiro a partir do sumário em Markdown ou da estrutura em JSON.",
    "razao": "O sumário já existe no editor de texto; redigitar seção a seção não escala.",
    "objetivo": "Estudante importa blocos, seções e dependências de uma vez, sem ciclos.",
    "notes": [
-    "Especializa o frozen spot Importar cronograma (com buildGrafoDependencias).",
-    "Dois ConcreteBuilders sobre o mesmo EstruturaTccBuilder: Markdown e JSON."
+    "Especializa o frozen spot Importar cronograma (sobrescreve o hook montarDependencias).",
+    "Duas subclasses do mesmo ImportadorEstruturaTcc: Markdown e JSON."
    ]
   },
   {
@@ -399,7 +399,7 @@
      ],
      "case": [
       "Hot spots",
-      "Importação · ICronogramaBuilder",
+      "Importação · ImportadorCronograma",
       "Obra · UC-OBR-001 Importar planilha"
      ]
     },
@@ -504,7 +504,7 @@
      ],
      "case": [
       "Hot spots",
-      "Importação · ICronogramaBuilder",
+      "Importação · ImportadorCronograma",
       "Obra · UC-OBR-008 Importar obra via CSV"
      ]
     },
@@ -533,7 +533,7 @@
      "name": "DevFlow · Importar backlog JSON",
      "case": [
       "Hot spots",
-      "Importação · ICronogramaBuilder",
+      "Importação · ImportadorCronograma",
       "DevFlow · Importar backlog JSON"
      ]
     },
@@ -626,7 +626,7 @@
      "name": "ThesisFlow · Importar sumário (Markdown ou JSON)",
      "case": [
       "Hot spots",
-      "Importação · ICronogramaBuilder",
+      "Importação · ImportadorCronograma",
       "ThesisFlow · Importar sumário"
      ]
     },
@@ -997,8 +997,7 @@
      "stereotype": "@Configuration",
      "tone": "frozen",
      "methods": [
-      "@Bean gerenciadorDependencias(IDependenciaRepository)",
-      "@Bean importadorDirector()"
+      "@Bean gerenciadorDependencias(IDependenciaRepository)"
      ],
      "desc": "Beans frozen compartilhados, presentes com qualquer aplicação.",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/infra/configs/ChronosFrameworkConfig.java:15"
@@ -1754,7 +1753,7 @@
    "id": "classes-hotspots",
    "type": "class",
    "title": "Serviços do framework e hot spots",
-   "description": "chronos.services: os pilares ficam em services/frozen (criação, dependências) e services/hot (medição, reprogramação, importação), cada um com Template Method / Strategy / Factory / Builder, e cada aplicação pluga as implementações em services/hot/<pilar> do próprio módulo, ligadas por ConcordiaChronosConfig e DevFlowChronosConfig (infra/configs). chronos.port guarda as portas de persistência. Interfaces levam o prefixo I.",
+   "description": "chronos.services: os pilares ficam em services/frozen (criação, dependências) e services/hot (medição, reprogramação, importação), cada um com Template Method / Strategy / Factory, e cada aplicação pluga as implementações em services/hot/<pilar> do próprio módulo, ligadas por ConcordiaChronosConfig e DevFlowChronosConfig (infra/configs). chronos.port guarda as portas de persistência. Interfaces levam o prefixo I.",
    "tones": [
     {
      "id": "frozen",
@@ -1792,7 +1791,7 @@
       "fabDev",
       "fabTcc"
      ],
-     "desc": "GerenciadorCronograma cria projetos, atividades e grupos via a IFabricaCronograma da aplicação e persiste via IRepositorioProjeto."
+     "desc": "GerenciadorCronograma cria projetos, atividades e grupos via a IFabricaCronograma da aplicação e persiste via IRepositorioProjeto; também cadastra, lista, atualiza e remove dependências, com as recusas (autodependência, duplicata, ciclo, desfasamento fora de ±365 dias) iguais para as três aplicações."
     },
     {
      "id": "g-medicao",
@@ -1855,10 +1854,9 @@
     },
     {
      "id": "g-imp",
-     "label": "services/hot/importacao · Builder",
+     "label": "services/hot/importacao · Template Method",
      "members": [
-      "director",
-      "builder",
+      "importador",
       "csvB",
       "sinapiB",
       "backlogB",
@@ -1866,7 +1864,7 @@
       "mdB",
       "jsonB"
      ],
-     "desc": "ImportadorCronogramaDirector chama buildCabecalhoProjeto → buildArvoreCronogramas → buildGrafoDependencias."
+     "desc": "ImportadorCronograma.importar() (final) chama criarProjeto → montarArvore → montarDependencias (hook vazio por padrão)."
     },
     {
      "id": "g-ia",
@@ -1888,15 +1886,24 @@
       "+criarProjeto(dados): P",
       "+adicionarAtividade(projetoId, dados, paiId): A",
       "+criarGrupo(...): Agrupamento",
-      "+cadastrarDependencia(...)"
+      "+removerCronograma(projeto, cronograma)",
+      "+cadastrarDependencia(projeto, pred, suc, tipo?, desfasamentoDias?, obrigatoria?): Dependencia",
+      "+listarDependencias(projetoId): List<Dependencia>",
+      "+buscarDependencia(projetoId, dependenciaId): Dependencia",
+      "+atualizarDependencia(projetoId, dependenciaId, tipo?, desfasamentoDias?, obrigatoria?): Dependencia",
+      "+removerDependencia(projetoId, dependenciaId)"
      ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
+     ],
+     "attrs": [
+      "+DESFASAMENTO_MAXIMO_DIAS: int = 365 {static final}"
      ]
     },
     {
@@ -2295,55 +2302,40 @@
      ]
     },
     {
-     "id": "director",
-     "name": "ImportadorCronogramaDirector",
-     "stereotype": "director",
+     "id": "importador",
+     "name": "ImportadorCronograma<P>",
+     "stereotype": "abstract",
      "tone": "frozen",
      "methods": [
-      "+construirCronograma(builder): Projeto"
+      "+importar(): P «final»",
+      "#criarProjeto(): P «abstract»",
+      "#montarArvore(P) «abstract»",
+      "#montarDependencias(P) «hook vazio»"
      ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronograma.java:9",
+     "desc": "Hot spot de importação (Template Method).",
+     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato; cada aplicação lê a sua fonte (planilha, CSV, JSON).",
      "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
-     "id": "builder",
-     "name": "ICronogramaBuilder",
-     "stereotype": "interface",
-     "tone": "frozen",
-     "methods": [
-      "+buildCabecalhoProjeto()",
-      "+buildArvoreCronogramas()",
-      "+buildGrafoDependencias() «default»",
-      "+getProjetoEstruturado(): Projeto"
-     ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ICronogramaBuilder.java:6",
-     "desc": "Hot spot de importação (Builder).",
-     "razao": "Cada aplicação importa de um formato: planilha, CSV, JSON.",
-     "faz": [
-      "monta o cabeçalho",
-      "monta a árvore",
-      "monta as dependências"
+      "fixa a ordem em importar() (final)",
+      "deixa criarProjeto e montarArvore para a subclasse",
+      "oferece montarDependencias como hook vazio"
      ]
     },
     {
      "id": "obraB",
-     "name": "ImportacaoObraBuilder",
+     "name": "ImportadorObra",
      "stereotype": "abstract",
      "tone": "obra",
      "methods": [
       "validar() : ResumoImportacao «final»",
-      "buildCabecalhoProjeto() / buildArvoreCronogramas() «final»",
+      "criarProjeto() / montarArvore(obra) «final»",
       "#montarResumo() «abstract»",
-      "#montarArvore() «abstract»",
+      "#montarEtapas() «abstract»",
       "#adicionarGrupo(...) / #adicionarEtapa(...)"
      ],
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportacaoObraBuilder.java:16",
-     "desc": "Base dos builders de importação de obra.",
-     "razao": "Template Method dentro do Builder: o esqueleto da importação de obra é igual; cada formato só preenche os ganchos.",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorObra.java:16",
+     "desc": "Base dos importadores de obra.",
+     "razao": "Template Method em dois níveis: o esqueleto da importação de obra é igual; cada formato só preenche montarResumo e montarEtapas.",
      "faz": [
       "cria a obra (descrição, UF, fuso, empresa)",
       "recusa arquivo inválido ou sem descrição"
@@ -2351,14 +2343,14 @@
     },
     {
      "id": "csvB",
-     "name": "EapCsvBuilder",
-     "stereotype": "builder",
+     "name": "ImportadorEapCsv",
+     "stereotype": "template method",
      "tone": "obra",
      "methods": [
       "CSV ; → obra nova com a árvore numerada"
      ],
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java:22",
-     "desc": "Builder da EAP em CSV.",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorEapCsv.java:17",
+     "desc": "Importador da EAP em CSV.",
      "razao": "Cria uma obra nova com a EAP numerada do CSV.",
      "faz": [
       "valida duplicidade e precedência",
@@ -2368,15 +2360,15 @@
     },
     {
      "id": "sinapiB",
-     "name": "PlanilhaSinapiBuilder",
-     "stereotype": "builder",
+     "name": "ImportadorPlanilhaSinapi",
+     "stereotype": "template method",
      "tone": "obra",
      "methods": [
       "+validar(): ResumoImportacao",
       "planilha Excel → ProjetoObra novo + seções + atividades com peso"
      ],
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java:28",
-     "desc": "Builder da planilha orçamentária SINAPI.",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorPlanilhaSinapi.java:24",
+     "desc": "Importador da planilha orçamentária SINAPI.",
      "razao": "A planilha tem seções, itens e valores que viram a EAP da obra.",
      "faz": [
       "valida e resume a planilha",
@@ -2386,14 +2378,15 @@
     },
     {
      "id": "backlogB",
-     "name": "BacklogJsonBuilder",
-     "stereotype": "builder",
+     "name": "ImportadorBacklogJson",
+     "stereotype": "template method",
      "tone": "dev",
      "methods": [
-      "JSON → ProjetoDevFlow + épicos + itens + dependências"
+      "JSON → ProjetoDevFlow + épicos + itens + dependências",
+      "#montarDependencias(projeto) «sobrescreve o hook»"
      ],
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/importacao/BacklogJsonBuilder.java:29",
-     "desc": "Builder do backlog em JSON.",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/importacao/ImportadorBacklogJson.java:26",
+     "desc": "Importador do backlog em JSON.",
      "razao": "O backlog traz épicos, itens e dependências de uma vez.",
      "faz": [
       "cria projeto, épicos e itens",
@@ -2500,34 +2493,34 @@
     },
     {
      "id": "tccB",
-     "name": "EstruturaTccBuilder",
+     "name": "ImportadorEstruturaTcc",
      "stereotype": "abstract",
      "tone": "tcc",
      "methods": [
-      "buildCabecalhoProjeto() / buildArvoreCronogramas() / buildGrafoDependencias()",
+      "criarProjeto() / montarArvore(projeto) / montarDependencias(projeto)",
       "#lerEstrutura(): EstruturaTccImportada «abstract»"
      ],
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccBuilder.java:25"
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorEstruturaTcc.java:25"
     },
     {
      "id": "mdB",
-     "name": "SumarioMarkdownTccBuilder",
-     "stereotype": "builder",
+     "name": "ImportadorSumarioMarkdown",
+     "stereotype": "template method",
      "tone": "tcc",
      "methods": [
       "sumário Markdown → SumarioMarkdownParser → estrutura"
      ],
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownTccBuilder.java:5"
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorSumarioMarkdown.java:5"
     },
     {
      "id": "jsonB",
-     "name": "EstruturaTccJsonBuilder",
-     "stereotype": "builder",
+     "name": "ImportadorEstruturaTccJson",
+     "stereotype": "template method",
      "tone": "tcc",
      "methods": [
       "estrutura JSON → blocos, seções e dependências"
      ],
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccJsonBuilder.java:5"
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorEstruturaTccJson.java:5"
     }
    ],
    "relations": [
@@ -2675,20 +2668,14 @@
      "kind": "dependency"
     },
     {
-     "from": "director",
-     "to": "builder",
-     "kind": "dependency",
-     "label": "dirige"
-    },
-    {
      "from": "backlogB",
-     "to": "builder",
-     "kind": "implements"
+     "to": "importador",
+     "kind": "inherits"
     },
     {
      "from": "obraB",
-     "to": "builder",
-     "kind": "implements"
+     "to": "importador",
+     "kind": "inherits"
     },
     {
      "from": "csvB",
@@ -2737,8 +2724,8 @@
     },
     {
      "from": "tccB",
-     "to": "builder",
-     "kind": "implements"
+     "to": "importador",
+     "kind": "inherits"
     },
     {
      "from": "mdB",
@@ -2749,6 +2736,12 @@
      "from": "jsonB",
      "to": "tccB",
      "kind": "inherits"
+    },
+    {
+     "from": "gerCron",
+     "to": "grafo",
+     "kind": "dependency",
+     "label": "recusa ciclo"
     }
    ],
    "path": [
@@ -2912,7 +2905,7 @@
      ],
      "desc": "Ponto de contato da aplicação com o núcleo.",
      "notes": [
-      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController)."
+      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -2924,7 +2917,7 @@
       "anexarAoPai()"
      ],
      "notes": [
-      "Realizado no código por: GerenciadorCronograma + IFabricaCronograma"
+      "Realizado no código por: service da aplicação → GerenciadorCronograma + IFabricaCronograma"
      ]
     },
     {
@@ -3031,9 +3024,9 @@
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
      "stereotype": "hot spot da aplicação",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
      ],
      "members": [
       "criarProjeto(dados)",
@@ -3041,21 +3034,35 @@
      ]
     },
     {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "stereotype": "service da aplicação",
+     "members": [
+      "criarProjeto(dados) «@Transactional»",
+      "adicionarAtividade(projetoId, dados, paiId) «@Transactional»"
+     ],
+     "notes": [
+      "Implementado por ObraService (criar, criarEtapa), ProjetoSoftwareService (criar, criarEpico, criarItem) e ProjetoPesquisaService (criar, criarBloco, criarCapitulo), todos @Transactional, que chamam o GerenciadorCronograma da aplicação."
+     ]
+    },
+    {
      "id": "gc",
      "name": "GerenciadorCronograma<P,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
      "members": [
       "criarProjeto(dados)",
       "adicionarAtividade(projetoId, dados, paiId)",
       "localizarGrupoPai(projeto, paiId)"
      ],
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -3163,10 +3170,6 @@
      "to": "bnd"
     },
     {
-     "from": "bnd",
-     "to": "gc"
-    },
-    {
      "from": "fab",
      "to": "gc"
     },
@@ -3203,6 +3206,14 @@
      "kind": "aggregation",
      "fromMult": "0..1",
      "toMult": "0..*"
+    },
+    {
+     "from": "bnd",
+     "to": "svcApp"
+    },
+    {
+     "from": "svcApp",
+     "to": "gc"
     }
    ]
   },
@@ -3225,23 +3236,32 @@
      "id": "bnd",
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "notes": [
+      "Implementado por ObraService (criar, criarEtapa), ProjetoSoftwareService (criar, criarEpico, criarItem) e ProjetoPesquisaService (criar, criarBloco, criarCapitulo), todos @Transactional, que chamam o GerenciadorCronograma da aplicação."
      ]
     },
     {
      "id": "gc",
      "name": "GerenciadorCronograma<P,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -3316,6 +3336,11 @@
     },
     {
      "from": "bnd",
+     "to": "svcApp",
+     "text": "criarProjeto(dados)"
+    },
+    {
+     "from": "svcApp",
      "to": "gc",
      "text": "criarProjeto(dados)"
     },
@@ -3342,6 +3367,11 @@
     },
     {
      "from": "bnd",
+     "to": "svcApp",
+     "text": "adicionarAtividade(projetoId, dados, paiId)"
+    },
+    {
+     "from": "svcApp",
      "to": "gc",
      "text": "adicionarAtividade(projetoId, dados, paiId)"
     },
@@ -3401,8 +3431,14 @@
     },
     {
      "from": "gc",
-     "to": "bnd",
+     "to": "svcApp",
      "text": "atividade anexada",
+     "kind": "return"
+    },
+    {
+     "from": "svcApp",
+     "to": "bnd",
+     "text": "visão da atividade",
      "kind": "return"
     },
     {
@@ -3439,7 +3475,7 @@
       "receberMedicao()"
      ],
      "notes": [
-      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController)."
+      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -3453,7 +3489,7 @@
       "propagarAvanco()"
      ],
      "notes": [
-      "Realizado no código por: GerenciadorMedicoes + IRegraCalculoProgresso + GerenciadorDependencias"
+      "Realizado no código por: service da aplicação → GerenciadorMedicoes + IRegraCalculoProgresso + GerenciadorDependencias"
      ]
     },
     {
@@ -3577,12 +3613,24 @@
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
      "stereotype": "hot spot da aplicação",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
      ],
      "members": [
       "registrarMedicao(projetoId, atividadeId, input)"
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "stereotype": "service da aplicação",
+     "members": [
+      "registrarMedicao(projetoId, atividadeId, input) «@Transactional»"
+     ],
+     "notes": [
+      "Implementado por ObraService.registrarMedicao, ProjetoSoftwareService.apontarHoras e ProjetoPesquisaService.apontarAvanco (@Transactional), que chamam o gerenciador de medições da aplicação."
      ]
     },
     {
@@ -3745,10 +3793,6 @@
      "to": "bnd"
     },
     {
-     "from": "bnd",
-     "to": "gm"
-    },
-    {
      "from": "gm",
      "to": "regra"
     },
@@ -3789,6 +3833,14 @@
      "kind": "aggregation",
      "fromMult": "0..1",
      "toMult": "0..*"
+    },
+    {
+     "from": "bnd",
+     "to": "svcApp"
+    },
+    {
+     "from": "svcApp",
+     "to": "gm"
     }
    ]
   },
@@ -3811,10 +3863,18 @@
      "id": "bnd",
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "notes": [
+      "Implementado por ObraService.registrarMedicao, ProjetoSoftwareService.apontarHoras e ProjetoPesquisaService.apontarAvanco (@Transactional), que chamam o gerenciador de medições da aplicação."
      ]
     },
     {
@@ -3926,11 +3986,16 @@
     },
     {
      "from": "bnd",
+     "to": "svcApp",
+     "text": "registrarMedicao(projetoId, atividadeId, input)"
+    },
+    {
+     "from": "svcApp",
      "to": "gm",
      "text": "registrarMedicao(projetoId, atividadeId, input)"
     },
     {
-     "note": "Tudo numa transação (TransactionOperations)",
+     "note": "Transação aberta no service (@Transactional);\no gerenciador entra nela (TransactionOperations)",
      "over": [
       "gm",
       "regra"
@@ -3991,8 +4056,14 @@
         },
         {
          "from": "gm",
+         "to": "svcApp",
+         "text": "ConflitoException(mensagem)",
+         "kind": "return"
+        },
+        {
+         "from": "svcApp",
          "to": "bnd",
-         "text": "ConflitoException(mensagem) → 409",
+         "text": "ConflitoException → 409",
          "kind": "return"
         }
        ]
@@ -4057,8 +4128,14 @@
     },
     {
      "from": "gm",
-     "to": "bnd",
+     "to": "svcApp",
      "text": "ComprovanteMedicao",
+     "kind": "return"
+    },
+    {
+     "from": "svcApp",
+     "to": "bnd",
+     "text": "atividade atualizada",
      "kind": "return"
     },
     {
@@ -4096,7 +4173,7 @@
       "devolverPlano()"
      ],
      "notes": [
-      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController)."
+      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -4109,7 +4186,7 @@
       "montarPlano()"
      ],
      "notes": [
-      "Realizado no código por: VerificadorAtrasosERecomendacao + GerenciadorDependencias + IRegraRecomendacaoAdiantamento"
+      "Realizado no código por: service da aplicação → VerificadorAtrasosERecomendacao + GerenciadorDependencias + IRegraRecomendacaoAdiantamento"
      ]
     },
     {
@@ -4213,12 +4290,24 @@
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
      "stereotype": "hot spot da aplicação",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
      ],
      "members": [
       "analisarAtraso(projetoId, input)"
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "stereotype": "service da aplicação",
+     "members": [
+      "analisarAtraso(projetoId, input) «@Transactional»"
+     ],
+     "notes": [
+      "Implementado por ObraService, ProjetoSoftwareService e ProjetoPesquisaService (analisarAtraso, @Transactional), que chamam o verificador de atrasos da aplicação."
      ]
     },
     {
@@ -4374,10 +4463,6 @@
      "to": "bnd"
     },
     {
-     "from": "bnd",
-     "to": "ver"
-    },
-    {
      "from": "proj",
      "to": "ver"
     },
@@ -4415,6 +4500,14 @@
      "kind": "composition",
      "fromMult": "1",
      "toMult": "0..*"
+    },
+    {
+     "from": "bnd",
+     "to": "svcApp"
+    },
+    {
+     "from": "svcApp",
+     "to": "ver"
     }
    ]
   },
@@ -4437,10 +4530,18 @@
      "id": "bnd",
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "notes": [
+      "Implementado por ObraService, ProjetoSoftwareService e ProjetoPesquisaService (analisarAtraso, @Transactional), que chamam o verificador de atrasos da aplicação."
      ]
     },
     {
@@ -4554,6 +4655,11 @@
     },
     {
      "from": "bnd",
+     "to": "svcApp",
+     "text": "analisarAtraso(projetoId, input)"
+    },
+    {
+     "from": "svcApp",
      "to": "ver",
      "text": "analisarAtraso(projetoId, input)"
     },
@@ -4637,7 +4743,7 @@
        "steps": [
         {
          "from": "ver",
-         "to": "bnd",
+         "to": "svcApp",
          "text": "PlanoReprogramacao sem sugestões",
          "kind": "return"
         }
@@ -4659,13 +4765,19 @@
         },
         {
          "from": "ver",
-         "to": "bnd",
+         "to": "svcApp",
          "text": "PlanoReprogramacao",
          "kind": "return"
         }
        ]
       }
      ]
+    },
+    {
+     "from": "svcApp",
+     "to": "bnd",
+     "text": "PlanoReprogramacao",
+     "kind": "return"
     },
     {
      "from": "bnd",
@@ -4701,7 +4813,7 @@
       "receberEscolha()"
      ],
      "notes": [
-      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController)."
+      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -4713,7 +4825,7 @@
       "moverAtividade()"
      ],
      "notes": [
-      "Realizado no código por: VerificadorAtrasosERecomendacao.aplicarAdiantamento"
+      "Realizado no código por: service da aplicação → VerificadorAtrasosERecomendacao.aplicarAdiantamento"
      ]
     },
     {
@@ -4795,12 +4907,24 @@
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
      "stereotype": "hot spot da aplicação",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
      ],
      "members": [
       "aplicarAdiantamento(projetoId, atrasadaId, escolhidaId)"
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "stereotype": "service da aplicação",
+     "members": [
+      "aplicarAdiantamento(projetoId, atrasadaId, escolhidaId) «@Transactional»"
+     ],
+     "notes": [
+      "Implementado por ObraService.reordenarEtapa, ProjetoSoftwareService.aplicarAdiantamento e ProjetoPesquisaService.aplicarAdiantamento (@Transactional), que chamam o verificador de atrasos da aplicação."
      ]
     },
     {
@@ -4873,10 +4997,6 @@
      "to": "bnd"
     },
     {
-     "from": "bnd",
-     "to": "ver"
-    },
-    {
      "from": "proj",
      "to": "ver"
     },
@@ -4890,6 +5010,14 @@
      "kind": "composition",
      "fromMult": "1",
      "toMult": "0..*"
+    },
+    {
+     "from": "bnd",
+     "to": "svcApp"
+    },
+    {
+     "from": "svcApp",
+     "to": "ver"
     }
    ]
   },
@@ -4912,10 +5040,18 @@
      "id": "bnd",
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "notes": [
+      "Implementado por ObraService.reordenarEtapa, ProjetoSoftwareService.aplicarAdiantamento e ProjetoPesquisaService.aplicarAdiantamento (@Transactional), que chamam o verificador de atrasos da aplicação."
      ]
     },
     {
@@ -4966,6 +5102,11 @@
     },
     {
      "from": "bnd",
+     "to": "svcApp",
+     "text": "aplicarAdiantamento(projetoId, atrasadaId, escolhidaId)"
+    },
+    {
+     "from": "svcApp",
      "to": "ver",
      "text": "aplicarAdiantamento(projetoId, atrasadaId, escolhidaId)"
     },
@@ -4990,6 +5131,12 @@
      "steps": [
       {
        "from": "ver",
+       "to": "svcApp",
+       "text": "ConflitoException",
+       "kind": "return"
+      },
+      {
+       "from": "svcApp",
        "to": "bnd",
        "text": "ConflitoException → 409",
        "kind": "return"
@@ -5017,8 +5164,14 @@
     },
     {
      "from": "ver",
-     "to": "bnd",
+     "to": "svcApp",
      "text": "ok",
+     "kind": "return"
+    },
+    {
+     "from": "svcApp",
+     "to": "bnd",
+     "text": "atividades reordenadas",
      "kind": "return"
     },
     {
@@ -5055,7 +5208,7 @@
       "receberArquivo()"
      ],
      "notes": [
-      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController)."
+      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -5063,10 +5216,10 @@
      "kind": "control",
      "name": "ImportarCronogramaControlador",
      "members": [
-      "dirigirMontagem()"
+      "montarNaOrdemFixa()"
      ],
      "notes": [
-      "Realizado no código por: ImportadorCronogramaDirector + ICronogramaBuilder"
+      "Realizado no código por: service da aplicação → ImportadorCronograma (importar() fixo + subclasse de cada aplicação)"
      ]
     },
     {
@@ -5172,47 +5325,44 @@
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
      "stereotype": "hot spot da aplicação",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
      ],
      "members": [
-      "construirCronograma(builder)"
+      "importar()"
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
      "kind": "control",
-     "stereotype": "director",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
+     "stereotype": "service da aplicação",
      "members": [
-      "construirCronograma(builder)"
+      "importar(fonte) «@Transactional»"
      ],
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
+     "notes": [
+      "Implementado por ObraService.importar, ProjetoSoftwareService.importarBacklog e ProjetoPesquisaService.importarMarkdown / importarJson (@Transactional): criam o importador da aplicação, chamam importar() e salvam o projeto e as dependências."
      ]
     },
     {
-     "id": "bld",
-     "name": "ICronogramaBuilder",
+     "id": "imp",
+     "name": "ImportadorCronograma<P>",
      "kind": "control",
-     "stereotype": "hot spot · builder",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ICronogramaBuilder.java:6",
+     "stereotype": "hot spot · template method",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronograma.java:9",
      "members": [
-      "buildCabecalhoProjeto()",
-      "buildArvoreCronogramas()",
-      "buildGrafoDependencias() «default vazio»",
-      "getProjetoEstruturado()"
+      "importar() «final»",
+      "criarProjeto() «abstract»",
+      "montarArvore(projeto) «abstract»",
+      "montarDependencias(projeto) «hook vazio»"
      ],
-     "desc": "Hot spot de importação (Builder).",
-     "razao": "Cada aplicação importa de um formato: planilha, CSV, JSON.",
+     "desc": "Hot spot de importação (Template Method).",
+     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato; cada aplicação lê a sua fonte (planilha, CSV, JSON).",
      "faz": [
-      "monta o cabeçalho",
-      "monta a árvore",
-      "monta as dependências"
+      "fixa a ordem em importar() (final)",
+      "deixa criarProjeto e montarArvore para a subclasse",
+      "oferece montarDependencias como hook vazio"
      ]
     },
     {
@@ -5244,16 +5394,16 @@
      "to": "bnd"
     },
     {
-     "from": "bnd",
-     "to": "dir"
-    },
-    {
-     "from": "bld",
-     "to": "dir"
-    },
-    {
-     "from": "bld",
+     "from": "imp",
      "to": "proj"
+    },
+    {
+     "from": "bnd",
+     "to": "svcApp"
+    },
+    {
+     "from": "svcApp",
+     "to": "imp"
     }
    ]
   },
@@ -5276,34 +5426,31 @@
      "id": "bnd",
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
+     "notes": [
+      "Implementado por ObraService.importar, ProjetoSoftwareService.importarBacklog e ProjetoPesquisaService.importarMarkdown / importarJson (@Transactional): criam o importador da aplicação, chamam importar() e salvam o projeto e as dependências."
      ]
     },
     {
-     "id": "bld",
-     "name": "ICronogramaBuilder",
+     "id": "imp",
+     "name": "ImportadorCronograma<P>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ICronogramaBuilder.java:6",
-     "desc": "Hot spot de importação (Builder).",
-     "razao": "Cada aplicação importa de um formato: planilha, CSV, JSON.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronograma.java:9",
+     "desc": "Hot spot de importação (Template Method).",
+     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato; cada aplicação lê a sua fonte (planilha, CSV, JSON).",
      "faz": [
-      "monta o cabeçalho",
-      "monta a árvore",
-      "monta as dependências"
+      "fixa a ordem em importar() (final)",
+      "deixa criarProjeto e montarArvore para a subclasse",
+      "oferece montarDependencias como hook vazio"
      ]
     },
     {
@@ -5324,59 +5471,71 @@
     {
      "from": "app",
      "to": "bnd",
-     "text": "construirCronograma(builder)"
+     "text": "importar()"
     },
     {
      "from": "bnd",
-     "to": "dir",
-     "text": "construirCronograma(builder)"
+     "to": "svcApp",
+     "text": "importar(fonte)"
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "buildCabecalhoProjeto()"
+     "from": "svcApp",
+     "to": "imp",
+     "text": "new <subclasse de ImportadorCronograma>(fonte)",
+     "kind": "create"
     },
     {
-     "from": "bld",
+     "from": "svcApp",
+     "to": "imp",
+     "text": "importar()"
+    },
+    {
+     "from": "imp",
+     "to": "imp",
+     "text": "criarProjeto() «abstract»"
+    },
+    {
+     "from": "imp",
      "to": "proj",
      "text": "new <subclasse de Projeto>",
      "kind": "create"
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "buildArvoreCronogramas()"
+     "from": "imp",
+     "to": "imp",
+     "text": "montarArvore(projeto) «abstract»"
     },
     {
      "frag": "loop",
      "guard": "para cada nó lido",
      "steps": [
       {
-       "from": "bld",
+       "from": "imp",
        "to": "proj",
        "text": "adicionarCronograma(no, pai)"
       }
      ]
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "buildGrafoDependencias() «default vazio»"
+     "from": "imp",
+     "to": "imp",
+     "text": "montarDependencias(projeto) «hook vazio»"
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "getProjetoEstruturado()"
-    },
-    {
-     "from": "dir",
-     "to": "bnd",
-     "text": "Projeto",
+     "from": "imp",
+     "to": "svcApp",
+     "text": "P (subclasse de Projeto)",
      "kind": "return"
     },
     {
-     "note": "Salvar o projeto e as dependências\nfica com a aplicação",
-     "over": "bnd"
+     "note": "O service salva o projeto e as dependências",
+     "over": "svcApp"
+    },
+    {
+     "from": "svcApp",
+     "to": "bnd",
+     "text": "resumo da importação",
+     "kind": "return"
     },
     {
      "from": "bnd",
@@ -5412,7 +5571,7 @@
       "receberVinculo()"
      ],
      "notes": [
-      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController)."
+      "Realizada pelo controller de cada aplicação (DependenciaEtapaController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -5420,11 +5579,15 @@
      "kind": "control",
      "name": "CadastrarDependenciaControlador",
      "members": [
-      "criarVinculo()",
+      "aplicarPadroes()",
+      "recusarAutodependencia()",
+      "recusarDuplicata()",
+      "recusarCiclo()",
+      "limitarDesfasamento()",
       "gravarVinculo()"
      ],
      "notes": [
-      "Realizado no código por: GerenciadorCronograma.cadastrarDependencia"
+      "Realizado no código por: service da aplicação → GerenciadorCronograma.cadastrarDependencia, que aplica os padrões (FI, 0 dias, obrigatória) e recusa autodependência (400), vínculo repetido (409), ciclo (409, calculado com GrafoDependencias) e desfasamento fora de ±365 dias (400), igual nas três aplicações."
      ]
     },
     {
@@ -5432,7 +5595,7 @@
      "kind": "entity",
      "name": "Dependencia",
      "members": [
-      "recusarAutodependencia()"
+      "guardarTipoEDesfasamento()"
      ],
      "desc": "Vínculo de precedência entre duas atividades.",
      "razao": "Precedência é regra de execução, não estrutura da árvore.",
@@ -5503,28 +5666,65 @@
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
      "stereotype": "hot spot da aplicação",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por DependenciaEtapaController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
      ],
      "members": [
-      "cadastrarDependencia(projeto, pred, suc, tipo, desfasamento, obrigatoria)"
+      "criarDependencia(projetoId, input)"
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "stereotype": "service da aplicação",
+     "members": [
+      "criarDependencia(projetoId, input) «@Transactional»"
+     ],
+     "notes": [
+      "Implementado por ObraService.criarDependencia, ProjetoSoftwareService.criarDependencia e ProjetoPesquisaService.criarDependencia (@Transactional): carregam o projeto e as duas atividades e delegam ao GerenciadorCronograma, que aplica os padrões e faz todas as recusas. Nenhuma aplicação valida o vínculo por conta própria."
      ]
     },
     {
      "id": "gc",
      "name": "GerenciadorCronograma<P,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
      "members": [
-      "cadastrarDependencia(projeto, pred, suc, tipo, desfasamento, obrigatoria)"
+      "cadastrarDependencia(projeto, pred, suc, tipo?, desfasamentoDias?, obrigatoria?)"
      ],
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
+     ],
+     "attrs": [
+      "+DESFASAMENTO_MAXIMO_DIAS = 365 {static final}"
+     ],
+     "notes": [
+      "Também lista, busca, atualiza (só o que vier preenchido) e remove dependências: listarDependencias(projetoId), buscarDependencia(projetoId, dependenciaId), atualizarDependencia(projetoId, dependenciaId, tipo?, desfasamentoDias?, obrigatoria?), removerDependencia(projetoId, dependenciaId)."
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "stereotype": "value object",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "members": [
+      "GrafoDependencias(arestas)",
+      "detectarCicloAoAdicionar(pred, suc)"
+     ],
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
      ]
     },
     {
@@ -5553,6 +5753,7 @@
      "stereotype": "porta",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
      "members": [
+      "findByProjetoId(projetoId)",
       "save(dependencia)"
      ],
      "desc": "Porta de persistência das dependências.",
@@ -5570,15 +5771,23 @@
      "to": "bnd"
     },
     {
-     "from": "bnd",
-     "to": "gc"
-    },
-    {
      "from": "dep",
      "to": "gc"
     },
     {
      "from": "deprepo",
+     "to": "gc"
+    },
+    {
+     "from": "bnd",
+     "to": "svcApp"
+    },
+    {
+     "from": "svcApp",
+     "to": "gc"
+    },
+    {
+     "from": "grafo",
      "to": "gc"
     }
    ]
@@ -5602,23 +5811,48 @@
      "id": "bnd",
      "name": "ControllerDaAplicacao",
      "kind": "boundary",
-     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o framework.",
+     "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por ObraController (obra) e ProjetoSoftwareController (devflow)."
+      "Implementado por DependenciaEtapaController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+     ]
+    },
+    {
+     "id": "svcApp",
+     "name": "ServiceDaAplicacao",
+     "kind": "control",
+     "notes": [
+      "Implementado por ObraService.criarDependencia, ProjetoSoftwareService.criarDependencia e ProjetoPesquisaService.criarDependencia (@Transactional): carregam o projeto e as duas atividades e delegam ao GerenciadorCronograma, que aplica os padrões e faz todas as recusas. Nenhuma aplicação valida o vínculo por conta própria."
      ]
     },
     {
      "id": "gc",
      "name": "GerenciadorCronograma<P,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
+     ],
+     "notes": [
+      "Também lista, busca, atualiza (só o que vier preenchido) e remove dependências: listarDependencias(projetoId), buscarDependencia(projetoId, dependenciaId), atualizarDependencia(projetoId, dependenciaId, tipo?, desfasamentoDias?, obrigatoria?), removerDependencia(projetoId, dependenciaId)."
+     ]
+    },
+    {
+     "id": "grafo",
+     "name": "GrafoDependencias",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java:17",
+     "desc": "Grafo de precedências montado em memória.",
+     "razao": "Ciclos e dependências indiretas não aparecem olhando um vínculo só.",
+     "faz": [
+      "detecta ciclo ao adicionar",
+      "busca caminho",
+      "busca descendentes"
      ]
     },
     {
@@ -5648,18 +5882,79 @@
    ],
    "steps": [
     {
-     "note": "Duplicidade e ciclo são checados pela aplicação\ncom GrafoDependencias antes desta chamada",
-     "over": "bnd"
-    },
-    {
      "from": "app",
      "to": "bnd",
-     "text": "cadastrarDependencia(projeto, pred, suc, tipo, desfasamento, obrigatoria)"
+     "text": "criarDependencia(projetoId, input)"
     },
     {
      "from": "bnd",
+     "to": "svcApp",
+     "text": "criarDependencia(projetoId, input)"
+    },
+    {
+     "note": "Carrega o projeto e as duas atividades;\nnão valida o vínculo",
+     "over": "svcApp"
+    },
+    {
+     "from": "svcApp",
      "to": "gc",
-     "text": "cadastrarDependencia(projeto, pred, suc, tipo, desfasamento, obrigatoria)"
+     "text": "cadastrarDependencia(projeto, pred, suc, tipo?, desfasamentoDias?, obrigatoria?)"
+    },
+    {
+     "frag": "break",
+     "guard": "pred == suc ou |desfasamento| > DESFASAMENTO_MAXIMO_DIAS (365)",
+     "steps": [
+      {
+       "from": "gc",
+       "to": "svcApp",
+       "text": "IllegalArgumentException → 400",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "gc",
+     "to": "deprepo",
+     "text": "findByProjetoId(projetoId)"
+    },
+    {
+     "frag": "break",
+     "guard": "par já existe",
+     "steps": [
+      {
+       "from": "gc",
+       "to": "svcApp",
+       "text": "ConflitoException → 409",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "gc",
+     "to": "grafo",
+     "text": "new GrafoDependencias(arestas)",
+     "kind": "create"
+    },
+    {
+     "from": "gc",
+     "to": "grafo",
+     "text": "detectarCicloAoAdicionar(pred, suc)"
+    },
+    {
+     "frag": "break",
+     "guard": "ciclo encontrado",
+     "steps": [
+      {
+       "from": "gc",
+       "to": "svcApp",
+       "text": "ConflitoException (\"criaria um ciclo no cronograma (A → B → C)\") → 409",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "note": "Sem tipo: FI; sem desfasamento: 0 dias;\nsem obrigatoriedade: obrigatória",
+     "over": "gc"
     },
     {
      "from": "gc",
@@ -5668,26 +5963,20 @@
      "kind": "create"
     },
     {
-     "frag": "break",
-     "guard": "pred == suc",
-     "steps": [
-      {
-       "from": "dep",
-       "to": "gc",
-       "text": "IllegalArgumentException",
-       "kind": "return"
-      }
-     ]
-    },
-    {
      "from": "gc",
      "to": "deprepo",
      "text": "save(dependencia)"
     },
     {
      "from": "gc",
-     "to": "bnd",
+     "to": "svcApp",
      "text": "Dependencia",
+     "kind": "return"
+    },
+    {
+     "from": "svcApp",
+     "to": "bnd",
+     "text": "dependência criada",
      "kind": "return"
     },
     {
@@ -5703,7 +5992,7 @@
    "type": "bce",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-001 Importar planilha"
    ],
    "title": "Robustez",
@@ -5734,7 +6023,7 @@
       "calcularPesos()"
      ],
      "notes": [
-      "Realizado no código por: ObraController → ObraService → PlanilhaSinapiBuilder"
+      "Realizado no código por: ObraController → ObraService → ImportadorPlanilhaSinapi"
      ]
     },
     {
@@ -5836,7 +6125,7 @@
    "type": "vcp",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-001 Importar planilha"
    ],
    "title": "Classes participantes",
@@ -5868,13 +6157,13 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:51",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:51",
      "members": [
       "POST /api/obras/importacoes/pre-visualizacao",
       "POST /api/obras/importacoes"
      ],
      "desc": "API REST de obras; rota única de importação.",
-     "razao": "Só repassa o arquivo; não conhece parser nem builder.",
+     "razao": "Só repassa o arquivo; não conhece parser nem importador.",
      "faz": [
       "pré-visualiza a planilha",
       "importa a planilha"
@@ -5915,16 +6204,16 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:50",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "members": [
       "resumir(arquivo)",
       "importar(arquivo, dados)"
      ],
      "desc": "Serviço da obra; a importação (Excel ou CSV) é método dele.",
-     "razao": "Transforma o conteúdo lido no builder (switch sobre ConteudoImportacao) e cria a obra.",
+     "razao": "Transforma o conteúdo lido no importador (switch sobre ConteudoImportacao) e cria a obra.",
      "faz": [
       "valida o arquivo (@Valid)",
-      "transforma o conteúdo no builder",
+      "transforma o conteúdo no importador",
       "resume e importa a obra"
      ]
     },
@@ -5944,35 +6233,20 @@
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "stereotype": "director",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "members": [
-      "construirCronograma(builder)"
-     ],
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
      "id": "bld",
-     "name": "PlanilhaSinapiBuilder",
+     "name": "ImportadorPlanilhaSinapi",
      "kind": "control",
-     "stereotype": "builder",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java:28",
+     "stereotype": "template method",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorPlanilhaSinapi.java:24",
      "members": [
-      "PlanilhaSinapiBuilder(planilha, dados, empresa)",
+      "ImportadorPlanilhaSinapi(planilha, dados, empresa)",
       "validar()",
-      "buildCabecalhoProjeto()",
-      "buildArvoreCronogramas() → montarArvore()",
-      "buildGrafoDependencias() «default vazio»",
-      "getProjetoEstruturado()"
+      "importar()",
+      "criarProjeto()",
+      "montarArvore(obra) → montarEtapas()",
+      "montarDependencias(obra) «hook vazio»"
      ],
-     "desc": "Builder da planilha orçamentária SINAPI. (estende ImportacaoObraBuilder: Template Method dentro do Builder).",
+     "desc": "Importador da planilha orçamentária SINAPI (estende ImportadorObra, que estende o Template Method ImportadorCronograma).",
      "razao": "A planilha tem seções, itens e valores que viram a EAP da obra.",
      "faz": [
       "valida e resume a planilha",
@@ -6084,14 +6358,6 @@
      "to": "svc"
     },
     {
-     "from": "dir",
-     "to": "svc"
-    },
-    {
-     "from": "bld",
-     "to": "dir"
-    },
-    {
      "from": "bld",
      "to": "obra"
     },
@@ -6135,7 +6401,7 @@
    "type": "sequence",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-001 Importar planilha"
    ],
    "title": "Interação",
@@ -6162,9 +6428,9 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:51",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:51",
      "desc": "API REST de obras; rota única de importação.",
-     "razao": "Só repassa o arquivo; não conhece parser nem builder.",
+     "razao": "Só repassa o arquivo; não conhece parser nem importador.",
      "faz": [
       "pré-visualiza a planilha",
       "importa a planilha"
@@ -6197,12 +6463,12 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:50",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "desc": "Serviço da obra; a importação (Excel ou CSV) é método dele.",
-     "razao": "Transforma o conteúdo lido no builder (switch sobre ConteudoImportacao) e cria a obra.",
+     "razao": "Transforma o conteúdo lido no importador (switch sobre ConteudoImportacao) e cria a obra.",
      "faz": [
       "valida o arquivo (@Valid)",
-      "transforma o conteúdo no builder",
+      "transforma o conteúdo no importador",
       "resume e importa a obra"
      ]
     },
@@ -6218,22 +6484,11 @@
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
      "id": "bld",
-     "name": "PlanilhaSinapiBuilder",
+     "name": "ImportadorPlanilhaSinapi",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/PlanilhaSinapiBuilder.java:28",
-     "desc": "Builder da planilha orçamentária SINAPI. (estende ImportacaoObraBuilder: Template Method dentro do Builder).",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorPlanilhaSinapi.java:24",
+     "desc": "Importador da planilha orçamentária SINAPI (estende ImportadorObra, que estende o Template Method ImportadorCronograma).",
      "razao": "A planilha tem seções, itens e valores que viram a EAP da obra.",
      "faz": [
       "valida e resume a planilha",
@@ -6314,7 +6569,7 @@
     {
      "from": "svc",
      "to": "bld",
-     "text": "new PlanilhaSinapiBuilder(planilha, dados, empresa)",
+     "text": "new ImportadorPlanilhaSinapi(planilha, dados, empresa)",
      "kind": "create"
     },
     {
@@ -6367,7 +6622,7 @@
     {
      "from": "svc",
      "to": "bld",
-     "text": "new PlanilhaSinapiBuilder(planilha, dados, empresa)",
+     "text": "new ImportadorPlanilhaSinapi(planilha, dados, empresa)",
      "kind": "create"
     },
     {
@@ -6377,13 +6632,13 @@
     },
     {
      "from": "svc",
-     "to": "dir",
-     "text": "construirCronograma(builder)"
+     "to": "bld",
+     "text": "importar()"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildCabecalhoProjeto()"
+     "text": "criarProjeto()"
     },
     {
      "frag": "break",
@@ -6391,6 +6646,12 @@
      "steps": [
       {
        "from": "bld",
+       "to": "svc",
+       "text": "PlanilhaInvalidaException",
+       "kind": "return"
+      },
+      {
+       "from": "svc",
        "to": "ctrl",
        "text": "PlanilhaInvalidaException → 422",
        "kind": "return"
@@ -6404,9 +6665,9 @@
      "kind": "create"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildArvoreCronogramas() → montarArvore()"
+     "text": "montarArvore(obra) → montarEtapas()"
     },
     {
      "frag": "loop",
@@ -6437,14 +6698,15 @@
      ]
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildGrafoDependencias() «default vazio»"
+     "text": "montarDependencias(obra) «hook vazio»"
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "getProjetoEstruturado()"
+     "from": "bld",
+     "to": "svc",
+     "text": "ProjetoObra",
+     "kind": "return"
     },
     {
      "from": "svc",
@@ -6620,7 +6882,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "members": [
       "GET /api/obras",
       "GET /api/obras/{id}/etapas"
@@ -6637,7 +6899,7 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "members": [
       "listar()",
       "listarEtapas(obraId)"
@@ -6838,7 +7100,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "desc": "API REST de obras e etapas.",
      "razao": "Ponto de entrada HTTP do Concordia para obra, etapas, medição e atraso.",
      "faz": [
@@ -6851,7 +7113,7 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "desc": "Serviço de aplicação de obras e etapas.",
      "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
      "faz": [
@@ -7051,7 +7313,7 @@
       "propagarAvanco()"
      ],
      "notes": [
-      "Realizado no código por: ObraController → GerenciadorMedicoesObra (+ RegraFinanceiraObra)"
+      "Realizado no código por: ObraController → ObraService → GerenciadorMedicoesObra (+ RegraFinanceiraObra)"
      ]
     },
     {
@@ -7162,7 +7424,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "members": [
       "POST /api/obras/{id}/etapas/{etapaId}/medicoes"
      ],
@@ -7337,8 +7599,9 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "members": [
+      "registrarMedicao(obraId, etapaId, MedicaoInput) «@Transactional»",
       "buscarEtapaPorId(obraId, etapaId)"
      ],
      "desc": "Serviço de aplicação de obras e etapas.",
@@ -7354,10 +7617,6 @@
     {
      "from": "ctrl",
      "to": "eng"
-    },
-    {
-     "from": "ctrl",
-     "to": "gm"
     },
     {
      "from": "gm",
@@ -7408,6 +7667,10 @@
      "kind": "aggregation",
      "fromMult": "0..1",
      "toMult": "0..*"
+    },
+    {
+     "from": "svc",
+     "to": "gm"
     }
    ]
   },
@@ -7431,13 +7694,26 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "desc": "API REST de obras e etapas.",
      "razao": "Ponto de entrada HTTP do Concordia para obra, etapas, medição e atraso.",
      "faz": [
       "CRUD de obra",
       "etapas e orçamento",
       "medição, análise de atraso e reordenação"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ObraService",
+     "kind": "control",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "desc": "Serviço de aplicação de obras e etapas.",
+     "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
+     "faz": [
+      "CRUD de obra",
+      "lista e cria etapas",
+      "atualiza orçamento da etapa"
      ]
     },
     {
@@ -7543,19 +7819,6 @@
      "faz": [
       "guarda percentual, quantidade e atraso"
      ]
-    },
-    {
-     "id": "svc",
-     "name": "ObraService",
-     "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
-     "desc": "Serviço de aplicação de obras e etapas.",
-     "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
-     "faz": [
-      "CRUD de obra",
-      "lista e cria etapas",
-      "atualiza orçamento da etapa"
-     ]
     }
    ],
    "steps": [
@@ -7566,6 +7829,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "registrarMedicao(obraId, etapaId, MedicaoInput)"
+    },
+    {
+     "from": "svc",
      "to": "gm",
      "text": "registrarMedicao(obraId, etapaId, MedicaoInput)"
     },
@@ -7619,8 +7887,14 @@
         },
         {
          "from": "gm",
+         "to": "svc",
+         "text": "ConflitoException(mensagem)",
+         "kind": "return"
+        },
+        {
+         "from": "svc",
          "to": "ctrl",
-         "text": "ConflitoException(mensagem) → 409",
+         "text": "ConflitoException → 409",
          "kind": "return"
         }
        ]
@@ -7674,14 +7948,20 @@
     },
     {
      "from": "gm",
-     "to": "ctrl",
+     "to": "svc",
      "text": "ComprovanteMedicao",
      "kind": "return"
     },
     {
-     "from": "ctrl",
+     "from": "svc",
      "to": "svc",
      "text": "buscarEtapaPorId(obraId, etapaId)"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "EtapaOutput",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -7735,7 +8015,7 @@
       "aplicarCriterioLocal()"
      ],
      "notes": [
-      "Realizado no código por: ObraController → VerificadorAtrasosObra → RecomendacaoCanteiroObra"
+      "Realizado no código por: ObraController → ObraService → VerificadorAtrasosObra → RecomendacaoCanteiroObra"
      ]
     },
     {
@@ -7854,7 +8134,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "members": [
       "POST /api/obras/{id}/analise-atraso"
      ],
@@ -7864,6 +8144,22 @@
       "CRUD de obra",
       "etapas e orçamento",
       "medição, análise de atraso e reordenação"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ObraService",
+     "kind": "control",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "members": [
+      "analisarAtraso(obraId, SugestaoAtrasoInput) «@Transactional»"
+     ],
+     "desc": "Serviço de aplicação de obras e etapas.",
+     "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
+     "faz": [
+      "CRUD de obra",
+      "lista e cria etapas",
+      "atualiza orçamento da etapa"
      ]
     },
     {
@@ -8060,10 +8356,6 @@
      "to": "ui"
     },
     {
-     "from": "ctrl",
-     "to": "ver"
-    },
-    {
      "from": "repo",
      "to": "ver"
     },
@@ -8113,6 +8405,14 @@
      "kind": "composition",
      "fromMult": "1",
      "toMult": "0..*"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc"
+    },
+    {
+     "from": "svc",
+     "to": "ver"
     }
    ]
   },
@@ -8148,13 +8448,26 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "desc": "API REST de obras e etapas.",
      "razao": "Ponto de entrada HTTP do Concordia para obra, etapas, medição e atraso.",
      "faz": [
       "CRUD de obra",
       "etapas e orçamento",
       "medição, análise de atraso e reordenação"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ObraService",
+     "kind": "control",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "desc": "Serviço de aplicação de obras e etapas.",
+     "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
+     "faz": [
+      "CRUD de obra",
+      "lista e cria etapas",
+      "atualiza orçamento da etapa"
      ]
     },
     {
@@ -8300,6 +8613,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "analisarAtraso(obraId, SugestaoAtrasoInput)"
+    },
+    {
+     "from": "svc",
      "to": "ver",
      "text": "analisarAtraso(obraId, SugestaoAtrasoInput)"
     },
@@ -8373,7 +8691,7 @@
        "steps": [
         {
          "from": "ver",
-         "to": "ctrl",
+         "to": "svc",
          "text": "PlanoReprogramacao sem sugestões",
          "kind": "return"
         }
@@ -8427,13 +8745,19 @@
         },
         {
          "from": "ver",
-         "to": "ctrl",
+         "to": "svc",
          "text": "PlanoReprogramacao",
          "kind": "return"
         }
        ]
       }
      ]
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "PlanoReprogramacao",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -8476,7 +8800,7 @@
       "moverEtapa()"
      ],
      "notes": [
-      "Realizado no código por: ObraController → VerificadorAtrasosObra.aplicarAdiantamento"
+      "Realizado no código por: ObraController → ObraService.reordenarEtapa → VerificadorAtrasosObra.aplicarAdiantamento"
      ]
     },
     {
@@ -8560,7 +8884,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "members": [
       "POST /api/obras/{id}/reordenar-etapa"
      ],
@@ -8594,8 +8918,9 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "members": [
+      "reordenarEtapa(obraId, etapaAtrasadaId, etapaAdiantadaId) «@Transactional»",
       "listarEtapas(obraId)"
      ],
      "desc": "Serviço de aplicação de obras e etapas.",
@@ -8675,10 +9000,6 @@
      "to": "ui"
     },
     {
-     "from": "ctrl",
-     "to": "ver"
-    },
-    {
      "from": "repo",
      "to": "ver"
     },
@@ -8700,6 +9021,10 @@
      "kind": "composition",
      "fromMult": "1",
      "toMult": "0..*"
+    },
+    {
+     "from": "svc",
+     "to": "ver"
     }
    ]
   },
@@ -8736,13 +9061,26 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "desc": "API REST de obras e etapas.",
      "razao": "Ponto de entrada HTTP do Concordia para obra, etapas, medição e atraso.",
      "faz": [
       "CRUD de obra",
       "etapas e orçamento",
       "medição, análise de atraso e reordenação"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ObraService",
+     "kind": "control",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "desc": "Serviço de aplicação de obras e etapas.",
+     "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
+     "faz": [
+      "CRUD de obra",
+      "lista e cria etapas",
+      "atualiza orçamento da etapa"
      ]
     },
     {
@@ -8755,19 +9093,6 @@
      "faz": [
       "carrega e salva a obra",
       "monta o contexto do atraso"
-     ]
-    },
-    {
-     "id": "svc",
-     "name": "ObraService",
-     "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
-     "desc": "Serviço de aplicação de obras e etapas.",
-     "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
-     "faz": [
-      "CRUD de obra",
-      "lista e cria etapas",
-      "atualiza orçamento da etapa"
      ]
     },
     {
@@ -8819,6 +9144,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "reordenarEtapa(obraId, etapaAtrasadaId, etapaAdiantadaId)"
+    },
+    {
+     "from": "svc",
      "to": "ver",
      "text": "aplicarAdiantamento(obraId, atrasadaId, escolhidaId)"
     },
@@ -8848,6 +9178,12 @@
      "steps": [
       {
        "from": "ver",
+       "to": "svc",
+       "text": "ConflitoException",
+       "kind": "return"
+      },
+      {
+       "from": "svc",
        "to": "ctrl",
        "text": "ConflitoException → 409",
        "kind": "return"
@@ -8874,9 +9210,21 @@
      "text": "save(obra)"
     },
     {
-     "from": "ctrl",
+     "from": "ver",
+     "to": "svc",
+     "text": "ok",
+     "kind": "return"
+    },
+    {
+     "from": "svc",
      "to": "svc",
      "text": "listarEtapas(obraId)"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "List<EtapaOutput>",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -8923,7 +9271,7 @@
       "removerVinculo()"
      ],
      "notes": [
-      "Realizado no código por: DependenciaEtapaController → DependenciaEtapaService"
+      "Realizado no código por: DependenciaEtapaController → ObraService → GerenciadorCronograma (que recusa duplicata e ciclo com GrafoDependencias e limita o desfasamento a ±365 dias)"
      ]
     },
     {
@@ -9011,9 +9359,12 @@
      "id": "ctrl",
      "name": "DependenciaEtapaController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/DependenciaEtapaController.java:28",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/DependenciaEtapaController.java:28",
      "members": [
-      "POST /api/obras/{id}/dependencias"
+      "POST /api/obras/{id}/dependencias",
+      "PATCH /api/obras/{id}/dependencias/{dependenciaId}",
+      "DELETE /api/obras/{id}/dependencias/{dependenciaId}",
+      "GET /api/obras/{id}/dependencias"
      ],
      "desc": "API REST de dependências entre etapas.",
      "razao": "Vínculos têm ciclo de vida próprio dentro da obra.",
@@ -9023,19 +9374,43 @@
     },
     {
      "id": "svc",
-     "name": "DependenciaEtapaService",
+     "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/DependenciaEtapaService.java:29",
-     "members": [
-      "criar(obraId, DependenciaInput)"
-     ],
-     "desc": "Serviço de dependências entre etapas.",
-     "razao": "Recusa duplicatas e ciclos antes de gravar.",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "desc": "Serviço de aplicação de obras e etapas.",
+     "razao": "Orquestra os casos de uso da obra; as dependências ele delega ao GerenciadorCronograma.",
      "faz": [
-      "lista",
-      "cria",
-      "atualiza",
-      "remove"
+      "CRUD de obra e etapas",
+      "lista, cria, atualiza e remove dependências pelo GerenciadorCronograma"
+     ],
+     "members": [
+      "criarDependencia(obraId, DependenciaInput) «@Transactional»",
+      "atualizarDependencia(obraId, dependenciaId, DependenciaInput) «@Transactional»",
+      "removerDependencia(obraId, dependenciaId) «@Transactional»",
+      "listarDependencias(obraId)"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
+     ],
+     "attrs": [
+      "+DESFASAMENTO_MAXIMO_DIAS = 365 {static final}"
+     ],
+     "members": [
+      "cadastrarDependencia(obra, pred, suc, tipo, desfasamentoDias, obrigatoria)",
+      "atualizarDependencia(obraId, dependenciaId, tipo, desfasamentoDias, obrigatoria)",
+      "removerDependencia(obraId, dependenciaId)",
+      "listarDependencias(obraId)"
      ]
     },
     {
@@ -9079,7 +9454,9 @@
      "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IDependenciaRepository.java:9",
      "members": [
       "findByProjetoId(obraId)",
-      "save(dependencia)"
+      "save(dependencia)",
+      "findById(dependenciaId)",
+      "delete(dependencia)"
      ],
      "desc": "Porta de persistência das dependências.",
      "razao": "Dependências vivem fora do agregado do projeto.",
@@ -9120,7 +9497,8 @@
       "-obrigatoria"
      ],
      "members": [
-      "Dependencia(obra, pred, suc, tipo, desfasamento, obrigatoria)"
+      "Dependencia(obra, pred, suc, tipo, desfasamento, obrigatoria)",
+      "atualizar(tipo, desfasamento, obrigatoria)"
      ],
      "desc": "Vínculo de precedência entre duas atividades.",
      "razao": "Precedência é regra de execução, não estrutura da árvore.",
@@ -9151,16 +9529,20 @@
      "to": "svc"
     },
     {
-     "from": "deprepo",
+     "from": "gc",
      "to": "svc"
     },
     {
      "from": "grafo",
-     "to": "svc"
+     "to": "gc"
+    },
+    {
+     "from": "deprepo",
+     "to": "gc"
     },
     {
      "from": "dep",
-     "to": "svc"
+     "to": "gc"
     },
     {
      "from": "dep",
@@ -9202,7 +9584,7 @@
      "id": "ctrl",
      "name": "DependenciaEtapaController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/DependenciaEtapaController.java:28",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/DependenciaEtapaController.java:28",
      "desc": "API REST de dependências entre etapas.",
      "razao": "Vínculos têm ciclo de vida próprio dentro da obra.",
      "faz": [
@@ -9211,16 +9593,28 @@
     },
     {
      "id": "svc",
-     "name": "DependenciaEtapaService",
+     "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/DependenciaEtapaService.java:29",
-     "desc": "Serviço de dependências entre etapas.",
-     "razao": "Recusa duplicatas e ciclos antes de gravar.",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "desc": "Serviço de aplicação de obras e etapas.",
+     "razao": "Orquestra os casos de uso da obra; as dependências ele delega ao GerenciadorCronograma.",
      "faz": [
-      "lista",
-      "cria",
-      "atualiza",
-      "remove"
+      "CRUD de obra e etapas",
+      "lista, cria, atualiza e remove dependências pelo GerenciadorCronograma"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -9298,7 +9692,7 @@
     {
      "from": "ctrl",
      "to": "svc",
-     "text": "criar(obraId, DependenciaInput)"
+     "text": "criarDependencia(obraId, DependenciaInput)"
     },
     {
      "from": "svc",
@@ -9311,7 +9705,36 @@
      "text": "getItensSinapi()"
     },
     {
+     "frag": "break",
+     "guard": "etapa não pertence à obra",
+     "steps": [
+      {
+       "from": "svc",
+       "to": "ctrl",
+       "text": "EntityNotFoundException → 404",
+       "kind": "return"
+      }
+     ]
+    },
+    {
      "from": "svc",
+     "to": "gc",
+     "text": "cadastrarDependencia(obra, pred, suc, tipo, desfasamentoDias, obrigatoria)"
+    },
+    {
+     "frag": "break",
+     "guard": "pred == suc ou |desfasamento| > DESFASAMENTO_MAXIMO_DIAS (365)",
+     "steps": [
+      {
+       "from": "gc",
+       "to": "svc",
+       "text": "IllegalArgumentException → 400",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "gc",
      "to": "deprepo",
      "text": "findByProjetoId(obraId)"
     },
@@ -9320,21 +9743,21 @@
      "guard": "par já existe",
      "steps": [
       {
-       "from": "svc",
-       "to": "ctrl",
+       "from": "gc",
+       "to": "svc",
        "text": "ConflitoException → 409",
        "kind": "return"
       }
      ]
     },
     {
-     "from": "svc",
+     "from": "gc",
      "to": "grafo",
      "text": "new GrafoDependencias(arestas)",
      "kind": "create"
     },
     {
-     "from": "svc",
+     "from": "gc",
      "to": "grafo",
      "text": "detectarCicloAoAdicionar(pred, suc)"
     },
@@ -9343,23 +9766,39 @@
      "guard": "ciclo encontrado",
      "steps": [
       {
-       "from": "svc",
-       "to": "ctrl",
-       "text": "ConflitoException (A → B → A) → 409",
+       "from": "gc",
+       "to": "svc",
+       "text": "ConflitoException (\"criaria um ciclo no cronograma (A → B → C)\") → 409",
        "kind": "return"
       }
      ]
     },
     {
-     "from": "svc",
+     "note": "Sem tipo: FI; sem desfasamento: 0 dias;\nsem obrigatoriedade: obrigatória",
+     "over": "gc"
+    },
+    {
+     "from": "gc",
      "to": "dep",
      "text": "new Dependencia(obra, pred, suc, tipo, desfasamento, obrigatoria)",
      "kind": "create"
     },
     {
-     "from": "svc",
+     "from": "gc",
      "to": "deprepo",
      "text": "save(dependencia)"
+    },
+    {
+     "from": "gc",
+     "to": "svc",
+     "text": "Dependencia",
+     "kind": "return"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "DependenciaOutput",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -9368,9 +9807,131 @@
      "kind": "return"
     },
     {
-     "note": "PATCH chama atualizar() → dependencia.atualizar(...);\nDELETE chama remover() → deprepo.delete(...)",
+     "frag": "alt",
+     "branches": [
+      {
+       "guard": "PATCH: alterar tipo, desfasamento ou obrigatoriedade",
+       "steps": [
+        {
+         "from": "ui",
+         "to": "ctrl",
+         "text": "PATCH /api/obras/{id}/dependencias/{dependenciaId}"
+        },
+        {
+         "from": "ctrl",
+         "to": "svc",
+         "text": "atualizarDependencia(obraId, dependenciaId, DependenciaInput)"
+        },
+        {
+         "from": "svc",
+         "to": "repo",
+         "text": "findById(obraId)"
+        },
+        {
+         "from": "svc",
+         "to": "gc",
+         "text": "atualizarDependencia(obraId, dependenciaId, tipo, desfasamentoDias, obrigatoria)"
+        },
+        {
+         "from": "gc",
+         "to": "deprepo",
+         "text": "findById(dependenciaId)"
+        },
+        {
+         "from": "gc",
+         "to": "dep",
+         "text": "atualizar(tipo, desfasamento, obrigatoria)"
+        },
+        {
+         "note": "Só o que vier preenchido muda;\ndesfasamento fora de ±365 → 400",
+         "over": "gc"
+        },
+        {
+         "from": "ctrl",
+         "to": "ui",
+         "text": "200 DependenciaResponse",
+         "kind": "return"
+        }
+       ]
+      },
+      {
+       "guard": "DELETE: remover o vínculo",
+       "steps": [
+        {
+         "from": "ui",
+         "to": "ctrl",
+         "text": "DELETE /api/obras/{id}/dependencias/{dependenciaId}"
+        },
+        {
+         "from": "ctrl",
+         "to": "svc",
+         "text": "removerDependencia(obraId, dependenciaId)"
+        },
+        {
+         "from": "svc",
+         "to": "gc",
+         "text": "removerDependencia(obraId, dependenciaId)"
+        },
+        {
+         "from": "gc",
+         "to": "deprepo",
+         "text": "findById(dependenciaId)"
+        },
+        {
+         "from": "gc",
+         "to": "deprepo",
+         "text": "delete(dependencia)"
+        },
+        {
+         "from": "ctrl",
+         "to": "ui",
+         "text": "204",
+         "kind": "return"
+        }
+       ]
+      },
+      {
+       "guard": "GET: listar os vínculos",
+       "steps": [
+        {
+         "from": "ui",
+         "to": "ctrl",
+         "text": "GET /api/obras/{id}/dependencias"
+        },
+        {
+         "from": "ctrl",
+         "to": "svc",
+         "text": "listarDependencias(obraId)"
+        },
+        {
+         "from": "svc",
+         "to": "repo",
+         "text": "findById(obraId)"
+        },
+        {
+         "from": "svc",
+         "to": "gc",
+         "text": "listarDependencias(obraId)"
+        },
+        {
+         "from": "gc",
+         "to": "deprepo",
+         "text": "findByProjetoId(obraId)"
+        },
+        {
+         "from": "ctrl",
+         "to": "ui",
+         "text": "200 List<DependenciaResponse>",
+         "kind": "return"
+        }
+       ]
+      }
+     ]
+    },
+    {
+     "note": "Dependência fora da obra (findById\nfiltrado pelo projeto) → 404",
      "over": [
-      "svc",
+      "gc",
       "deprepo"
      ]
     }
@@ -9504,7 +10065,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "members": [
       "POST /api/obras",
       "PUT/PATCH /api/obras/{id}",
@@ -9524,7 +10085,7 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "members": [
       "criar(ObraInput)",
       "atualizar(id, input) | atualizarParcial(id, input)",
@@ -9544,17 +10105,18 @@
      "id": "gc",
      "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
      "members": [
       "criarProjeto(input)",
       "adicionarAtividade(obraId, input, idItemPai)"
      ],
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -9736,7 +10298,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
      "desc": "API REST de obras e etapas.",
      "razao": "Ponto de entrada HTTP do Concordia para obra, etapas, medição e atraso.",
      "faz": [
@@ -9749,7 +10311,7 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:33",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "desc": "Serviço de aplicação de obras e etapas.",
      "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
      "faz": [
@@ -9762,13 +10324,14 @@
      "id": "gc",
      "name": "GerenciadorCronograma<ProjetoObra, AtividadeObra>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -10003,7 +10566,7 @@
    "type": "bce",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-008 Importar obra via CSV"
    ],
    "title": "Robustez",
@@ -10039,7 +10602,7 @@
       "montarEtapas()"
      ],
      "notes": [
-      "Realizado no código por: ObraController → ObraService (LeitorArquivoImportacao escolhe o ObraCsvParser; EapCsv vira EapCsvBuilder)"
+      "Realizado no código por: ObraController → ObraService (LeitorArquivoImportacao escolhe o ObraCsvParser; EapCsv vira ImportadorEapCsv)"
      ]
     },
     {
@@ -10118,7 +10681,7 @@
    "type": "vcp",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-008 Importar obra via CSV"
    ],
    "title": "Classes participantes",
@@ -10137,7 +10700,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:51",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:51",
      "members": [
       "POST /api/obras/importacoes/pre-visualizacao (.csv)",
       "POST /api/obras/importacoes?descricao&uf (.csv)"
@@ -10184,49 +10747,34 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:50",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "members": [
       "resumir(arquivo)",
       "importar(arquivo, dados)"
      ],
      "desc": "Serviço da obra; a importação (Excel ou CSV) é método dele.",
-     "razao": "Transforma o conteúdo lido no builder (switch sobre ConteudoImportacao) e cria a obra.",
+     "razao": "Transforma o conteúdo lido no importador (switch sobre ConteudoImportacao) e cria a obra.",
      "faz": [
       "valida o arquivo (@Valid)",
-      "transforma o conteúdo no builder",
+      "transforma o conteúdo no importador",
       "resume e importa a obra"
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "stereotype": "director",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "members": [
-      "construirCronograma(builder)"
-     ],
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
      "id": "bld",
-     "name": "EapCsvBuilder",
+     "name": "ImportadorEapCsv",
      "kind": "control",
-     "stereotype": "builder",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java:22",
+     "stereotype": "template method",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorEapCsv.java:17",
      "members": [
-      "EapCsvBuilder(linhas, dados, empresa)",
+      "ImportadorEapCsv(linhas, dados, empresa)",
       "validar()",
-      "buildCabecalhoProjeto()",
-      "buildArvoreCronogramas() → montarArvore()",
-      "buildGrafoDependencias() «default vazio»",
-      "getProjetoEstruturado()"
+      "importar()",
+      "criarProjeto()",
+      "montarArvore(obra) → montarEtapas()",
+      "montarDependencias(obra) «hook vazio»"
      ],
-     "desc": "Builder da EAP em CSV (estende ImportacaoObraBuilder: Template Method dentro do Builder).",
+     "desc": "Importador da EAP em CSV (estende ImportadorObra, que estende o Template Method ImportadorCronograma).",
      "razao": "Cria uma obra nova com a árvore numerada do CSV.",
      "faz": [
       "valida duplicidade e precedência",
@@ -10330,14 +10878,6 @@
      "to": "svc"
     },
     {
-     "from": "dir",
-     "to": "svc"
-    },
-    {
-     "from": "bld",
-     "to": "dir"
-    },
-    {
      "from": "bld",
      "to": "obra"
     },
@@ -10381,7 +10921,7 @@
    "type": "sequence",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "Obra · UC-OBR-008 Importar obra via CSV"
    ],
    "title": "Interação",
@@ -10399,7 +10939,7 @@
      "id": "ctrl",
      "name": "ObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/obra/ObraController.java:51",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:51",
      "desc": "API REST de obras; rota única de importação.",
      "razao": "Só repassa o arquivo; o formato é decidido no serviço.",
      "faz": [
@@ -10434,32 +10974,21 @@
      "id": "svc",
      "name": "ObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:50",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
      "desc": "Serviço da obra; a importação (Excel ou CSV) é método dele.",
-     "razao": "Transforma o conteúdo lido no builder (switch sobre ConteudoImportacao) e cria a obra.",
+     "razao": "Transforma o conteúdo lido no importador (switch sobre ConteudoImportacao) e cria a obra.",
      "faz": [
       "valida o arquivo (@Valid)",
-      "transforma o conteúdo no builder",
+      "transforma o conteúdo no importador",
       "resume e importa a obra"
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
      "id": "bld",
-     "name": "EapCsvBuilder",
+     "name": "ImportadorEapCsv",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/EapCsvBuilder.java:22",
-     "desc": "Builder da EAP em CSV (estende ImportacaoObraBuilder: Template Method dentro do Builder).",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/importacao/ImportadorEapCsv.java:17",
+     "desc": "Importador da EAP em CSV (estende ImportadorObra, que estende o Template Method ImportadorCronograma).",
      "razao": "Cria uma obra nova com a árvore numerada do CSV.",
      "faz": [
       "valida duplicidade e precedência",
@@ -10535,7 +11064,7 @@
     {
      "from": "svc",
      "to": "bld",
-     "text": "new EapCsvBuilder(linhas, dados, empresa)",
+     "text": "new ImportadorEapCsv(linhas, dados, empresa)",
      "kind": "create"
     },
     {
@@ -10572,7 +11101,7 @@
     {
      "from": "svc",
      "to": "bld",
-     "text": "new EapCsvBuilder(linhas, dados, empresa)",
+     "text": "new ImportadorEapCsv(linhas, dados, empresa)",
      "kind": "create"
     },
     {
@@ -10582,13 +11111,13 @@
     },
     {
      "from": "svc",
-     "to": "dir",
-     "text": "construirCronograma(builder)"
+     "to": "bld",
+     "text": "importar()"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildCabecalhoProjeto()"
+     "text": "criarProjeto()"
     },
     {
      "frag": "break",
@@ -10596,6 +11125,12 @@
      "steps": [
       {
        "from": "bld",
+       "to": "svc",
+       "text": "PlanilhaInvalidaException",
+       "kind": "return"
+      },
+      {
+       "from": "svc",
        "to": "ctrl",
        "text": "PlanilhaInvalidaException → 422",
        "kind": "return"
@@ -10609,9 +11144,9 @@
      "kind": "create"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildArvoreCronogramas() → montarArvore()"
+     "text": "montarArvore(obra) → montarEtapas()"
     },
     {
      "frag": "loop",
@@ -10642,14 +11177,15 @@
      ]
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildGrafoDependencias() «default vazio»"
+     "text": "montarDependencias(obra) «hook vazio»"
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "getProjetoEstruturado()"
+     "from": "bld",
+     "to": "svc",
+     "text": "ProjetoObra",
+     "kind": "return"
     },
     {
      "from": "svc",
@@ -10750,7 +11286,7 @@
      "id": "ctrl",
      "name": "EmpresaController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/empresa/EmpresaController.java:27",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/empresa/EmpresaController.java:27",
      "members": [
       "POST /api/empresas",
       "PUT/PATCH /api/empresas/{id}",
@@ -10880,7 +11416,7 @@
      "id": "ctrl",
      "name": "EmpresaController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/controllers/empresa/EmpresaController.java:27",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/empresa/EmpresaController.java:27",
      "desc": "API REST de empresas contratadas.",
      "razao": "Empresa é cadastro independente da obra.",
      "faz": [
@@ -11151,7 +11687,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "members": [
       "POST /api/devflow/projetos",
       "POST /api/devflow/projetos/{id}/epicos",
@@ -11170,7 +11706,7 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "members": [
       "criar(ProjetoSoftwareInput)",
       "criarEpico(projetoId, EpicoInput)",
@@ -11189,18 +11725,19 @@
      "id": "gc",
      "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
      "members": [
       "criarProjeto(input)",
       "criarGrupo(projetoId, nome, chave, null, posicao)",
       "adicionarAtividade(projetoId, input, idEpico)"
      ],
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -11391,7 +11928,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
      "faz": [
@@ -11404,7 +11941,7 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "desc": "Serviço de aplicação do DevFlow.",
      "razao": "Orquestra os casos de uso de backlog e monta as visões.",
      "faz": [
@@ -11417,13 +11954,14 @@
      "id": "gc",
      "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -11632,7 +12170,7 @@
    "type": "bce",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "DevFlow · Importar backlog JSON"
    ],
    "title": "Robustez",
@@ -11662,7 +12200,7 @@
       "recusarDependenciaCiclica()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → BacklogJsonBuilder"
+      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → ImportadorBacklogJson"
      ]
     },
     {
@@ -11764,7 +12302,7 @@
    "type": "vcp",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "DevFlow · Importar backlog JSON"
    ],
    "title": "Classes participantes",
@@ -11780,7 +12318,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "members": [
       "POST /api/devflow/projetos/importacoes"
      ],
@@ -11796,7 +12334,7 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:36",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "members": [
       "importarBacklog(backlog)"
      ],
@@ -11808,34 +12346,19 @@
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "stereotype": "director",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "members": [
-      "construirCronograma(builder)"
-     ],
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
      "id": "bld",
-     "name": "BacklogJsonBuilder",
+     "name": "ImportadorBacklogJson",
      "kind": "control",
-     "stereotype": "builder",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/importacao/BacklogJsonBuilder.java:29",
+     "stereotype": "template method",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/importacao/ImportadorBacklogJson.java:26",
      "members": [
-      "BacklogJsonBuilder(backlog)",
-      "buildCabecalhoProjeto()",
-      "buildArvoreCronogramas()",
-      "buildGrafoDependencias()",
-      "getProjetoEstruturado()"
+      "ImportadorBacklogJson(backlog)",
+      "importar()",
+      "criarProjeto()",
+      "montarArvore(projeto)",
+      "montarDependencias(projeto) «hook»"
      ],
-     "desc": "Builder do backlog em JSON.",
+     "desc": "Importador do backlog em JSON (subclasse do Template Method ImportadorCronograma).",
      "razao": "O backlog traz épicos, itens e dependências de uma vez.",
      "faz": [
       "cria projeto, épicos e itens",
@@ -11985,14 +12508,6 @@
      "to": "svc"
     },
     {
-     "from": "dir",
-     "to": "svc"
-    },
-    {
-     "from": "bld",
-     "to": "dir"
-    },
-    {
      "from": "bld",
      "to": "proj"
     },
@@ -12054,7 +12569,7 @@
    "type": "sequence",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "DevFlow · Importar backlog JSON"
    ],
    "title": "Interação",
@@ -12069,7 +12584,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
      "faz": [
@@ -12082,7 +12597,7 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:36",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "desc": "Serviço de importação do backlog.",
      "razao": "Cria um projeto completo a partir de um JSON.",
      "faz": [
@@ -12091,22 +12606,11 @@
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
      "id": "bld",
-     "name": "BacklogJsonBuilder",
+     "name": "ImportadorBacklogJson",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/importacao/BacklogJsonBuilder.java:29",
-     "desc": "Builder do backlog em JSON.",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/hot/importacao/ImportadorBacklogJson.java:26",
+     "desc": "Importador do backlog em JSON (subclasse do Template Method ImportadorCronograma).",
      "razao": "O backlog traz épicos, itens e dependências de uma vez.",
      "faz": [
       "cria projeto, épicos e itens",
@@ -12212,18 +12716,18 @@
     {
      "from": "svc",
      "to": "bld",
-     "text": "new BacklogJsonBuilder(backlog)",
+     "text": "new ImportadorBacklogJson(backlog)",
      "kind": "create"
     },
     {
      "from": "svc",
-     "to": "dir",
-     "text": "construirCronograma(builder)"
+     "to": "bld",
+     "text": "importar()"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildCabecalhoProjeto()"
+     "text": "criarProjeto()"
     },
     {
      "from": "bld",
@@ -12232,9 +12736,9 @@
      "kind": "create"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildArvoreCronogramas()"
+     "text": "montarArvore(projeto)"
     },
     {
      "frag": "loop",
@@ -12260,9 +12764,9 @@
      ]
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildGrafoDependencias()"
+     "text": "montarDependencias(projeto) «hook»"
     },
     {
      "frag": "loop",
@@ -12285,6 +12789,12 @@
        "steps": [
         {
          "from": "bld",
+         "to": "svc",
+         "text": "IllegalArgumentException",
+         "kind": "return"
+        },
+        {
+         "from": "svc",
          "to": "ctrl",
          "text": "IllegalArgumentException → 400",
          "kind": "return"
@@ -12300,9 +12810,10 @@
      ]
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "getProjetoEstruturado()"
+     "from": "bld",
+     "to": "svc",
+     "text": "ProjetoDevFlow",
+     "kind": "return"
     },
     {
      "from": "svc",
@@ -12363,7 +12874,7 @@
       "bloquearPorPrecedencia()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoSoftwareController → GerenciadorMedicoesDevFlow (+ RegraStoryPoints) e ProjetoSoftwareService"
+      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → GerenciadorMedicoesDevFlow (+ RegraStoryPoints)"
      ]
     },
     {
@@ -12474,7 +12985,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "members": [
       "PATCH /api/devflow/projetos/{id}/itens/{itemId}/criterios",
       "POST /api/devflow/projetos/{id}/itens/{itemId}/apontamentos"
@@ -12491,9 +13002,10 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "members": [
       "atualizarCriterios(projetoId, itemId, atendidos)",
+      "apontarHoras(projetoId, itemId, MedicaoInput) «@Transactional»",
       "buscarItemPorId(projetoId, itemId)"
      ],
      "desc": "Serviço de aplicação do DevFlow.",
@@ -12686,10 +13198,6 @@
      "to": "svc"
     },
     {
-     "from": "ctrl",
-     "to": "gm"
-    },
-    {
      "from": "gm",
      "to": "repo"
     },
@@ -12734,6 +13242,10 @@
      "kind": "aggregation",
      "fromMult": "0..1",
      "toMult": "0..*"
+    },
+    {
+     "from": "svc",
+     "to": "gm"
     }
    ]
   },
@@ -12757,7 +13269,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
      "faz": [
@@ -12770,7 +13282,7 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "desc": "Serviço de aplicação do DevFlow.",
      "razao": "Orquestra os casos de uso de backlog e monta as visões.",
      "faz": [
@@ -12921,8 +13433,13 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "apontarHoras(projetoId, itemId, MedicaoInput(null, horas, ...))"
+    },
+    {
+     "from": "svc",
      "to": "gm",
-     "text": "registrarMedicao(projetoId, itemId, MedicaoInput(null, horas, ...))"
+     "text": "registrarMedicao(projetoId, itemId, input)"
     },
     {
      "from": "gm",
@@ -12978,8 +13495,14 @@
         },
         {
          "from": "gm",
+         "to": "svc",
+         "text": "ConflitoException(mensagem)",
+         "kind": "return"
+        },
+        {
+         "from": "svc",
          "to": "ctrl",
-         "text": "ConflitoException(mensagem) → 409",
+         "text": "ConflitoException → 409",
          "kind": "return"
         }
        ]
@@ -13032,9 +13555,21 @@
      "over": "gm"
     },
     {
-     "from": "ctrl",
+     "from": "gm",
+     "to": "svc",
+     "text": "ComprovanteMedicao",
+     "kind": "return"
+    },
+    {
+     "from": "svc",
      "to": "svc",
      "text": "buscarItemPorId(projetoId, itemId)"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "UserStoryOutput",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -13078,7 +13613,7 @@
       "gravarVinculo()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → GerenciadorCronograma.cadastrarDependencia"
+      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → GerenciadorCronograma.cadastrarDependencia (que recusa duplicata e ciclo com GrafoDependencias)"
      ]
     },
     {
@@ -13151,9 +13686,10 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "members": [
-      "POST /api/devflow/projetos/{id}/dependencias"
+      "POST /api/devflow/projetos/{id}/dependencias",
+      "GET /api/devflow/projetos/{id}/dependencias"
      ],
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
@@ -13167,9 +13703,10 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "members": [
-      "criarDependencia(projetoId, DependenciaBacklogInput)"
+      "criarDependencia(projetoId, DependenciaBacklogInput) «@Transactional»",
+      "listarDependencias(projetoId)"
      ],
      "desc": "Serviço de aplicação do DevFlow.",
      "razao": "Orquestra os casos de uso de backlog e monta as visões.",
@@ -13177,6 +13714,27 @@
       "cria e lista projetos, épicos e itens",
       "critérios de aceite",
       "dependências do backlog"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "members": [
+      "cadastrarDependencia(projeto, pred, suc, tipo, null, obrigatoria)",
+      "listarDependencias(projetoId)"
+     ],
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
+     ],
+     "attrs": [
+      "+DESFASAMENTO_MAXIMO_DIAS = 365 {static final}"
      ]
     },
     {
@@ -13195,22 +13753,6 @@
       "detecta ciclo ao adicionar",
       "busca caminho",
       "busca descendentes"
-     ]
-    },
-    {
-     "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "members": [
-      "cadastrarDependencia(projeto, pred, suc, tipo, 0, obrigatoria)"
-     ],
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
-     "faz": [
-      "cria projeto pela fábrica",
-      "anexa atividades e grupos ao pai",
-      "cadastra dependências"
      ]
     },
     {
@@ -13280,14 +13822,6 @@
      "to": "svc"
     },
     {
-     "from": "deprepo",
-     "to": "svc"
-    },
-    {
-     "from": "grafo",
-     "to": "svc"
-    },
-    {
      "from": "gc",
      "to": "svc"
     },
@@ -13297,6 +13831,10 @@
     },
     {
      "from": "deprepo",
+     "to": "gc"
+    },
+    {
+     "from": "grafo",
      "to": "gc"
     }
    ]
@@ -13321,7 +13859,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
      "faz": [
@@ -13334,13 +13872,27 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "desc": "Serviço de aplicação do DevFlow.",
      "razao": "Orquestra os casos de uso de backlog e monta as visões.",
      "faz": [
       "cria e lista projetos, épicos e itens",
       "critérios de aceite",
       "dependências do backlog"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -13354,19 +13906,6 @@
       "detecta ciclo ao adicionar",
       "busca caminho",
       "busca descendentes"
-     ]
-    },
-    {
-     "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow>",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
-     "faz": [
-      "cria projeto pela fábrica",
-      "anexa atividades e grupos ao pai",
-      "cadastra dependências"
      ]
     },
     {
@@ -13423,6 +13962,23 @@
     },
     {
      "from": "svc",
+     "to": "gc",
+     "text": "cadastrarDependencia(projeto, pred, suc, tipo, null, obrigatoria)"
+    },
+    {
+     "frag": "break",
+     "guard": "pred == suc ou |desfasamento| > DESFASAMENTO_MAXIMO_DIAS (365)",
+     "steps": [
+      {
+       "from": "gc",
+       "to": "svc",
+       "text": "IllegalArgumentException → 400",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "gc",
      "to": "deprepo",
      "text": "findByProjetoId(projetoId)"
     },
@@ -13431,21 +13987,21 @@
      "guard": "par já existe",
      "steps": [
       {
-       "from": "svc",
-       "to": "ctrl",
+       "from": "gc",
+       "to": "svc",
        "text": "ConflitoException → 409",
        "kind": "return"
       }
      ]
     },
     {
-     "from": "svc",
+     "from": "gc",
      "to": "grafo",
      "text": "new GrafoDependencias(arestas)",
      "kind": "create"
     },
     {
-     "from": "svc",
+     "from": "gc",
      "to": "grafo",
      "text": "detectarCicloAoAdicionar(pred, suc)"
     },
@@ -13454,22 +14010,21 @@
      "guard": "ciclo encontrado",
      "steps": [
       {
-       "from": "svc",
-       "to": "ctrl",
-       "text": "ConflitoException → 409",
+       "from": "gc",
+       "to": "svc",
+       "text": "ConflitoException (\"criaria um ciclo no cronograma (A → B → C)\") → 409",
        "kind": "return"
       }
      ]
     },
     {
-     "from": "svc",
-     "to": "gc",
-     "text": "cadastrarDependencia(projeto, pred, suc, tipo, 0, obrigatoria)"
+     "note": "Sem tipo: FI; sem desfasamento: 0 dias;\nsem obrigatoriedade: obrigatória",
+     "over": "gc"
     },
     {
      "from": "gc",
      "to": "dep",
-     "text": "new Dependencia(...)",
+     "text": "new Dependencia(projeto, pred, suc, tipo, desfasamento, obrigatoria)",
      "kind": "create"
     },
     {
@@ -13478,17 +14033,47 @@
      "text": "save(dependencia)"
     },
     {
+     "from": "gc",
+     "to": "svc",
+     "text": "Dependencia",
+     "kind": "return"
+    },
+    {
      "from": "ctrl",
      "to": "pm",
      "text": "201 DependenciaBacklogResponse",
      "kind": "return"
     },
     {
-     "note": "GET /dependencias chama listarDependencias()\n→ deprepo.findByProjetoId",
-     "over": [
-      "svc",
-      "deprepo"
-     ]
+     "from": "pm",
+     "to": "ctrl",
+     "text": "GET /api/devflow/projetos/{id}/dependencias"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "listarDependencias(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "gc",
+     "text": "listarDependencias(projetoId)"
+    },
+    {
+     "from": "gc",
+     "to": "deprepo",
+     "text": "findByProjetoId(projetoId)"
+    },
+    {
+     "from": "ctrl",
+     "to": "pm",
+     "text": "200 List<DependenciaBacklogResponse>",
+     "kind": "return"
     }
    ]
   },
@@ -13527,7 +14112,7 @@
       "moverEscolhido()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoSoftwareController → VerificadorAtrasosDevFlow → RecomendacaoSprintAgil"
+      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → VerificadorAtrasosDevFlow → RecomendacaoSprintAgil"
      ]
     },
     {
@@ -13619,7 +14204,7 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "members": [
       "POST /api/devflow/projetos/{id}/analise-atraso",
       "POST /api/devflow/projetos/{id}/aplicar-adiantamento"
@@ -13722,8 +14307,10 @@
      "id": "svc",
      "name": "ProjetoSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
      "members": [
+      "analisarAtraso(projetoId, AtrasoSprintInput) «@Transactional»",
+      "aplicarAdiantamento(projetoId, itemAtrasadoId, itemAdiantadoId) «@Transactional»",
       "listarItens(projetoId)"
      ],
      "desc": "Serviço de aplicação do DevFlow.",
@@ -13821,10 +14408,6 @@
      "to": "pm"
     },
     {
-     "from": "ctrl",
-     "to": "ver"
-    },
-    {
      "from": "repo",
      "to": "ver"
     },
@@ -13878,6 +14461,10 @@
      "kind": "composition",
      "fromMult": "1",
      "toMult": "0..*"
+    },
+    {
+     "from": "svc",
+     "to": "ver"
     }
    ]
   },
@@ -13901,13 +14488,26 @@
      "id": "ctrl",
      "name": "ProjetoSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/infra/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
      "faz": [
       "projetos, épicos e itens",
       "apontamentos e critérios",
       "dependências e atraso"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoSoftwareService",
+     "kind": "control",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
+     "desc": "Serviço de aplicação do DevFlow.",
+     "razao": "Orquestra os casos de uso de backlog e monta as visões.",
+     "faz": [
+      "cria e lista projetos, épicos e itens",
+      "critérios de aceite",
+      "dependências do backlog"
      ]
     },
     {
@@ -13973,19 +14573,6 @@
      ]
     },
     {
-     "id": "svc",
-     "name": "ProjetoSoftwareService",
-     "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:32",
-     "desc": "Serviço de aplicação do DevFlow.",
-     "razao": "Orquestra os casos de uso de backlog e monta as visões.",
-     "faz": [
-      "cria e lista projetos, épicos e itens",
-      "critérios de aceite",
-      "dependências do backlog"
-     ]
-    },
-    {
      "id": "repo",
      "name": "IProjetoSoftwareRepository",
      "kind": "persistence",
@@ -14043,6 +14630,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "analisarAtraso(projetoId, AtrasoSprintInput)"
+    },
+    {
+     "from": "svc",
      "to": "ver",
      "text": "analisarAtraso(projetoId, AtrasoSprintInput)"
     },
@@ -14116,7 +14708,7 @@
        "steps": [
         {
          "from": "ver",
-         "to": "ctrl",
+         "to": "svc",
          "text": "PlanoReprogramacao sem sugestões",
          "kind": "return"
         }
@@ -14154,13 +14746,19 @@
         },
         {
          "from": "ver",
-         "to": "ctrl",
+         "to": "svc",
          "text": "PlanoReprogramacao",
          "kind": "return"
         }
        ]
       }
      ]
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "PlanoReprogramacao",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -14175,6 +14773,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "aplicarAdiantamento(projetoId, itemAtrasadoId, itemAdiantadoId)"
+    },
+    {
+     "from": "svc",
      "to": "ver",
      "text": "aplicarAdiantamento(projetoId, atrasadoId, adiantadoId)"
     },
@@ -14204,6 +14807,12 @@
      "steps": [
       {
        "from": "ver",
+       "to": "svc",
+       "text": "ConflitoException",
+       "kind": "return"
+      },
+      {
+       "from": "svc",
        "to": "ctrl",
        "text": "ConflitoException → 409",
        "kind": "return"
@@ -14226,9 +14835,21 @@
      "text": "save(projeto)"
     },
     {
-     "from": "ctrl",
+     "from": "ver",
+     "to": "svc",
+     "text": "ok",
+     "kind": "return"
+    },
+    {
+     "from": "svc",
      "to": "svc",
      "text": "listarItens(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "List<UserStoryOutput>",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -14360,7 +14981,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -14379,7 +15000,7 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -14398,13 +15019,14 @@
      "id": "gc",
      "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ],
      "members": [
       "criarProjeto(input)",
@@ -14566,7 +15188,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -14579,7 +15201,7 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -14592,13 +15214,14 @@
      "id": "gc",
      "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
      "faz": [
       "cria projeto pela fábrica",
       "anexa atividades e grupos ao pai",
-      "cadastra dependências"
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -14808,7 +15431,7 @@
    "type": "bce",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "ThesisFlow · Importar sumário"
    ],
    "title": "Robustez",
@@ -14839,7 +15462,7 @@
       "gravarProjeto()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → ImportadorCronogramaDirector → SumarioMarkdownTccBuilder / EstruturaTccJsonBuilder"
+      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → ImportadorSumarioMarkdown / ImportadorEstruturaTccJson (ImportadorCronograma.importar())"
      ]
     },
     {
@@ -14923,11 +15546,11 @@
    ]
   },
   {
-   "id": "vcp-hot-spots-importacao-icronogramabuilder-thesisflow-importar-",
+   "id": "vcp-hot-spots-importacao-importadorcronograma-thesisflow-importa",
    "type": "vcp",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "ThesisFlow · Importar sumário"
    ],
    "title": "Classes participantes",
@@ -14942,7 +15565,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -14959,7 +15582,7 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -14973,45 +15596,31 @@
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ],
-     "members": [
-      "construirCronograma(builder)"
-     ]
-    },
-    {
      "id": "mdb",
-     "name": "SumarioMarkdownTccBuilder",
+     "name": "ImportadorSumarioMarkdown",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownTccBuilder.java:5",
-     "desc": "ConcreteBuilder do sumário em Markdown.",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorSumarioMarkdown.java:5",
+     "desc": "Importador do sumário em Markdown (subclasse de ImportadorEstruturaTcc).",
      "razao": "Lê o sumário com metadados por seção.",
      "faz": [
       "lê o Markdown pelo parser"
      ],
      "members": [
-      "SumarioMarkdownTccBuilder(conteudo)"
+      "ImportadorSumarioMarkdown(conteudo)"
      ]
     },
     {
      "id": "jsb",
-     "name": "EstruturaTccJsonBuilder",
+     "name": "ImportadorEstruturaTccJson",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccJsonBuilder.java:5",
-     "desc": "ConcreteBuilder da estrutura em JSON.",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorEstruturaTccJson.java:5",
+     "desc": "Importador da estrutura em JSON (subclasse de ImportadorEstruturaTcc).",
      "razao": "Recebe a estrutura já tipada pela requisição.",
      "faz": [
       "entrega a estrutura JSON"
      ],
      "members": [
-      "EstruturaTccJsonBuilder(estrutura)"
+      "ImportadorEstruturaTccJson(estrutura)"
      ]
     },
     {
@@ -15032,22 +15641,23 @@
     },
     {
      "id": "bld",
-     "name": "EstruturaTccBuilder",
+     "name": "ImportadorEstruturaTcc",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccBuilder.java:25",
-     "desc": "Builder base da importação do trabalho.",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorEstruturaTcc.java:25",
+     "desc": "Importador base do trabalho (subclasse do Template Method ImportadorCronograma).",
      "razao": "Os passos são iguais para Markdown e JSON; só a leitura muda.",
      "faz": [
       "monta cabeçalho, blocos e seções",
       "cria as dependências sem ciclo"
      ],
      "members": [
-      "buildCabecalhoProjeto()",
+      "importar()",
+      "criarProjeto()",
       "lerEstrutura() «hook»",
-      "buildArvoreCronogramas()",
-      "buildGrafoDependencias()",
-      "getProjetoEstruturado()"
-     ]
+      "montarArvore(projeto)",
+      "montarDependencias(projeto) «hook»"
+     ],
+     "stereotype": "template method"
     },
     {
      "id": "grafo",
@@ -15177,14 +15787,6 @@
      "to": "svc"
     },
     {
-     "from": "dir",
-     "to": "svc"
-    },
-    {
-     "from": "bld",
-     "to": "dir"
-    },
-    {
      "from": "mdb",
      "to": "parser"
     },
@@ -15223,7 +15825,7 @@
    "type": "sequence",
    "path": [
     "Hot spots",
-    "Importação · ICronogramaBuilder",
+    "Importação · ImportadorCronograma",
     "ThesisFlow · Importar sumário"
    ],
    "title": "Interação",
@@ -15238,7 +15840,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -15251,7 +15853,7 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -15261,22 +15863,11 @@
      ]
     },
     {
-     "id": "dir",
-     "name": "ImportadorCronogramaDirector",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronogramaDirector.java:6",
-     "desc": "Director do Builder de importação.",
-     "razao": "Garante a ordem cabeçalho → árvore → dependências para qualquer formato.",
-     "faz": [
-      "dirige os passos do builder"
-     ]
-    },
-    {
      "id": "mdb",
-     "name": "SumarioMarkdownTccBuilder",
+     "name": "ImportadorSumarioMarkdown",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/SumarioMarkdownTccBuilder.java:5",
-     "desc": "ConcreteBuilder do sumário em Markdown.",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorSumarioMarkdown.java:5",
+     "desc": "Importador do sumário em Markdown (subclasse de ImportadorEstruturaTcc).",
      "razao": "Lê o sumário com metadados por seção.",
      "faz": [
       "lê o Markdown pelo parser"
@@ -15284,10 +15875,10 @@
     },
     {
      "id": "jsb",
-     "name": "EstruturaTccJsonBuilder",
+     "name": "ImportadorEstruturaTccJson",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccJsonBuilder.java:5",
-     "desc": "ConcreteBuilder da estrutura em JSON.",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorEstruturaTccJson.java:5",
+     "desc": "Importador da estrutura em JSON (subclasse de ImportadorEstruturaTcc).",
      "razao": "Recebe a estrutura já tipada pela requisição.",
      "faz": [
       "entrega a estrutura JSON"
@@ -15308,10 +15899,10 @@
     },
     {
      "id": "bld",
-     "name": "EstruturaTccBuilder",
+     "name": "ImportadorEstruturaTcc",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/EstruturaTccBuilder.java:25",
-     "desc": "Builder base da importação do trabalho.",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/hot/importacao/ImportadorEstruturaTcc.java:25",
+     "desc": "Importador base do trabalho (subclasse do Template Method ImportadorCronograma).",
      "razao": "Os passos são iguais para Markdown e JSON; só a leitura muda.",
      "faz": [
       "monta cabeçalho, blocos e seções",
@@ -15423,7 +16014,7 @@
         {
          "from": "svc",
          "to": "mdb",
-         "text": "new SumarioMarkdownTccBuilder(conteudo)",
+         "text": "new ImportadorSumarioMarkdown(conteudo)",
          "kind": "create"
         }
        ]
@@ -15444,7 +16035,7 @@
         {
          "from": "svc",
          "to": "jsb",
-         "text": "new EstruturaTccJsonBuilder(estrutura)",
+         "text": "new ImportadorEstruturaTccJson(estrutura)",
          "kind": "create"
         }
        ]
@@ -15453,13 +16044,13 @@
     },
     {
      "from": "svc",
-     "to": "dir",
-     "text": "construirCronograma(builder)"
+     "to": "bld",
+     "text": "importar()"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildCabecalhoProjeto()"
+     "text": "criarProjeto()"
     },
     {
      "from": "bld",
@@ -15484,9 +16075,9 @@
      "kind": "create"
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildArvoreCronogramas()"
+     "text": "montarArvore(projeto)"
     },
     {
      "frag": "loop",
@@ -15512,9 +16103,9 @@
      ]
     },
     {
-     "from": "dir",
+     "from": "bld",
      "to": "bld",
-     "text": "buildGrafoDependencias()"
+     "text": "montarDependencias(projeto) «hook»"
     },
     {
      "frag": "loop",
@@ -15537,6 +16128,12 @@
        "steps": [
         {
          "from": "bld",
+         "to": "svc",
+         "text": "IllegalArgumentException",
+         "kind": "return"
+        },
+        {
+         "from": "svc",
          "to": "ctrl",
          "text": "IllegalArgumentException → 400",
          "kind": "return"
@@ -15552,9 +16149,10 @@
      ]
     },
     {
-     "from": "dir",
-     "to": "bld",
-     "text": "getProjetoEstruturado()"
+     "from": "bld",
+     "to": "svc",
+     "text": "ProjetoThesisFlow",
+     "kind": "return"
     },
     {
      "from": "svc",
@@ -15616,7 +16214,7 @@
       "detectarAtrasoDeRitmo()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoPesquisaController → GerenciadorMedicoesThesisFlow (+ RegraMetaPaginas)"
+      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → GerenciadorMedicoesThesisFlow (+ RegraMetaPaginas)"
      ]
     },
     {
@@ -15712,7 +16310,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -15729,7 +16327,7 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -15738,6 +16336,8 @@
       "dependências da pesquisa"
      ],
      "members": [
+      "apontarAvanco(projetoId, capituloId, MedicaoInput) «@Transactional»",
+      "validarPaginas(projetoId, capituloId, paginasValidadas, observacao) «@Transactional»",
       "buscarCapituloPorId(projetoId, secaoId)"
      ]
     },
@@ -15898,10 +16498,6 @@
      "to": "est"
     },
     {
-     "from": "ctrl",
-     "to": "gm"
-    },
-    {
      "from": "gm",
      "to": "repo"
     },
@@ -15936,6 +16532,10 @@
     {
      "from": "ctrl",
      "to": "svc"
+    },
+    {
+     "from": "svc",
+     "to": "gm"
     }
    ]
   },
@@ -15959,7 +16559,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -15972,7 +16572,7 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -16100,8 +16700,13 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "apontarAvanco(projetoId, capituloId, MedicaoInput(null, quantidade, ...))"
+    },
+    {
+     "from": "svc",
      "to": "gm",
-     "text": "registrarMedicao(projetoId, secaoId, MedicaoInput(null, quantidade, ...))"
+     "text": "registrarMedicao(projetoId, capituloId, input)"
     },
     {
      "from": "gm",
@@ -16157,8 +16762,14 @@
         },
         {
          "from": "gm",
+         "to": "svc",
+         "text": "ConflitoException(mensagem)",
+         "kind": "return"
+        },
+        {
+         "from": "svc",
          "to": "ctrl",
-         "text": "ConflitoException(mensagem) → 409",
+         "text": "ConflitoException → 409",
          "kind": "return"
         }
        ]
@@ -16211,9 +16822,21 @@
      "over": "gm"
     },
     {
-     "from": "ctrl",
+     "from": "gm",
+     "to": "svc",
+     "text": "ComprovanteMedicao",
+     "kind": "return"
+    },
+    {
+     "from": "svc",
      "to": "svc",
      "text": "buscarCapituloPorId(projetoId, secaoId)"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "CapituloPesquisaOutput",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -16228,6 +16851,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "validarPaginas(projetoId, capituloId, paginasValidadas, observacao)"
+    },
+    {
+     "from": "svc",
      "to": "gm",
      "text": "validarPaginas(projetoId, secaoId, paginasValidadas, obs)"
     },
@@ -16246,9 +16874,21 @@
      "over": "gm"
     },
     {
-     "from": "ctrl",
+     "from": "gm",
+     "to": "svc",
+     "text": "ComprovanteMedicao",
+     "kind": "return"
+    },
+    {
+     "from": "svc",
      "to": "svc",
      "text": "buscarCapituloPorId(projetoId, secaoId)"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "CapituloPesquisaOutput",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -16292,7 +16932,7 @@
       "gravarVinculo()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → GerenciadorCronograma"
+      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → GerenciadorCronograma.cadastrarDependencia (que recusa duplicata e ciclo com GrafoDependencias)"
      ]
     },
     {
@@ -16357,7 +16997,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -16366,14 +17006,15 @@
       "dependências e atraso"
      ],
      "members": [
-      "POST /api/thesisflow/projetos/{id}/dependencias"
+      "POST /api/thesisflow/projetos/{id}/dependencias",
+      "GET /api/thesisflow/projetos/{id}/dependencias"
      ]
     },
     {
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -16382,7 +17023,29 @@
       "dependências da pesquisa"
      ],
      "members": [
-      "criarDependencia(projetoId, DependenciaPesquisaInput)"
+      "criarDependencia(projetoId, DependenciaPesquisaInput) «@Transactional»",
+      "listarDependencias(projetoId)"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
+     ],
+     "members": [
+      "cadastrarDependencia(projeto, pred, suc, tipo, null, obrigatoria)",
+      "listarDependencias(projetoId)"
+     ],
+     "attrs": [
+      "+DESFASAMENTO_MAXIMO_DIAS = 365 {static final}"
      ]
     },
     {
@@ -16400,22 +17063,6 @@
      "members": [
       "GrafoDependencias(arestas)",
       "detectarCicloAoAdicionar(pred, suc)"
-     ]
-    },
-    {
-     "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
-     "faz": [
-      "cria projeto pela fábrica",
-      "anexa atividades e grupos ao pai",
-      "cadastra dependências"
-     ],
-     "members": [
-      "cadastrarDependencia(projeto, pred, suc, tipo, 0, obrigatoria)"
      ]
     },
     {
@@ -16480,14 +17127,6 @@
      "to": "svc"
     },
     {
-     "from": "deprepo",
-     "to": "svc"
-    },
-    {
-     "from": "grafo",
-     "to": "svc"
-    },
-    {
      "from": "gc",
      "to": "svc"
     },
@@ -16497,6 +17136,10 @@
     },
     {
      "from": "deprepo",
+     "to": "gc"
+    },
+    {
+     "from": "grafo",
      "to": "gc"
     }
    ]
@@ -16521,7 +17164,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -16534,13 +17177,27 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
       "cria e lista projetos, blocos e seções",
       "importa sumário Markdown ou JSON",
       "dependências da pesquisa"
+     ]
+    },
+    {
+     "id": "gc",
+     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
+     "kind": "control",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:24",
+     "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
+     "razao": "Criar projeto, grupo, atividade e vínculo segue sempre o mesmo fluxo e as mesmas recusas; só a classe concreta muda por aplicação.",
+     "faz": [
+      "cria projeto pela fábrica",
+      "anexa atividades e grupos ao pai",
+      "cadastra dependências recusando autodependência, duplicata, ciclo e desfasamento fora de ±365 dias",
+      "lista, busca, atualiza e remove dependências"
      ]
     },
     {
@@ -16554,19 +17211,6 @@
       "detecta ciclo ao adicionar",
       "busca caminho",
       "busca descendentes"
-     ]
-    },
-    {
-     "id": "gc",
-     "name": "GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow>",
-     "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:19",
-     "desc": "Fachada que monta a árvore do cronograma.",
-     "razao": "Criar projeto, grupo e atividade segue sempre o mesmo fluxo; só a classe concreta muda por aplicação.",
-     "faz": [
-      "cria projeto pela fábrica",
-      "anexa atividades e grupos ao pai",
-      "cadastra dependências"
      ]
     },
     {
@@ -16623,6 +17267,23 @@
     },
     {
      "from": "svc",
+     "to": "gc",
+     "text": "cadastrarDependencia(projeto, pred, suc, tipo, null, obrigatoria)"
+    },
+    {
+     "frag": "break",
+     "guard": "pred == suc ou |desfasamento| > DESFASAMENTO_MAXIMO_DIAS (365)",
+     "steps": [
+      {
+       "from": "gc",
+       "to": "svc",
+       "text": "IllegalArgumentException → 400",
+       "kind": "return"
+      }
+     ]
+    },
+    {
+     "from": "gc",
      "to": "deprepo",
      "text": "findByProjetoId(projetoId)"
     },
@@ -16631,21 +17292,21 @@
      "guard": "par já existe",
      "steps": [
       {
-       "from": "svc",
-       "to": "ctrl",
+       "from": "gc",
+       "to": "svc",
        "text": "ConflitoException → 409",
        "kind": "return"
       }
      ]
     },
     {
-     "from": "svc",
+     "from": "gc",
      "to": "grafo",
      "text": "new GrafoDependencias(arestas)",
      "kind": "create"
     },
     {
-     "from": "svc",
+     "from": "gc",
      "to": "grafo",
      "text": "detectarCicloAoAdicionar(pred, suc)"
     },
@@ -16654,22 +17315,21 @@
      "guard": "ciclo encontrado",
      "steps": [
       {
-       "from": "svc",
-       "to": "ctrl",
-       "text": "ConflitoException → 409",
+       "from": "gc",
+       "to": "svc",
+       "text": "ConflitoException (\"criaria um ciclo no cronograma (A → B → C)\") → 409",
        "kind": "return"
       }
      ]
     },
     {
-     "from": "svc",
-     "to": "gc",
-     "text": "cadastrarDependencia(projeto, pred, suc, tipo, 0, obrigatoria)"
+     "note": "Sem tipo: FI; sem desfasamento: 0 dias;\nsem obrigatoriedade: obrigatória",
+     "over": "gc"
     },
     {
      "from": "gc",
      "to": "dep",
-     "text": "new Dependencia(...)",
+     "text": "new Dependencia(projeto, pred, suc, tipo, desfasamento, obrigatoria)",
      "kind": "create"
     },
     {
@@ -16678,17 +17338,47 @@
      "text": "save(dependencia)"
     },
     {
+     "from": "gc",
+     "to": "svc",
+     "text": "Dependencia",
+     "kind": "return"
+    },
+    {
      "from": "ctrl",
      "to": "est",
      "text": "201 DependenciaPesquisaResponse",
      "kind": "return"
     },
     {
-     "note": "GET /dependencias chama listarDependencias()\n→ deprepo.findByProjetoId",
-     "over": [
-      "svc",
-      "deprepo"
-     ]
+     "from": "est",
+     "to": "ctrl",
+     "text": "GET /api/thesisflow/projetos/{id}/dependencias"
+    },
+    {
+     "from": "ctrl",
+     "to": "svc",
+     "text": "listarDependencias(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "repo",
+     "text": "findById(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "gc",
+     "text": "listarDependencias(projetoId)"
+    },
+    {
+     "from": "gc",
+     "to": "deprepo",
+     "text": "findByProjetoId(projetoId)"
+    },
+    {
+     "from": "ctrl",
+     "to": "est",
+     "text": "200 List<DependenciaPesquisaResponse>",
+     "kind": "return"
     }
    ]
   },
@@ -16729,7 +17419,7 @@
       "reposicionarSecao()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoPesquisaController → VerificadorAtrasosThesisFlow (+ RecomendacaoFrenteTeorica)"
+      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → VerificadorAtrasosThesisFlow (+ RecomendacaoFrenteTeorica)"
      ]
     },
     {
@@ -16814,7 +17504,7 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -16914,7 +17604,7 @@
      "id": "svc",
      "name": "ProjetoPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -16923,6 +17613,8 @@
       "dependências da pesquisa"
      ],
      "members": [
+      "analisarAtraso(projetoId, AtrasoPesquisaInput) «@Transactional»",
+      "aplicarAdiantamento(projetoId, capituloAtrasadoId, capituloAdiantadoId) «@Transactional»",
       "listarCapitulos(projetoId)"
      ]
     },
@@ -17000,10 +17692,6 @@
      "to": "est"
     },
     {
-     "from": "ctrl",
-     "to": "ver"
-    },
-    {
      "from": "repo",
      "to": "ver"
     },
@@ -17046,6 +17734,10 @@
     {
      "from": "ctrl",
      "to": "svc"
+    },
+    {
+     "from": "svc",
+     "to": "ver"
     }
    ]
   },
@@ -17069,13 +17761,26 @@
      "id": "ctrl",
      "name": "ProjetoPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/infra/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
       "projetos, blocos e seções",
       "apontamentos e validação de páginas",
       "dependências e atraso"
+     ]
+    },
+    {
+     "id": "svc",
+     "name": "ProjetoPesquisaService",
+     "kind": "control",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
+     "desc": "Serviço de aplicação do ThesisFlow.",
+     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
+     "faz": [
+      "cria e lista projetos, blocos e seções",
+      "importa sumário Markdown ou JSON",
+      "dependências da pesquisa"
      ]
     },
     {
@@ -17142,19 +17847,6 @@
      ]
     },
     {
-     "id": "svc",
-     "name": "ProjetoPesquisaService",
-     "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:37",
-     "desc": "Serviço de aplicação do ThesisFlow.",
-     "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
-     "faz": [
-      "cria e lista projetos, blocos e seções",
-      "importa sumário Markdown ou JSON",
-      "dependências da pesquisa"
-     ]
-    },
-    {
      "id": "repo",
      "name": "IProjetoPesquisaRepository",
      "kind": "persistence",
@@ -17212,6 +17904,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "analisarAtraso(projetoId, AtrasoPesquisaInput)"
+    },
+    {
+     "from": "svc",
      "to": "ver",
      "text": "analisarAtraso(projetoId, AtrasoPesquisaInput)"
     },
@@ -17280,7 +17977,7 @@
        "steps": [
         {
          "from": "ver",
-         "to": "ctrl",
+         "to": "svc",
          "text": "PlanoReprogramacao sem sugestões",
          "kind": "return"
         }
@@ -17311,13 +18008,19 @@
         },
         {
          "from": "ver",
-         "to": "ctrl",
+         "to": "svc",
          "text": "PlanoReprogramacao",
          "kind": "return"
         }
        ]
       }
      ]
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "PlanoReprogramacao",
+     "kind": "return"
     },
     {
      "from": "ctrl",
@@ -17332,6 +18035,11 @@
     },
     {
      "from": "ctrl",
+     "to": "svc",
+     "text": "aplicarAdiantamento(projetoId, capituloAtrasadoId, capituloAdiantadoId)"
+    },
+    {
+     "from": "svc",
      "to": "ver",
      "text": "aplicarAdiantamento(projetoId, capituloAtrasadoId, capituloAdiantadoId)"
     },
@@ -17356,6 +18064,12 @@
      "steps": [
       {
        "from": "ver",
+       "to": "svc",
+       "text": "ConflitoException",
+       "kind": "return"
+      },
+      {
+       "from": "svc",
        "to": "ctrl",
        "text": "ConflitoException → 409",
        "kind": "return"
@@ -17378,9 +18092,21 @@
      "text": "save(projeto)"
     },
     {
-     "from": "ctrl",
+     "from": "ver",
+     "to": "svc",
+     "text": "ok",
+     "kind": "return"
+    },
+    {
+     "from": "svc",
      "to": "svc",
      "text": "listarCapitulos(projetoId)"
+    },
+    {
+     "from": "svc",
+     "to": "ctrl",
+     "text": "List<CapituloPesquisaOutput>",
+     "kind": "return"
     },
     {
      "from": "ctrl",

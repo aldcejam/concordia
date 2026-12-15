@@ -62,7 +62,7 @@ Todas as falhas tratadas por `GlobalExceptionHandler` retornam `ProblemDetail` (
   "type": "about:blank",
   "title": "Conflito",
   "status": 409,
-  "detail": "Vínculo recusado: criaria um ciclo na EAP (4.1.1 → 3.1.1 → 4.1.1). Uma etapa não pode depender, direta ou indiretamente, de si mesma."
+  "detail": "Vínculo recusado: criaria um ciclo no cronograma (4.1.1 → 3.1.1 → 4.1.1). Uma atividade não pode depender, direta ou indiretamente, de si mesma."
 }
 ```
 

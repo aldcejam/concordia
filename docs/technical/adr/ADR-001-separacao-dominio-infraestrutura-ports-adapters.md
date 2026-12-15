@@ -18,7 +18,7 @@ Precisávamos definir uma organização de pacotes que mantivesse os serviços e
 
 ## Motor de Decisão (Decision Drivers)
 
-- Testabilidade unitária rápida de algoritmos de domínio (`GrafoDependenciasTest`, `DependenciaEtapaServiceTest`, `ObraServiceImportacaoPlanilhaTest`, `ObraServiceImportacaoEapCsvTest`, `SugestaoAdiantamentoServiceTest`, `ObraServiceReordenacaoTest`).
+- Testabilidade unitária rápida de algoritmos de domínio (`GrafoDependenciasTest`, `GerenciadorCronogramaDependenciasTest`, `ObraServiceDependenciasTest`, `ObraServiceImportacaoPlanilhaTest`, `ObraServiceImportacaoEapCsvTest`, `SugestaoAdiantamentoServiceTest`, `ObraServiceReordenacaoTest`).
 - Isolamento de integrações externas (LLMs, parsers Apache POI/CSV, controllers HTTP e repositórios Spring Data JPA) fora do núcleo de negócio.
 - Clareza estrutural alinhada às diretrizes arquiteturais em `AGENTS.md`.
 
@@ -34,8 +34,8 @@ Escolhemos a **Opção 1**:
 - `br.com.concordia.obra.domain.<modulo>`:
   - `entities` / `valueobjects` / `enums`: Entidades ricas (`Obra`, `ItemEap`, `EtapaObra`, `MedicaoEtapa`, `DependenciaEtapa`, `ItemOrcamento`, `Composicao`, `ItemComposicao`, `Insumo`, `Empresa`).
   - Interfaces de repositório de domínio (`ObraRepository`, `DependenciaEtapaRepository`, `EmpresaRepository`, `ComposicaoRepository`, `InsumoRepository`) desacopladas de `JpaRepository`.
-  - `ports`: Interfaces de saída para serviços externos (`IaReprogramacaoClient`) e de leitura de arquivos (`IImportacaoObraParser`, porta única implementada pelos parsers de planilha e de CSV): o `LeitorArquivoImportacao` (contexto do Strategy) escolhe o parser pela extensão, o `ObraService` transforma o conteúdo no builder, e os controllers só repassam o arquivo.
-  - Serviços e algoritmos puros de domínio (`ObraService`, `DependenciaEtapaService`, `GrafoDependencias`, `RegraLiberacao`, `SugestaoAdiantamentoService`).
+  - `ports`: Interfaces de saída para serviços externos (`IaReprogramacaoClient`) e de leitura de arquivos (`IImportacaoObraParser`, porta única implementada pelos parsers de planilha e de CSV): o `LeitorArquivoImportacao` (contexto do Strategy) escolhe o parser pela extensão, o `ObraService` transforma o conteúdo no importador, e os controllers só repassam o arquivo.
+  - Serviços e algoritmos puros de domínio (`ObraService`, `GerenciadorCronograma`, `GrafoDependencias`, `RegraLiberacao`, `SugestaoAdiantamentoService`).
 - `br.com.concordia.obra.infra.<modulo>`:
   - Controllers REST (`ObraController`, `DependenciaEtapaController`, `InsumoController`, `ComposicaoController`, `EmpresaController`) e DTOs de entrada/saída.
   - `repositories`: Adaptadores `*RepositoryImpl` delegando às interfaces `SpringData*Repository`.
@@ -47,7 +47,7 @@ Escolhemos a **Opção 1**:
 
 ### Positivas
 
-- Os testes de domínio (`ObraServiceImportacaoPlanilhaTest`, `DependenciaEtapaServiceTest`, `ObraServiceImportacaoEapCsvTest`, `GrafoDependenciasTest`) utilizam repositórios fake em memória, executando em poucos milissegundos sem subir container de banco de dados.
+- Os testes de domínio (`ObraServiceImportacaoPlanilhaTest`, `ObraServiceDependenciasTest`, `GerenciadorCronogramaDependenciasTest`, `ObraServiceImportacaoEapCsvTest`, `GrafoDependenciasTest`) utilizam repositórios fake em memória, executando em poucos milissegundos sem subir container de banco de dados.
 - O código de domínio não importa classes de Apache POI (`org.apache.poi.*`) nem clientes HTTP (`RestClient`).
 
 ### Negativas / Trade-offs

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Garante que cada categoria de DTO fica no seu lugar nos 5 módulos, no padrão do chronos-framework:
  * <ul>
- *   <li>HTTP ({@code *Request}/{@code *Response}): {@code infra/controllers/<contexto>/http};</li>
+ *   <li>HTTP ({@code *Request}/{@code *Response}): {@code controllers/<contexto>/http};</li>
  *   <li>entradas ({@code *Input}) e saídas ({@code *Output}) de serviço ou porta: uma pasta {@code dtos/};</li>
  *   <li>nenhuma pasta {@code comandos/} ou {@code visoes/}, que eram o padrão anterior.</li>
  * </ul>
@@ -64,7 +64,7 @@ class ArquiteturaDtosTest {
     void requestEResponseSoNaFronteiraHttp() throws IOException {
         for (ArquivoJava a : arquivosJava()) {
             String nome = a.nome(), pasta = a.pasta();
-            boolean ehHttp = pasta.matches(".*/infra/controllers/[^/]+/http");
+            boolean ehHttp = pasta.matches(".*/controllers/[^/]+/http");
             boolean sufixoHttp = nome.endsWith("Request") || nome.endsWith("Response");
             if (ehHttp) {
                 assertThat(sufixoHttp)

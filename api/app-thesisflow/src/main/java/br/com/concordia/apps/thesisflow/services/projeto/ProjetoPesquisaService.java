@@ -1,22 +1,22 @@
 package br.com.concordia.apps.thesisflow.services.projeto;
 
 import br.com.chronos.entities.dependencia.Dependencia;
-import br.com.chronos.entities.dependencia.valueobjects.GrafoDependencias;
-import br.com.chronos.exceptions.ConflitoException;
-import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
-import br.com.chronos.services.frozen.dependencias.TipoDependencia;
-import br.com.chronos.services.hot.importacao.ImportadorCronogramaDirector;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
+import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AgrupamentoThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.ProjetoThesisFlow;
 import br.com.concordia.apps.thesisflow.port.IProjetoPesquisaRepository;
-import br.com.concordia.apps.thesisflow.services.hot.importacao.EstruturaTccBuilder;
-import br.com.concordia.apps.thesisflow.services.hot.importacao.EstruturaTccJsonBuilder;
-import br.com.concordia.apps.thesisflow.services.hot.importacao.SumarioMarkdownTccBuilder;
+import br.com.concordia.apps.thesisflow.services.hot.importacao.ImportadorEstruturaTcc;
+import br.com.concordia.apps.thesisflow.services.hot.importacao.ImportadorEstruturaTccJson;
+import br.com.concordia.apps.thesisflow.services.hot.importacao.ImportadorSumarioMarkdown;
 import br.com.concordia.apps.thesisflow.services.hot.importacao.dtos.EstruturaTccImportada;
+import br.com.concordia.apps.thesisflow.services.hot.medicao.GerenciadorMedicoesThesisFlow;
+import br.com.concordia.apps.thesisflow.services.hot.reprogramacao.VerificadorAtrasosThesisFlow;
+import br.com.concordia.apps.thesisflow.services.projeto.dtos.AtrasoPesquisaInput;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.BlocoPesquisaInput;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.BlocoPesquisaOutput;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.CapituloPesquisaInput;
@@ -27,6 +27,7 @@ import br.com.concordia.apps.thesisflow.services.projeto.dtos.ImportacaoTccOutpu
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.ProjetoPesquisaInput;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.ProjetoPesquisaOutput;
 import jakarta.persistence.EntityNotFoundException;
+import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
@@ -42,8 +43,8 @@ public class ProjetoPesquisaService {
             cronograma;
     private final IRegraCalculoProgresso<AtividadeThesisFlow> regraProgresso;
     private final GerenciadorDependencias etapas;
-    private final IDependenciaRepository dependenciaRepository;
-    private final ImportadorCronogramaDirector director;
+    private final GerenciadorMedicoesThesisFlow gerenciadorMedicoes;
+    private final VerificadorAtrasosThesisFlow verificadorAtrasos;
 
     public ProjetoPesquisaService(
             IProjetoPesquisaRepository repository,
@@ -51,41 +52,60 @@ public class ProjetoPesquisaService {
                     cronograma,
             IRegraCalculoProgresso<AtividadeThesisFlow> regraProgresso,
             GerenciadorDependencias etapas,
-            IDependenciaRepository dependenciaRepository,
-            ImportadorCronogramaDirector director) {
+            GerenciadorMedicoesThesisFlow gerenciadorMedicoes,
+            VerificadorAtrasosThesisFlow verificadorAtrasos) {
         this.repository = repository;
         this.cronograma = cronograma;
         this.regraProgresso = regraProgresso;
         this.etapas = etapas;
-        this.dependenciaRepository = dependenciaRepository;
-        this.director = director;
+        this.gerenciadorMedicoes = gerenciadorMedicoes;
+        this.verificadorAtrasos = verificadorAtrasos;
     }
 
-    @Transactional
-    public ProjetoPesquisaOutput criar(ProjetoPesquisaInput input) {
-        return toOutput(cronograma.criarProjeto(input));
-    }
+    // ======= vvv hot spots vvv =======
 
     @Transactional
     public ImportacaoTccOutput importarJson(EstruturaTccImportada estrutura) {
-        return importar(new EstruturaTccJsonBuilder(estrutura));
+        return importar(new ImportadorEstruturaTccJson(estrutura));
     }
 
     @Transactional
     public ImportacaoTccOutput importarMarkdown(String conteudoMarkdown) {
-        return importar(new SumarioMarkdownTccBuilder(conteudoMarkdown));
+        return importar(new ImportadorSumarioMarkdown(conteudoMarkdown));
     }
 
-    private ImportacaoTccOutput importar(EstruturaTccBuilder builder) {
-        ProjetoThesisFlow projeto = (ProjetoThesisFlow) director.construirCronograma(builder);
-        ProjetoThesisFlow salvo = repository.save(projeto);
-        builder.getDependencias().forEach(dependenciaRepository::save);
-        return new ImportacaoTccOutput(
-                salvo.getId(),
-                salvo.getDescricao(),
-                builder.getQuantidadeBlocos(),
-                builder.getQuantidadeSecoes(),
-                builder.getDependencias().size());
+    @Transactional
+    public CapituloPesquisaOutput apontarAvanco(UUID projetoId, UUID capituloId, MedicaoInput input) {
+        gerenciadorMedicoes.registrarMedicao(projetoId, capituloId, input);
+        return buscarCapituloPorId(projetoId, capituloId);
+    }
+
+    @Transactional
+    public CapituloPesquisaOutput validarPaginas(
+            UUID projetoId, UUID capituloId, BigDecimal paginasValidadas, String observacao) {
+        gerenciadorMedicoes.validarPaginas(projetoId, capituloId, paginasValidadas, observacao);
+        return buscarCapituloPorId(projetoId, capituloId);
+    }
+
+    @Transactional
+    public PlanoReprogramacao analisarAtraso(UUID projetoId, AtrasoPesquisaInput input) {
+        return verificadorAtrasos.analisarAtraso(projetoId, input);
+    }
+
+    @Transactional
+    public List<CapituloPesquisaOutput> aplicarAdiantamento(
+            UUID projetoId, UUID capituloAtrasadoId, UUID capituloAdiantadoId) {
+        verificadorAtrasos.aplicarAdiantamento(projetoId, capituloAtrasadoId, capituloAdiantadoId);
+        return listarCapitulos(projetoId);
+    }
+
+    // ======= ^^^ hot spots ^^^ =======
+
+    // ======= vvv frozen spots vvv ======
+
+    @Transactional
+    public ProjetoPesquisaOutput criar(ProjetoPesquisaInput input) {
+        return toOutput(cronograma.criarProjeto(input));
     }
 
     public List<ProjetoPesquisaOutput> listar() {
@@ -134,37 +154,32 @@ public class ProjetoPesquisaService {
         ProjetoThesisFlow projeto = obter(projetoId);
         AtividadeThesisFlow predecessora = obterSecao(projeto, input.idPredecessora());
         AtividadeThesisFlow sucessora = obterSecao(projeto, input.idSucessora());
-        List<Dependencia> existentes = dependenciaRepository.findByProjetoId(projetoId);
-        boolean duplicada = existentes.stream()
-                .anyMatch(d -> d.getPredecessora().getId().equals(predecessora.getId())
-                        && d.getSucessora().getId().equals(sucessora.getId()));
-        if (duplicada) {
-            throw new ConflitoException(
-                    "%s já depende de %s.".formatted(sucessora.getCodigo(), predecessora.getCodigo()));
-        }
-        GrafoDependencias grafo = new GrafoDependencias(existentes.stream()
-                .map(d -> new GrafoDependencias.Aresta(
-                        d.getPredecessora().getId(), d.getSucessora().getId()))
-                .toList());
-        grafo.detectarCicloAoAdicionar(predecessora.getId(), sucessora.getId()).ifPresent(ciclo -> {
-            throw new ConflitoException("Dependência recusada: %s → %s fecharia um ciclo na pesquisa."
-                    .formatted(predecessora.getCodigo(), sucessora.getCodigo()));
-        });
         Dependencia dependencia = cronograma.cadastrarDependencia(
-                projeto,
-                predecessora,
-                sucessora,
-                input.tipo() == null ? TipoDependencia.FI : input.tipo(),
-                0,
-                input.obrigatoria() == null || input.obrigatoria());
+                projeto, predecessora, sucessora, input.tipo(), null, input.obrigatoria());
         return toOutput(dependencia);
     }
 
     public List<DependenciaPesquisaOutput> listarDependencias(UUID projetoId) {
         obter(projetoId);
-        return dependenciaRepository.findByProjetoId(projetoId).stream()
+        return cronograma.listarDependencias(projetoId).stream()
                 .map(this::toOutput)
                 .toList();
+    }
+
+    // ======= ^^^ frozen spots ^^^ ======
+
+    /**
+     * O importador (hot spot) lê a estrutura e o GerenciadorCronograma grava o projeto e cadastra os vínculos. Roda
+     * dentro da transação de importarJson/importarMarkdown: um ciclo na estrutura desfaz a gravação do projeto.
+     */
+    private ImportacaoTccOutput importar(ImportadorEstruturaTcc importador) {
+        ProjetoThesisFlow salvo = cronograma.importar(importador);
+        return new ImportacaoTccOutput(
+                salvo.getId(),
+                salvo.getDescricao(),
+                importador.getQuantidadeBlocos(),
+                importador.getQuantidadeSecoes(),
+                importador.getVinculos().size());
     }
 
     private ProjetoThesisFlow obter(UUID id) {

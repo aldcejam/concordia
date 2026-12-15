@@ -1,7 +1,7 @@
 package br.com.concordia.apps.concordia.services.hot.reprogramacao;
 
 import br.com.chronos.entities.hierarquia.Atividade;
-import br.com.chronos.exceptions.ConflitoException;
+import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
 import br.com.chronos.services.hot.reprogramacao.VerificadorAtrasosERecomendacao;

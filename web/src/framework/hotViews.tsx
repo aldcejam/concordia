@@ -166,7 +166,12 @@ export const RankingView: React.FC<HotViewProps> = ({ app }) => {
   );
 };
 
-const DIRECTOR_STEPS = ['Cabeçalho do projeto', 'Árvore do cronograma', 'Grafo de dependências'];
+/** Os passos que ImportadorCronograma.importar() chama, na ordem fixada pelo núcleo. */
+const PASSOS_IMPORTACAO = [
+  { titulo: 'Cabeçalho do projeto', metodo: 'criarProjeto()', opcional: false },
+  { titulo: 'Árvore do cronograma', metodo: 'montarArvore()', opcional: false },
+  { titulo: 'Grafo de dependências', metodo: 'montarDependencias()', opcional: true },
+];
 
 export const ImportView: React.FC<HotViewProps> = ({ app }) => (
   <div>
@@ -175,23 +180,30 @@ export const ImportView: React.FC<HotViewProps> = ({ app }) => (
       <p className="mt-0.5 text-sm font-bold text-foreground">{app.import.source}</p>
     </div>
     <ol className="mt-3 space-y-2">
-      {DIRECTOR_STEPS.map((step, index) => (
+      {PASSOS_IMPORTACAO.map((passo, index) => (
         <li
-          key={step}
+          key={passo.metodo}
           className="grid grid-cols-[28px_minmax(0,1fr)] gap-3 rounded-xl border border-border bg-card px-3 py-2.5"
         >
           <span className="grid size-7 place-items-center rounded-full bg-primary-deep font-mono text-xs font-semibold text-white">
             {index + 1}
           </span>
           <span className="min-w-0">
-            <span className="block text-sm font-bold text-foreground">{step}</span>
+            <span className="flex flex-wrap items-baseline gap-x-2">
+              <span className="text-sm font-bold text-foreground">{passo.titulo}</span>
+              <span className="font-mono text-xs text-foreground/60">
+                {passo.metodo}
+                {passo.opcional && ' · opcional'}
+              </span>
+            </span>
             <span className="block text-sm text-foreground/70">{app.import.steps[index]}</span>
           </span>
         </li>
       ))}
     </ol>
     <p className="mt-3 text-sm text-muted-foreground">
-      A ordem dos passos é do núcleo; o que cada passo lê é da aplicação.
+      A ordem dos passos é do núcleo; o que cada passo lê é da aplicação. O último é opcional: vazio
+      se a aplicação não o sobrescrever.
     </p>
   </div>
 );

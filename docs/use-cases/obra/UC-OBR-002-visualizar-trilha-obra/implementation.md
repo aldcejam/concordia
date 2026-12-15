@@ -53,8 +53,8 @@ stateDiagram-v2
 
 | Cenário / Regra | Tipo de Teste | Arquivo de Teste | Nome do Teste / Método |
 | --- | --- | --- | --- |
-| `UC-OBR-002-C01`, `RN-OBR-001` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaServiceTest.java` | `calculaPesoPercentualDaEtapa` |
-| `UC-OBR-002-C02`, `RN-OBR-002` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/dependencia/DependenciaEtapaServiceTest.java` | `bloqueiaSucessoraAteAPredecessoraConcluir`, `inicioInicioLiberaQuandoAPredecessoraComeca`, `vinculoNaoObrigatorioNaoBloqueia` |
+| `UC-OBR-002-C01`, `RN-OBR-001` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceDependenciasTest.java` | `calculaPesoPercentualDaEtapa` |
+| `UC-OBR-002-C02`, `RN-OBR-002` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceDependenciasTest.java` | `bloqueiaSucessoraAteAPredecessoraConcluir`, `inicioInicioLiberaQuandoAPredecessoraComeca`, `vinculoNaoObrigatorioNaoBloqueia` |
 | `UC-OBR-002-C01` | Componente (Frontend) | `web/src/tests/TactileNode.component.test.tsx`, `web/src/tests/m1_empirical_stress.test.tsx` | `runTests` |
 | `UC-OBR-002-C01` | E2E / Acessibilidade (Playwright) | `web/tests/e2e/timeline.spec.ts` | `exibe a trilha de etapas da obra e permite indicar atraso com IA`, `não tem violações críticas de acessibilidade na trilha` |
 | `UC-OBR-002-C02`, `RN-OBR-002` | E2E (Playwright) | `web/tests/e2e/dependencias.spec.ts` | `UC06: trilha mostra o cadeado e a predecessora pendente` |

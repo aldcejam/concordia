@@ -4,7 +4,7 @@
 
 > Desde a unificação da importação, o CSV é um **formato** da mesma importação do
 > [UC-OBR-001](../UC-OBR-001-importar-planilha-orcamentaria/README.md): mesma rota, mesmo serviço, mesma tela. O
-> `ObraService` identifica o formato pela extensão e escolhe o parser e o builder (`EapCsvBuilder`). A antiga rota
+> `ObraService` identifica o formato pela extensão e escolhe o parser e o importador (`ImportadorEapCsv`). A antiga rota
 > `POST /api/obras/{id}/importar`, que preenchia uma obra existente, foi removida.
 
 ## 1. Objetivo e Limites
@@ -29,9 +29,9 @@
 ## UC-OBR-008-C01 — Fluxo Principal
 
 1. O gestor envia o CSV (como `docs/exemplo_importacao_obra.csv`) na pré-visualização.
-2. O `ObraService` valida o arquivo (Bean Validation em `ArquivoImportacao`: presente e não vazio), o `LeitorArquivoImportacao` escolhe o `ObraCsvParser` pela extensão `.csv` aplicando [RN-OBR-008-01](./business-rules.md#rn-obr-008-01--formato-csv-e-precedencia-hierarquica) e devolve o resumo da EAP montado pelo `EapCsvBuilder`.
+2. O `ObraService` valida o arquivo (Bean Validation em `ArquivoImportacao`: presente e não vazio), o `LeitorArquivoImportacao` escolhe o `ObraCsvParser` pela extensão `.csv` aplicando [RN-OBR-008-01](./business-rules.md#rn-obr-008-01--formato-csv-e-precedencia-hierarquica) e devolve o resumo da EAP montado pelo `ImportadorEapCsv`.
 3. O gestor informa descrição e UF e confirma a importação.
-4. O Director conduz o `EapCsvBuilder`: cria a obra e a árvore; o serviço persiste e devolve `201`.
+4. O serviço chama `importar()` do `ImportadorEapCsv` (Template Method do `ImportadorCronograma`): cria a obra e a árvore; o serviço persiste e devolve `201`.
 
 ## 5. Cenários Alternativos e de Falha
 

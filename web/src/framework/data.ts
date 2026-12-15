@@ -103,7 +103,7 @@ export const HOT: HotSpot[] = [
     id: 'importacao',
     title: 'De onde vem o cronograma',
     asks: ['Ler a fonte do domínio', 'Seguir os três passos na ordem que o núcleo impõe'],
-    classes: 'ICronogramaBuilder · ImportadorCronogramaDirector',
+    classes: 'ImportadorCronograma (Template Method)',
   },
 ];
 
@@ -273,7 +273,7 @@ export const APPS: AppInstance[] = [
         summary: 'Planilha SINAPI (.xlsx) ou EAP em CSV.',
         detail:
           'Lê a planilha orçamentária SINAPI (.xlsx) ou uma EAP em CSV, monta macroetapas e serviços com BDI e confere o total de cada seção. As dependências não vêm no arquivo: são amarradas depois, na tela delas.',
-        className: 'PlanilhaSinapiBuilder · EapCsvBuilder',
+        className: 'ImportadorPlanilhaSinapi · ImportadorEapCsv',
       },
     },
     item: {
@@ -421,7 +421,7 @@ export const APPS: AppInstance[] = [
         summary: 'Épicos, itens e dependências num arquivo só.',
         detail:
           'Lê um backlog em JSON com épicos e itens. A lista “dependeDe” de cada item vira um vínculo FI, e o arquivo é recusado se repetir chaves ou formar um ciclo.',
-        className: 'BacklogJsonBuilder',
+        className: 'ImportadorBacklogJson',
       },
     },
     item: {
@@ -572,7 +572,7 @@ export const APPS: AppInstance[] = [
         summary: 'O sumário do trabalho com metas e dependências, em Markdown ou JSON.',
         detail:
           'Lê o sumário com ## para blocos e ### para seções, cada uma com meta, natureza e “depende de”. A mesma base aceita a estrutura em JSON e recusa ciclos.',
-        className: 'EstruturaTccBuilder',
+        className: 'ImportadorSumarioMarkdown · ImportadorEstruturaTccJson',
       },
     },
     item: {

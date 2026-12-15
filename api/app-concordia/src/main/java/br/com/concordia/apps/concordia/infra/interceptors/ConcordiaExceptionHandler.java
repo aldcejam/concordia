@@ -1,7 +1,7 @@
 package br.com.concordia.apps.concordia.infra.interceptors;
 
-import br.com.concordia.apps.concordia.exceptions.PlanilhaInvalidaException;
-import br.com.concordia.apps.concordia.infra.controllers.obra.dtos.ErroImportacaoResponse;
+import br.com.concordia.apps.concordia.infra.exceptions.PlanilhaInvalidaException;
+import br.com.concordia.apps.concordia.controllers.obra.dtos.ErroImportacaoResponse;
 
 import org.springframework.core.Ordered;
 import org.springframework.core.annotation.Order;

@@ -50,18 +50,17 @@
    "muda de posição na trilha herdando a macroetapa"
   ]
  },
- "BacklogJsonBuilder": {
+ "ImportadorBacklogJson": {
   "desc": "Monta um projeto do DevFlow a partir do backlog em JSON.",
   "faz": [
    "cria projeto, épicos e itens",
-   "cria as dependências entre itens"
+   "cria as dependências entre itens (sobrescreve o hook)"
   ]
  },
  "ChronosFrameworkConfig": {
   "desc": "Registra os beans fixos (frozen) do framework, comuns a todas as aplicações.",
   "faz": [
-   "cria o GerenciadorDependencias",
-   "cria o ImportadorCronogramaDirector"
+   "cria o GerenciadorDependencias"
   ]
  },
  "ConcordiaApiApplication": {
@@ -89,14 +88,22 @@
  "ConteudoImportacao": {
   "desc": "Tipo selado do que um parser de importação devolve (planilha ou CSV).",
   "faz": [
-   "obriga um builder para cada formato (switch exaustivo)"
+   "obriga um importador para cada formato (switch exaustivo)"
   ]
  },
  "ControllerDaAplicacao": {
-  "desc": "Fronteira de cada aplicação: recebe o pedido do usuário e chama o framework.",
+  "desc": "Fronteira de cada aplicação: recebe o pedido do usuário e chama só o service da própria aplicação.",
   "faz": [
    "expõe a API da aplicação",
-   "delega ao núcleo"
+   "delega ao service da aplicação"
+  ]
+ },
+ "ServiceDaAplicacao": {
+  "desc": "Serviço de aplicação de cada aplicação: recebe a chamada do controller, abre a transação e chama o framework.",
+  "faz": [
+   "abre a transação (@Transactional)",
+   "delega ao framework: GerenciadorCronograma, ImportadorCronograma, GerenciadorMedicoes ou VerificadorAtrasosERecomendacao",
+   "salva o que o framework não salva e devolve a visão da aplicação"
   ]
  },
  "CpmInfo": {
@@ -122,16 +129,9 @@
   ]
  },
  "DependenciaEtapaController": {
-  "desc": "API REST das dependências entre etapas da obra.",
+  "desc": "API REST das dependências entre etapas da obra; delega ao ObraService.",
   "faz": [
    "lista, cria, atualiza e remove vínculos"
-  ]
- },
- "DependenciaEtapaService": {
-  "desc": "Regras de negócio das dependências entre etapas da obra.",
-  "faz": [
-   "cria e atualiza vínculos sem ciclo",
-   "lista e remove vínculos"
   ]
  },
  "DependenciaRepositoryImpl": {
@@ -161,7 +161,7 @@
    "cria gerenciadores tipados para o backlog"
   ]
  },
- "EapCsvBuilder": {
+ "ImportadorEapCsv": {
   "desc": "Monta a obra a partir da EAP em CSV (numeração 1, 1.1, 1.1.1).",
   "faz": [
    "valida duplicidade e ordem da numeração",
@@ -206,11 +206,12 @@
   ]
  },
  "GerenciadorCronograma": {
-  "desc": "Monta e reorganiza a árvore do cronograma (fixo no framework).",
+  "desc": "Monta e reorganiza a árvore do cronograma e mantém as dependências do projeto (fixo no framework).",
   "faz": [
    "cria projeto, grupos e atividades pela fábrica",
    "move e remove nós",
-   "cadastra dependências"
+   "cadastra dependências com os padrões (FI, 0 dias, obrigatória), recusando autodependência, duplicata, ciclo (GrafoDependencias) e desfasamento fora de ±DESFASAMENTO_MAXIMO_DIAS (365)",
+   "lista, busca, atualiza (só o que vier preenchido) e remove dependências"
   ]
  },
  "GerenciadorDependencias": {
@@ -248,14 +249,6 @@
   "faz": [
    "detecta ciclo ao adicionar vínculo",
    "busca caminhos e descendentes"
-  ]
- },
- "ICronogramaBuilder": {
-  "desc": "Contrato dos builders de importação (hot spot do framework).",
-  "faz": [
-   "monta o cabeçalho do projeto",
-   "monta a árvore",
-   "monta as dependências"
   ]
  },
  "IDependenciaRepository": {
@@ -357,18 +350,20 @@
    "cria o RestClient da IA"
   ]
  },
- "ImportacaoObraBuilder": {
-  "desc": "Base dos builders de obra (Template Method): fixa os passos, cada formato monta a árvore.",
+ "ImportadorObra": {
+  "desc": "Base dos importadores de obra (Template Method): fixa a criação da obra, cada formato monta as etapas.",
   "faz": [
    "cria a obra (descrição, UF, fuso, empresa)",
    "recusa arquivo inválido",
    "posiciona grupos e etapas"
   ]
  },
- "ImportadorCronogramaDirector": {
-  "desc": "Conduz o builder na ordem certa (Director do Builder).",
+ "ImportadorCronograma": {
+  "desc": "Hot spot de importação (Template Method): importar() fixa a ordem e cada aplicação diz como ler a sua fonte.",
   "faz": [
-   "chama cabeçalho, árvore e dependências"
+   "chama criarProjeto, montarArvore e montarDependencias, nessa ordem",
+   "deixa criarProjeto e montarArvore para a subclasse",
+   "oferece montarDependencias como hook vazio"
   ]
  },
  "ImportarObraPage": {
@@ -396,7 +391,7 @@
   "faz": [
    "CRUD de obra e etapas",
    "importação (pré-visualizar e importar)",
-   "medição, atraso e reordenação"
+   "medição, atraso e reordenação pelo ObraService"
   ]
  },
  "ObraCsvParser": {
@@ -416,8 +411,10 @@
   "desc": "Regras de negócio da obra, incluindo a importação.",
   "faz": [
    "CRUD de obra e etapas",
-   "lê o arquivo e escolhe o builder",
-   "resume e importa a obra"
+   "lê o arquivo e escolhe o importador",
+   "resume e importa a obra",
+   "registra medição, analisa atraso e reordena etapa pelo framework (GerenciadorMedicoesObra, VerificadorAtrasosObra)",
+   "lista, cria, atualiza e remove dependências entre etapas pelo GerenciadorCronograma"
   ]
  },
  "OpenAiReprogramacaoClient": {
@@ -435,7 +432,7 @@
    "extrai a EAP com valores"
   ]
  },
- "PlanilhaSinapiBuilder": {
+ "ImportadorPlanilhaSinapi": {
   "desc": "Monta a obra a partir da planilha SINAPI.",
   "faz": [
    "valida valores e total",
@@ -470,7 +467,8 @@
   "faz": [
    "projetos, épicos e itens",
    "apontamento e critérios",
-   "dependências, atraso e adiantamento"
+   "dependências, atraso e adiantamento",
+   "tudo pelo ProjetoSoftwareService"
   ]
  },
  "ProjetoSoftwareRepositoryImpl": {
@@ -480,11 +478,12 @@
   ]
  },
  "ProjetoSoftwareService": {
-  "desc": "Regras de negócio do DevFlow fora dos fluxos fixos.",
+  "desc": "Serviço de aplicação do DevFlow: o controller só fala com ele.",
   "faz": [
    "cadastra e importa o backlog",
    "critérios de aceite",
-   "dependências entre itens"
+   "cria e lista dependências entre itens pelo GerenciadorCronograma",
+   "aponta horas, analisa atraso e aplica adiantamento pelo framework (GerenciadorMedicoesDevFlow, VerificadorAtrasosDevFlow)"
   ]
  },
  "RecomendacaoCanteiroObra": {
@@ -656,7 +655,7 @@
  "ImportarCronogramaControlador": {
   "desc": "Controle do caso Importar cronograma.",
   "faz": [
-   "dirige o builder escolhido"
+   "monta o projeto na ordem fixa do importador"
   ]
  },
  "ImportarObraCsvControlador": {
@@ -908,16 +907,16 @@
    "recebe avanço e páginas validadas"
   ]
  },
- "EstruturaTccBuilder": {
-  "desc": "Builder base da importação do trabalho.",
+ "ImportadorEstruturaTcc": {
+  "desc": "Importador base do trabalho (subclasse do Template Method ImportadorCronograma).",
   "faz": [
    "monta cabeçalho, blocos e seções",
-   "cria dependências recusando ciclos",
+   "cria dependências recusando ciclos (sobrescreve o hook)",
    "deixa a leitura para a subclasse"
   ]
  },
- "EstruturaTccJsonBuilder": {
-  "desc": "ConcreteBuilder da estrutura em JSON.",
+ "ImportadorEstruturaTccJson": {
+  "desc": "Importador da estrutura em JSON (subclasse de ImportadorEstruturaTcc).",
   "faz": [
    "entrega a estrutura recebida na requisição"
   ]
@@ -967,7 +966,8 @@
   "faz": [
    "projetos, blocos e seções",
    "apontamentos e validação de páginas",
-   "dependências, atraso e adiantamento"
+   "dependências, atraso e adiantamento",
+   "tudo pelo ProjetoPesquisaService"
   ]
  },
  "ProjetoPesquisaService": {
@@ -975,7 +975,8 @@
   "faz": [
    "cria e lista projetos, blocos e seções",
    "importa o sumário em Markdown ou JSON",
-   "cadastra dependências sem duplicata nem ciclo"
+   "cria e lista dependências pelo GerenciadorCronograma",
+   "aponta avanço, valida páginas, analisa atraso e aplica adiantamento pelo framework (GerenciadorMedicoesThesisFlow, VerificadorAtrasosThesisFlow)"
   ]
  },
  "ProjetoThesisFlow": {
@@ -1024,8 +1025,8 @@
    "aponta a linha do erro"
   ]
  },
- "SumarioMarkdownTccBuilder": {
-  "desc": "ConcreteBuilder do sumário em Markdown.",
+ "ImportadorSumarioMarkdown": {
+  "desc": "Importador do sumário em Markdown (subclasse de ImportadorEstruturaTcc).",
   "faz": [
    "lê o Markdown pelo SumarioMarkdownParser"
   ]
