@@ -1,18 +1,26 @@
 package br.com.chronos;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import br.com.chronos.entities.Medicao;
+import br.com.chronos.entities.dependencia.Dependencia;
 import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
+import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
+import br.com.chronos.services.frozen.dependencias.TipoDependencia;
 import br.com.chronos.services.hot.importacao.ImportadorCronograma;
 import br.com.chronos.services.hot.medicao.GerenciadorMedicoes;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
+import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
+import br.com.chronos.services.hot.reprogramacao.VerificadorAtrasosERecomendacao;
+import br.com.chronos.services.hot.reprogramacao.dtos.ContextoAtraso;
+import br.com.chronos.services.hot.reprogramacao.dtos.ResultadoRecomendacao;
 import java.io.IOException;
 import java.math.BigDecimal;
 import java.nio.file.Files;
@@ -121,11 +129,6 @@ class ChronosFrameworkTest {
                     }
 
                     @Override
-                    protected boolean iniciaExecucao(Atividade r, MedicaoInput m, BigDecimal percentual) {
-                        return percentual.signum() > 0;
-                    }
-
-                    @Override
                     protected String mensagemBloqueio(Atividade r, List<String> pendentes) {
                         return "Bloqueada por " + String.join(", ", pendentes);
                     }
@@ -195,6 +198,97 @@ class ChronosFrameworkTest {
     }
 
     @Test
+    void estaIniciadaUnificaCriterioDePercentualOuQuantidadeExecutada() {
+        Projeto projeto = new Projeto("Projeto") {};
+        Atividade semMedicao = novaAtividadeSimples(projeto, "A1", "Atividade 1", 1000.0);
+        Atividade medicaoZerada = novaAtividadeSimples(projeto, "A2", "Atividade 2", 2000.0);
+        Atividade soQuantidade = novaAtividadeSimples(projeto, "A3", "Atividade 3", 3000.0);
+        Atividade soPercentual = novaAtividadeSimples(projeto, "A4", "Atividade 4", 4000.0);
+
+        medicaoZerada.registrarMedicao(BigDecimal.ZERO, BigDecimal.ZERO, "Observação", null, null);
+        soQuantidade.registrarMedicao(BigDecimal.ZERO, new BigDecimal("3"), null, null, null);
+        soPercentual.registrarMedicao(new BigDecimal("25"), BigDecimal.ZERO, null, null, null);
+
+        assertThat(semMedicao.estaIniciada()).isFalse();
+        assertThat(medicaoZerada.estaIniciada()).isFalse();
+        assertThat(soQuantidade.estaIniciada()).isTrue();
+        assertThat(soPercentual.estaIniciada()).isTrue();
+    }
+
+    @Test
+    void adiantamentoExigeCandidataIndependenteENaoIniciada() {
+        UUID projetoId = UUID.randomUUID();
+        Projeto projeto = new Projeto("Projeto Reprogramação") {};
+        ReflectionTestUtils.setField(projeto, "id", projetoId);
+
+        Atividade atrasada = novaAtividadeSimples(projeto, "A1", "Atrasada", 1000.0);
+        Atividade dependenteDireta = novaAtividadeSimples(projeto, "A2", "Dependente direta", 2000.0);
+        Atividade dependenteIndireta = novaAtividadeSimples(projeto, "A3", "Dependente indireta", 3000.0);
+        Atividade predecessoraExterna = novaAtividadeSimples(projeto, "A4", "Predecessora externa", 4000.0);
+        Atividade bloqueadaPorExterna = novaAtividadeSimples(projeto, "A5", "Bloqueada externa", 5000.0);
+        Atividade iniciadaSoPorQuantidade = novaAtividadeSimples(projeto, "A6", "Rascunho iniciado", 6000.0);
+        Atividade candidataLivre = novaAtividadeSimples(projeto, "A7", "Candidata livre", 7000.0);
+
+        iniciadaSoPorQuantidade.registrarMedicao(BigDecimal.ZERO, new BigDecimal("2"), null, null, null);
+
+        IDependenciaRepository dependenciaRepository = Mockito.mock(IDependenciaRepository.class);
+        Mockito.when(dependenciaRepository.findByProjetoId(projetoId))
+                .thenReturn(List.of(
+                        new Dependencia(projeto, atrasada, dependenteDireta, TipoDependencia.FI, 0, true),
+                        new Dependencia(projeto, dependenteDireta, dependenteIndireta, TipoDependencia.FI, 0, true),
+                        new Dependencia(
+                                projeto, predecessoraExterna, bloqueadaPorExterna, TipoDependencia.FI, 0, true)));
+
+        GerenciadorDependencias gerenciadorDependencias = new GerenciadorDependencias(dependenciaRepository);
+        assertThat(gerenciadorDependencias.buscarCandidatasIndependentes(atrasada))
+                .containsExactly(predecessoraExterna, candidataLivre);
+
+        IRegraRecomendacaoAdiantamento<Atividade> regraRecomendacao =
+                (atr, livres, ctx) -> new ResultadoRecomendacao("ok", List.of());
+        AtomicBoolean salvou = new AtomicBoolean(false);
+        VerificadorAtrasosERecomendacao<Projeto, Atividade, String> verificador =
+                new VerificadorAtrasosERecomendacao<>(regraRecomendacao, gerenciadorDependencias) {
+                    @Override
+                    protected Projeto carregarProjeto(UUID id) {
+                        return projeto;
+                    }
+
+                    @Override
+                    protected void salvarProjeto(Projeto p) {
+                        salvou.set(true);
+                    }
+
+                    @Override
+                    protected ContextoAtraso montarContexto(Projeto p, String input) {
+                        return new ContextoAtraso(atrasada.getId(), input, 3);
+                    }
+                };
+
+        assertThatThrownBy(() -> verificador.aplicarAdiantamento(projetoId, atrasada.getId(), atrasada.getId()))
+                .isInstanceOf(ConflitoException.class);
+        assertThatThrownBy(() -> verificador.aplicarAdiantamento(projetoId, atrasada.getId(), dependenteDireta.getId()))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessageContaining("A2");
+        assertThatThrownBy(
+                        () -> verificador.aplicarAdiantamento(projetoId, atrasada.getId(), dependenteIndireta.getId()))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessageContaining("A3");
+        assertThatThrownBy(
+                        () -> verificador.aplicarAdiantamento(projetoId, atrasada.getId(), bloqueadaPorExterna.getId()))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessageContaining("A5");
+        assertThatThrownBy(() ->
+                        verificador.aplicarAdiantamento(projetoId, atrasada.getId(), iniciadaSoPorQuantidade.getId()))
+                .isInstanceOf(ConflitoException.class)
+                .hasMessageContaining("já está em execução");
+        assertThat(salvou).isFalse();
+
+        verificador.aplicarAdiantamento(projetoId, atrasada.getId(), candidataLivre.getId());
+        assertThat(candidataLivre.getPosicao()).isEqualTo(1500.0);
+        assertThat(salvou).isTrue();
+    }
+
+    @Test
     void frameworkChronosNaoDependeDasAplicacoes() throws IOException {
         Path chronosRoot = Path.of("src/main/java/br/com/chronos");
         assertThat(chronosRoot).exists();
@@ -238,6 +332,14 @@ class ChronosFrameworkTest {
                 }
             }
         }
+    }
+
+    private static Atividade novaAtividadeSimples(Projeto projeto, String codigo, String nome, Double posicao) {
+        Atividade atividade = new Atividade(projeto, nome, nome, null, posicao, null, 5) {};
+        ReflectionTestUtils.setField(atividade, "id", UUID.randomUUID());
+        ReflectionTestUtils.setField(atividade, "codigo", codigo);
+        projeto.adicionarCronograma(atividade, null);
+        return atividade;
     }
 
     private static AtividadePonderada novaAtividadeComPeso(

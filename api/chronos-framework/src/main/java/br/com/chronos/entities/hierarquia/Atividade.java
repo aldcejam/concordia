@@ -66,6 +66,22 @@ public abstract class Atividade extends Cronograma {
                 : medicoes.get(medicoes.size() - 1).getPercentualExecutado();
     }
 
+    public BigDecimal obterQuantidadeAtual() {
+        return medicoes.isEmpty()
+                ? BigDecimal.ZERO
+                : medicoes.get(medicoes.size() - 1).getQuantidadeExecutada();
+    }
+
+    public boolean estaIniciada() {
+        return indicaExecucao(obterPercentualAtual(), obterQuantidadeAtual());
+    }
+
+    public static boolean indicaExecucao(
+            @Nullable BigDecimal percentualExecutado, @Nullable BigDecimal quantidadeExecutada) {
+        return (percentualExecutado != null && percentualExecutado.signum() > 0)
+                || (quantidadeExecutada != null && quantidadeExecutada.signum() > 0);
+    }
+
     public Medicao registrarMedicao(
             @NonNull BigDecimal percentualExecutado,
             @NonNull BigDecimal quantidadeExecutada,

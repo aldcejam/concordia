@@ -58,7 +58,7 @@ public class GerenciadorDependencias {
 
         return projeto.listarAtividades().stream()
                 .filter(r -> r != atrasada && !r.getId().equals(idAtrasada))
-                .filter(r -> r.obterPercentualAtual().signum() == 0)
+                .filter(r -> !r.estaIniciada())
                 .filter(r -> !dependentesDaAtrasada.contains(r.getId()))
                 .filter(r -> !bloqueadas.contains(r.getId()))
                 .map(r -> (A) r)

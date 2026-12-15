@@ -42,16 +42,9 @@ class ObraServiceReordenacaoTest {
                 new GerenciadorCronograma<>(new FabricaCronogramaObra(empresaRepository), obraRepository, deps);
         VerificadorAtrasosObra verificadorAtrasos = new VerificadorAtrasosObra(
                 new RecomendacaoCanteiroObra(mock()), new GerenciadorDependencias(deps), obraRepository);
-        obraService = new ObraService(
-                obraRepository,
-                empresaRepository,
-                obraMapper,
-                deps,
-                regraProgresso,
-                cronograma,
-                null,
-                verificadorAtrasos,
-                null);
+        CronogramaObraService cronogramaObraService = new CronogramaObraService(
+                obraRepository, empresaRepository, obraMapper, deps, regraProgresso, cronograma);
+        obraService = new ObraService(cronogramaObraService, cronograma, null, verificadorAtrasos, null);
     }
 
     @Test

@@ -63,10 +63,6 @@ public class VerificadorAtrasosDevFlow
         if (escolhido.isCriteriosAtendidos()) {
             throw new ConflitoException("%s já está pronto: não há o que adiantar.".formatted(escolhido.getCodigo()));
         }
-        if (escolhido.horasConsumidas().signum() > 0) {
-            throw new ConflitoException("%s já está em andamento: adiantar serve para itens que ainda não começaram."
-                    .formatted(escolhido.getCodigo()));
-        }
         int velocity = ((ProjetoDevFlow) escolhido.getProjeto()).getVelocityPontos();
         if (escolhido.getStoryPoints() > velocity) {
             throw new ConflitoException("%s tem %d pontos e não cabe na velocity de %d pontos da sprint."

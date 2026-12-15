@@ -83,7 +83,9 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
 
     protected abstract void salvarProjeto(P projeto);
 
-    protected abstract boolean iniciaExecucao(A atividade, MedicaoInput input, BigDecimal percentual);
+    protected boolean iniciaExecucao(A atividade, MedicaoInput input, BigDecimal percentual) {
+        return Atividade.indicaExecucao(percentual, input.quantidadeExecutada());
+    }
 
     protected abstract String mensagemBloqueio(A atividade, List<String> predecessorasPendentes);
 

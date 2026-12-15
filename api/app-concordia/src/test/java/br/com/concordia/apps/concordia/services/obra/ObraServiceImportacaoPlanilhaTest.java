@@ -22,6 +22,8 @@ import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ResumoImport
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.SecaoPlanilha;
 import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ResultadoImportacao;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
@@ -41,14 +43,12 @@ class ObraServiceImportacaoPlanilhaTest {
     private PlanilhaOrcamento lida;
 
     private final ObraRepositoryFake obras = new ObraRepositoryFake();
+    private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
+            new GerenciadorCronograma<>(null, obras, null);
 
     private final ObraService service = new ObraService(
-            obras,
-            new EmpresaRepositoryFake(),
-            null,
-            null,
-            null,
-            new GerenciadorCronograma<>(null, obras, null),
+            new CronogramaObraService(obras, new EmpresaRepositoryFake(), null, null, null, cronograma),
+            cronograma,
             null,
             null,
             new LeitorArquivoImportacao(List.of(new ParserFake(List.of(".xlsx", ".xls"), conteudo -> lida))));

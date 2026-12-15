@@ -7,8 +7,8 @@ import br.com.chronos.services.hot.reprogramacao.dtos.ResultadoRecomendacao;
 import br.com.chronos.services.hot.reprogramacao.dtos.SugestaoAdiantamento;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.valueobjects.NaturezaSecao;
+import br.com.concordia.apps.thesisflow.entities.hierarquia.valueobjects.TipoSecaoPesquisa;
 import br.com.concordia.apps.thesisflow.services.hot.reprogramacao.RecomendacaoFrenteTeorica;
-import java.math.BigDecimal;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -54,14 +54,15 @@ class RecomendacaoFrenteTeoricaTest {
     }
 
     @Test
-    void descartaEmpiricasDependentesDeComiteOuClusterERascunhosEmAndamento() {
+    void descartaEmpiricasESecoesDependentesDeComiteOuCluster() {
         AtividadeThesisFlow atrasada = dados.textual("SEC-I", NaturezaSecao.TEXTO_GERAL, 10, 1000);
         AtividadeThesisFlow questionario = dados.empirica("SEC-Q", 50, "RESPOSTAS", 12.0, false, false, 2000);
-        AtividadeThesisFlow comite = dados.empirica("SEC-CEP", 1, "PARECER", 6.0, true, false, 3000);
-        AtividadeThesisFlow fundamentacao = dados.textual("SEC-F", NaturezaSecao.FUNDAMENTACAO, 18, 4000);
-        fundamentacao.registrarMedicao(BigDecimal.ZERO, BigDecimal.valueOf(4), null, null, null);
+        AtividadeThesisFlow comite = dados.secao(
+                "SEC-CEP", TipoSecaoPesquisa.TEXTUAL, NaturezaSecao.TEXTO_GERAL, 10, null, 6.0, true, false, 3000);
+        AtividadeThesisFlow cluster = dados.secao(
+                "SEC-CLU", TipoSecaoPesquisa.TEXTUAL, NaturezaSecao.TEXTO_GERAL, 18, null, 8.0, false, true, 4000);
 
-        ResultadoRecomendacao resultado = recomendar(atrasada, questionario, comite, fundamentacao);
+        ResultadoRecomendacao resultado = recomendar(atrasada, questionario, comite, cluster);
 
         assertThat(resultado.sugestoes()).isEmpty();
         assertThat(resultado.parecer()).contains("nenhuma frente teórica");

@@ -93,7 +93,7 @@ class RegrasDominioDevFlowTest {
         assertThatThrownBy(() ->
                         verificador.aplicarAdiantamento(dados.projeto.getId(), atrasado.getId(), emAndamento.getId()))
                 .isInstanceOf(ConflitoException.class)
-                .hasMessageContaining("em andamento");
+                .hasMessageContaining("já está em execução");
         assertThatThrownBy(
                         () -> verificador.aplicarAdiantamento(dados.projeto.getId(), atrasado.getId(), pronto.getId()))
                 .isInstanceOf(ConflitoException.class)

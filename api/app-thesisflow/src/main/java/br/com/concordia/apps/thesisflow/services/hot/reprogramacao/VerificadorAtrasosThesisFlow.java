@@ -61,9 +61,5 @@ public class VerificadorAtrasosThesisFlow
                     "%s depende de coleta empírica, comitê ou cluster: adiantá-la não compensa o atraso de %s."
                             .formatted(escolhida.getCodigo(), atrasada.getCodigo()));
         }
-        if (escolhida.quantidadeExecutadaAtual().signum() > 0) {
-            throw new ConflitoException("%s já tem texto escrito: adiantar serve para frentes que ainda não começaram."
-                    .formatted(escolhida.getCodigo()));
-        }
     }
 }

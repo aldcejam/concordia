@@ -3,7 +3,6 @@ package br.com.concordia.apps.concordia.services.hot.medicao;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.medicao.GerenciadorMedicoes;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
-import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.port.IObraRepository;
@@ -36,11 +35,6 @@ public class GerenciadorMedicoesObra extends GerenciadorMedicoes<ProjetoObra, At
             TransactionOperations tx) {
         super(regraProgresso, etapas, tx);
         this.obraRepository = obraRepository;
-    }
-
-    @Override
-    protected boolean iniciaExecucao(AtividadeObra etapa, MedicaoInput input, BigDecimal percentual) {
-        return percentual.signum() > 0 || input.quantidadeExecutada().signum() > 0;
     }
 
     @Override

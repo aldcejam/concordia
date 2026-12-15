@@ -65,11 +65,6 @@ public class GerenciadorMedicoesThesisFlow extends GerenciadorMedicoes<ProjetoTh
     }
 
     @Override
-    protected boolean iniciaExecucao(AtividadeThesisFlow secao, MedicaoInput input, BigDecimal percentual) {
-        return input.quantidadeExecutada().signum() > 0;
-    }
-
-    @Override
     protected String mensagemBloqueio(AtividadeThesisFlow secao, List<String> predecessorasPendentes) {
         return "Seção bloqueada: aguarda %s. Conclua as predecessoras antes de apontar avanço em %s."
                 .formatted(String.join(", ", predecessorasPendentes), secao.getCodigo());

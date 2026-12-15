@@ -108,9 +108,7 @@ public class AtividadeThesisFlow extends Atividade {
     }
 
     public BigDecimal quantidadeExecutadaAtual() {
-        return getMedicoes().isEmpty()
-                ? BigDecimal.ZERO
-                : getMedicoes().get(getMedicoes().size() - 1).getQuantidadeExecutada();
+        return obterQuantidadeAtual();
     }
 
     public void registrarPaginasValidadas(@NonNull BigDecimal paginas) {

@@ -1,7 +1,6 @@
 package br.com.concordia.apps.concordia.services.hot.reprogramacao;
 
 import br.com.chronos.entities.hierarquia.Atividade;
-import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.IRegraRecomendacaoAdiantamento;
 import br.com.chronos.services.hot.reprogramacao.VerificadorAtrasosERecomendacao;
@@ -62,18 +61,6 @@ public class VerificadorAtrasosObra
                     .orElse(null);
         }
         return new ContextoAtraso(input.etapaId(), input.motivo(), dias);
-    }
-
-    @Override
-    protected void validarAdiantamento(AtividadeObra atrasada, AtividadeObra escolhida) {
-        BigDecimal executado = escolhida.obterPercentualAtual();
-        if (executado.signum() > 0) {
-            throw new ConflitoException(
-                    "%s já está em execução (%s%%). Adiantar serve para etapas que ainda não começaram."
-                            .formatted(
-                                    escolhida.getCodigo(),
-                                    executado.stripTrailingZeros().toPlainString()));
-        }
     }
 
     private static Integer estimarDiasDeAtraso(Atividade etapa, OffsetDateTime agora) {

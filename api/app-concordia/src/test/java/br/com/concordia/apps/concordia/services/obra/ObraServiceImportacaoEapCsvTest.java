@@ -19,6 +19,8 @@ import br.com.concordia.apps.concordia.services.hot.importacao.dtos.NoEapResumo;
 import br.com.concordia.apps.concordia.services.hot.importacao.dtos.ResumoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.ArquivoImportacao;
 import br.com.concordia.apps.concordia.services.obra.dtos.DadosObraImportacao;
+import br.com.concordia.apps.concordia.services.obra.dtos.EtapaInput;
+import br.com.concordia.apps.concordia.services.obra.dtos.ObraInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.ResultadoImportacao;
 import java.io.ByteArrayInputStream;
 import java.math.BigDecimal;
@@ -39,14 +41,12 @@ class ObraServiceImportacaoEapCsvTest {
     private List<LinhaImportacao> lidas = List.of();
 
     private final ObraRepositoryFake obras = new ObraRepositoryFake();
+    private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma =
+            new GerenciadorCronograma<>(null, obras, null);
 
     private final ObraService service = new ObraService(
-            obras,
-            null,
-            null,
-            null,
-            null,
-            new GerenciadorCronograma<>(null, obras, null),
+            new CronogramaObraService(obras, null, null, null, null, cronograma),
+            cronograma,
             null,
             null,
             new LeitorArquivoImportacao(List.of(new ParserFake(List.of(".csv"), conteudo -> new EapCsv(lidas)))));

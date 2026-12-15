@@ -107,8 +107,6 @@ public class AtividadeDevFlow extends Atividade {
     }
 
     public BigDecimal horasConsumidas() {
-        return getMedicoes().isEmpty()
-                ? BigDecimal.ZERO
-                : getMedicoes().get(getMedicoes().size() - 1).getQuantidadeExecutada();
+        return obterQuantidadeAtual();
     }
 }

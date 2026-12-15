@@ -44,7 +44,8 @@ class ObraServiceDependenciasTest {
     private AtividadeObra alvenaria;
     private AtividadeObra drenagem;
     private final List<Dependencia> dependencias = new ArrayList<>();
-    private ObraService service;
+    private CronogramaObraService cronogramaService;
+    private ObraService obraService;
 
     @BeforeEach
     void setUp() {
@@ -66,16 +67,14 @@ class ObraServiceDependenciasTest {
         GerenciadorMedicoesObra gerenciadorMedicoes = new GerenciadorMedicoesObra(
                 regraProgresso, new GerenciadorDependencias(dependenciaRepository), obraRepository);
 
-        service = new ObraService(
+        cronogramaService = new CronogramaObraService(
                 obraRepository,
                 empresaRepository,
                 Mockito.mock(IObraMapper.class),
                 dependenciaRepository,
                 regraProgresso,
-                cronograma,
-                gerenciadorMedicoes,
-                null,
-                null);
+                cronograma);
+        obraService = new ObraService(cronogramaService, cronograma, gerenciadorMedicoes, null, null);
     }
 
     private AtividadeObra etapa(String codigo, String nome, double posicao) {
@@ -88,12 +87,12 @@ class ObraServiceDependenciasTest {
     }
 
     private DependenciaOutput vincular(AtividadeObra predecessora, AtividadeObra sucessora, TipoDependencia tipo) {
-        return service.criarDependencia(
+        return cronogramaService.criarDependencia(
                 ID_OBRA, new DependenciaInput(predecessora.getId(), sucessora.getId(), tipo, null, null));
     }
 
     private EtapaOutput etapaListada(AtividadeObra etapa) {
-        return service.listarEtapas(ID_OBRA).stream()
+        return cronogramaService.listarEtapas(ID_OBRA).stream()
                 .filter(output -> output.id().equals(etapa.getId()))
                 .findFirst()
                 .orElseThrow();
@@ -108,7 +107,7 @@ class ObraServiceDependenciasTest {
         assertThat(criada.obrigatoria()).isTrue();
         assertThat(criada.satisfeita()).isFalse();
         assertThat(criada.predecessora().codigoEap()).isEqualTo("2.1");
-        assertThat(service.listarDependencias(ID_OBRA)).hasSize(1);
+        assertThat(cronogramaService.listarDependencias(ID_OBRA)).hasSize(1);
     }
 
     @Test
@@ -137,7 +136,8 @@ class ObraServiceDependenciasTest {
     void recusaEtapaDeOutraObra() {
         DependenciaInput input = new DependenciaInput(fundacao.getId(), UUID.randomUUID(), TipoDependencia.FI, 0, true);
 
-        assertThatThrownBy(() -> service.criarDependencia(ID_OBRA, input)).isInstanceOf(EntityNotFoundException.class);
+        assertThatThrownBy(() -> cronogramaService.criarDependencia(ID_OBRA, input))
+                .isInstanceOf(EntityNotFoundException.class);
     }
 
     @Test
@@ -145,21 +145,22 @@ class ObraServiceDependenciasTest {
         DependenciaInput input =
                 new DependenciaInput(fundacao.getId(), estrutura.getId(), TipoDependencia.FI, 400, true);
 
-        assertThatThrownBy(() -> service.criarDependencia(ID_OBRA, input)).isInstanceOf(IllegalArgumentException.class);
+        assertThatThrownBy(() -> cronogramaService.criarDependencia(ID_OBRA, input))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
     void atualizaERemoveVinculo() {
         DependenciaOutput criada = vincular(fundacao, estrutura, TipoDependencia.FI);
 
-        DependenciaOutput atualizada = service.atualizarDependencia(
+        DependenciaOutput atualizada = cronogramaService.atualizarDependencia(
                 ID_OBRA, criada.id(), new DependenciaInput(null, null, TipoDependencia.II, -2, false));
         assertThat(atualizada.tipo()).isEqualTo(TipoDependencia.II);
         assertThat(atualizada.desfasamentoDias()).isEqualTo(-2);
         assertThat(atualizada.obrigatoria()).isFalse();
 
-        service.removerDependencia(ID_OBRA, criada.id());
-        assertThat(service.listarDependencias(ID_OBRA)).isEmpty();
+        cronogramaService.removerDependencia(ID_OBRA, criada.id());
+        assertThat(cronogramaService.listarDependencias(ID_OBRA)).isEmpty();
     }
 
     @Test
@@ -191,7 +192,8 @@ class ObraServiceDependenciasTest {
     @Test
     void vinculoNaoObrigatorioNaoBloqueia() {
         DependenciaOutput criada = vincular(fundacao, estrutura, TipoDependencia.FI);
-        service.atualizarDependencia(ID_OBRA, criada.id(), new DependenciaInput(null, null, null, null, false));
+        cronogramaService.atualizarDependencia(
+                ID_OBRA, criada.id(), new DependenciaInput(null, null, null, null, false));
 
         assertThat(etapaListada(estrutura).bloqueada()).isFalse();
     }
@@ -201,7 +203,7 @@ class ObraServiceDependenciasTest {
         vincular(fundacao, estrutura, TipoDependencia.FI);
         MedicaoInput medicao = new MedicaoInput(new BigDecimal("30"), new BigDecimal("0.3"), null, null, null);
 
-        assertThatThrownBy(() -> service.registrarMedicao(ID_OBRA, estrutura.getId(), medicao))
+        assertThatThrownBy(() -> obraService.registrarMedicao(ID_OBRA, estrutura.getId(), medicao))
                 .isInstanceOf(ConflitoException.class)
                 .hasMessageContaining("os serviços 2.1 precisam terminar antes");
     }

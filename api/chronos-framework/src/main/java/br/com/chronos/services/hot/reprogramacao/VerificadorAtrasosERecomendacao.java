@@ -2,6 +2,7 @@ package br.com.chronos.services.hot.reprogramacao;
 
 import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
+import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.dtos.ContextoAtraso;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
@@ -89,12 +90,25 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade adiantada com ID %s não encontrada".formatted(escolhidaId)));
 
-            if (!atrasada.equals(escolhida)) {
-                validarAdiantamento(atrasada, escolhida);
-                double novaPosicao = calcularNovaPosicao(atividades, atrasada, escolhida);
-                escolhida.moverParaLogoApos(atrasada, novaPosicao);
-                salvarProjeto(projeto);
+            if (atrasada.equals(escolhida)) {
+                throw new ConflitoException(
+                        "%s é a própria atividade atrasada e não pode ser adiantada.".formatted(rotulo(escolhida)));
             }
+            if (escolhida.estaIniciada()) {
+                throw new ConflitoException(
+                        "%s já está em execução: adiantar serve para atividades que ainda não começaram."
+                                .formatted(rotulo(escolhida)));
+            }
+            List<A> candidatas = dependencias.buscarCandidatasIndependentes(atrasada);
+            if (candidatas.stream().noneMatch(c -> escolhida.getId().equals(c.getId()))) {
+                throw new ConflitoException(
+                        "%s não pode ser adiantada para compensar %s: depende da atividade atrasada ou possui predecessoras obrigatórias pendentes."
+                                .formatted(rotulo(escolhida), rotulo(atrasada)));
+            }
+            validarAdiantamento(atrasada, escolhida);
+            double novaPosicao = calcularNovaPosicao(atividades, atrasada, escolhida);
+            escolhida.moverParaLogoApos(atrasada, novaPosicao);
+            salvarProjeto(projeto);
         });
     }
 
@@ -123,11 +137,17 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
         return (posAtrasada + proximaPosicao) / 2.0;
     }
 
+    private static String rotulo(Atividade atividade) {
+        return atividade.getCodigo() == null || atividade.getCodigo().isBlank()
+                ? atividade.getNome()
+                : atividade.getCodigo();
+    }
+
     protected abstract P carregarProjeto(UUID id);
 
     protected abstract void salvarProjeto(P projeto);
 
     protected abstract ContextoAtraso montarContexto(P projeto, I input);
 
-    protected abstract void validarAdiantamento(A atrasada, A escolhida);
+    protected void validarAdiantamento(A atrasada, A escolhida) {}
 }

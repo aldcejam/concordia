@@ -3,9 +3,11 @@ package br.com.concordia.apps.concordia.services.hot;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import br.com.chronos.entities.dependencia.Dependencia;
 import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
+import br.com.chronos.services.frozen.dependencias.TipoDependencia;
 import br.com.chronos.services.hot.medicao.dtos.ComprovanteMedicao;
 import br.com.chronos.services.hot.medicao.dtos.MedicaoInput;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
@@ -33,6 +35,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 class RegrasDominioObraTest {
 
     private ProjetoObra obra;
+    private IDependenciaRepository dependenciaRepository;
     private GerenciadorMedicoesObra medicoes;
     private VerificadorAtrasosObra verificador;
     private final RegraFinanceiraObra regra = new RegraFinanceiraObra();
@@ -43,7 +46,7 @@ class RegrasDominioObraTest {
         ReflectionTestUtils.setField(obra, "id", UUID.randomUUID());
         IObraRepository repository = Mockito.mock(IObraRepository.class);
         Mockito.when(repository.findById(obra.getId())).thenReturn(Optional.of(obra));
-        IDependenciaRepository dependenciaRepository = Mockito.mock(IDependenciaRepository.class);
+        dependenciaRepository = Mockito.mock(IDependenciaRepository.class);
         Mockito.when(dependenciaRepository.findByProjetoId(obra.getId())).thenReturn(List.of());
         GerenciadorDependencias dependencias = new GerenciadorDependencias(dependenciaRepository);
         medicoes = new GerenciadorMedicoesObra(regra, dependencias, repository);
@@ -161,5 +164,26 @@ class RegrasDominioObraTest {
                 .hasMessageContaining("já está em execução");
         verificador.aplicarAdiantamento(obra.getId(), fundacao.getId(), muro.getId());
         assertThat(muro.getPosicao()).isBetween(1000.0, 2000.0);
+    }
+
+    @Test
+    void naoAdiantaEtapaDependenteDaAtrasadaOuComPredecessoraPendente() {
+        AtividadeObra fundacao = etapa("1.1", new BigDecimal("100"), 1000);
+        AtividadeObra estrutura = etapa("1.2", new BigDecimal("100"), 2000);
+        AtividadeObra cobertura = etapa("1.3", new BigDecimal("100"), 3000);
+        AtividadeObra muro = etapa("1.4", new BigDecimal("100"), 4000);
+        AtividadeObra pinturaMuro = etapa("1.5", new BigDecimal("100"), 5000);
+        Mockito.when(dependenciaRepository.findByProjetoId(obra.getId()))
+                .thenReturn(List.of(
+                        new Dependencia(obra, fundacao, estrutura, TipoDependencia.FI, 0, true),
+                        new Dependencia(obra, estrutura, cobertura, TipoDependencia.FI, 0, true),
+                        new Dependencia(obra, muro, pinturaMuro, TipoDependencia.FI, 0, true)));
+
+        assertThatThrownBy(() -> verificador.aplicarAdiantamento(obra.getId(), fundacao.getId(), estrutura.getId()))
+                .isInstanceOf(ConflitoException.class);
+        assertThatThrownBy(() -> verificador.aplicarAdiantamento(obra.getId(), fundacao.getId(), cobertura.getId()))
+                .isInstanceOf(ConflitoException.class);
+        assertThatThrownBy(() -> verificador.aplicarAdiantamento(obra.getId(), fundacao.getId(), pinturaMuro.getId()))
+                .isInstanceOf(ConflitoException.class);
     }
 }

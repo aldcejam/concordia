@@ -24,7 +24,6 @@ public class RecomendacaoFrenteTeorica implements IRegraRecomendacaoAdiantamento
         String gatilho = descreverGatilho(atrasada);
         List<SugestaoAdiantamento> sugestoes = livres.stream()
                 .filter(AtividadeThesisFlow::isSecaoTeoricaIndependente)
-                .filter(secao -> secao.quantidadeExecutadaAtual().signum() == 0)
                 .sorted(Comparator.comparingInt(RecomendacaoFrenteTeorica::faixa)
                         .thenComparing(Comparator.comparing(AtividadeThesisFlow::getPesoEstimado)
                                 .reversed())
