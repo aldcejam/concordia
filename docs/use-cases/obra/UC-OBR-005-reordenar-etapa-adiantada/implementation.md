@@ -6,20 +6,18 @@
 | --- | --- | --- | --- |
 | Entrada UI (Página e Modal) | `web/src/pages/TimelinePage.tsx`, `web/src/components/molecules/SugestaoAtrasoModal/SugestaoAtrasoModal.tsx` | `TimelinePage.handleEscolherEtapa()`, `SugestaoAtrasoModal` | Dispara a mutação de reordenação, registra o vínculo de adiantamento no estado da página, fecha o modal e recarrega a query de etapas |
 | Cliente HTTP Gerado | `web/src/api/generated/obras/obras.ts` | `reordenarEtapa()`, `useReordenarEtapa()` | Envia `POST /api/obras/{id}/reordenar-etapa` |
-| Entrada REST (Controller) | `api/src/main/java/br/com/concordia/obra/infra/obra/ObraController.java` | `ObraController.reordenarEtapa()` | Recebe `POST /api/obras/{id}/reordenar-etapa` com `@Valid ReordenarEtapaRequest` e retorna `List<EtapaResponse>` |
-| DTO REST | `api/src/main/java/br/com/concordia/obra/infra/controllers/obra/http/ReordenarEtapaRequest.java` | `ReordenarEtapaRequest` | Record com `@NotNull UUID etapaAtrasadaId` e `@NotNull UUID etapaAdiantadaId` |
-| Aplicação / Domínio | `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/entities/ItemEap.java` | `ObraService.reordenarEtapaLogoApos()`, `ItemEap.moverParaLogoApos()` | Calcula a nova posição fracionária `(posAtrasado + proximaPosicao) / 2.0`, realinha `pai` e `macroetapa` em `ItemEap` e salva a obra |
+| Entrada REST (Controller) | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java` | `ObraController.reordenarEtapa()` | Recebe `POST /api/obras/{id}/reordenar-etapa` com `@Valid ReordenarEtapaRequest` e retorna `List<EtapaResponse>` |
+| DTO REST | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/dtos/ReordenarEtapaRequest.java` | `ReordenarEtapaRequest` | Record com `@NotNull UUID etapaAtrasadaId` e `@NotNull UUID etapaAdiantadaId` |
+| Aplicação / Template Method | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java`, `api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java`, `api/chronos-framework/src/main/java/br/com/chronos/entities/hierarquia/Cronograma.java` | `ObraService.reordenarEtapa()`, `VerificadorAtrasosERecomendacao.aplicarAdiantamento()`, `Cronograma.moverParaLogoApos()` | Valida no núcleo que a etapa escolhida não é a própria atrasada, não está iniciada (`estaIniciada()`) e é candidata independente no DAG; calcula `(posAtrasada + proximaPosicao) / 2.0`, realinha `pai`/`macroetapa`, salva via `IRepositorioProjeto` e retorna `CronogramaObraService.listarEtapas(obraId)` |
 
 ## 2. Percurso Técnico, Transações e Eventos
 
 1. **Entrada e Contrato:**
    - `POST /api/obras/{id}/reordenar-etapa` recebe `ReordenarEtapaRequest` (`etapaAtrasadaId`, `etapaAdiantadaId`) e retorna `200 OK` com `List<EtapaResponse>` já ordenada pela nova posição.
 2. **Controle Transacional e Persistência:**
-   - `ObraService.reordenarEtapaLogoApos()` executa sob `@Transactional`.
-   - Filtra `obra.getEap()` mantendo os itens que possuem `EtapaObra`, ordenados por `ItemEap::getPosicao`.
-   - Localiza `itemAtrasado` e `itemAdiantado` aceitando tanto o UUID de `EtapaObra` quanto o UUID de `ItemEap`.
-   - Calcula `novaPosicao = (posAtrasado + proximaPosicao) / 2.0` e invoca `itemAdiantado.moverParaLogoApos(itemAtrasado, novaPosicao)`, que atualiza `posicao`, `pai` e `macroetapa` do item adiantado.
-   - Persiste via `obraRepository.save(obra)` e retorna `listarEtapas(obraId)`.
+   - `ObraService.reordenarEtapa()` executa sob `@Transactional` e delega a `VerificadorAtrasosObra.aplicarAdiantamento(obraId, etapaAtrasadaId, etapaAdiantadaId)` (método `final` herdado de `VerificadorAtrasosERecomendacao`).
+   - O template carrega a obra via `IRepositorioProjeto`, localiza `atrasada` e `escolhida`, recusa com `ConflitoException` (HTTP `409`) se a escolhida for a própria atrasada, já estiver iniciada (`estaIniciada()`) ou não constar em `GerenciadorDependencias.buscarCandidatasIndependentes(atrasada)`, executa o hook `validarAdiantamento(atrasada, escolhida)`, calcula `novaPosicao = (posAtrasada + proximaPosicao) / 2.0`, invoca `escolhida.moverParaLogoApos(atrasada, novaPosicao)` e salva via `IRepositorioProjeto`.
+   - Ao final, `ObraService.reordenarEtapa()` retorna `CronogramaObraService.listarEtapas(obraId)`.
 
 ## 3. Guardrails e Restrições Técnicas (O que NÃO fazer)
 
@@ -51,6 +49,7 @@ sequenceDiagram
 
 | Cenário / Regra | Tipo de Teste | Arquivo de Teste | Nome do Teste / Método |
 | --- | --- | --- | --- |
-| `UC-OBR-005-C01`, `RN-OBR-005` | Unitário (Backend) | `api/src/test/java/br/com/concordia/obra/domain/obra/ObraServiceReordenacaoTest.java` | `deveReordenarEtapaParaFicarLogoAposEtapaAtrasada` |
+| `UC-OBR-005-C01`, `RN-OBR-005` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceReordenacaoTest.java` | `deveReordenarEtapaParaFicarLogoAposEtapaAtrasada` |
+| `UC-OBR-005-C04`, `RN-OBR-003`, `RN-OBR-005` | Unitário (Backend) | `api/chronos-framework/src/test/java/br/com/chronos/ChronosFrameworkTest.java`, `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/hot/RegrasDominioObraTest.java` | `adiantamentoExigeCandidataIndependenteENaoIniciada`, `naoAdiantaEtapaDependenteDaAtrasadaOuComPredecessoraPendente` |
 | `UC-OBR-005-C01`, `RN-OBR-005` | Componente (Frontend) | `web/src/tests/SugestaoAtrasoModal.component.test.tsx` | `ao clicar em "Adiantar esta Etapa" em uma sugestão aciona o callback onEscolherEtapa` |
 | `UC-OBR-005-C01`, `RN-OBR-005` | E2E (Playwright) | `web/tests/e2e/timeline.spec.ts` | `ao escolher etapa sugerida pela IA posiciona logo apos a etapa atrasada` |

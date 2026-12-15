@@ -1,7 +1,7 @@
 package br.com.concordia.apps.thesisflow.services.hot.criacao;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
-import br.com.chronos.services.frozen.criacao.IFabricaCronograma;
+import br.com.chronos.services.hot.criacao.IFabricaCronograma;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AgrupamentoThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.ProjetoThesisFlow;

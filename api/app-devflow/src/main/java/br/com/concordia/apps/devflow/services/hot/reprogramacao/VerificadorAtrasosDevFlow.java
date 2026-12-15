@@ -9,41 +9,23 @@ import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;
 import br.com.concordia.apps.devflow.port.IProjetoSoftwareRepository;
 import br.com.concordia.apps.devflow.services.projeto.dtos.AtrasoSprintInput;
-import jakarta.persistence.EntityNotFoundException;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
 public class VerificadorAtrasosDevFlow
         extends VerificadorAtrasosERecomendacao<ProjetoDevFlow, AtividadeDevFlow, AtrasoSprintInput> {
 
-    private final IProjetoSoftwareRepository repository;
+    public static final int HORAS_POR_DIA = 8;
 
     public VerificadorAtrasosDevFlow(
             IRegraRecomendacaoAdiantamento<AtividadeDevFlow> regraRecomendacao,
             GerenciadorDependencias etapas,
             IProjetoSoftwareRepository repository,
             TransactionOperations tx) {
-        super(regraRecomendacao, etapas, tx);
-        this.repository = repository;
+        super(regraRecomendacao, etapas, repository, tx);
     }
-
-    @Override
-    protected ProjetoDevFlow carregarProjeto(UUID id) {
-        return repository
-                .findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Projeto de software com ID %s não foi encontrado".formatted(id)));
-    }
-
-    @Override
-    protected void salvarProjeto(ProjetoDevFlow projeto) {
-        repository.save(projeto);
-    }
-
-    public static final int HORAS_POR_DIA = 8;
 
     @Override
     protected ContextoAtraso montarContexto(ProjetoDevFlow projeto, AtrasoSprintInput input) {

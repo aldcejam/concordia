@@ -3,7 +3,6 @@ package br.com.concordia.apps.concordia.services.obra;
 import br.com.chronos.entities.Medicao;
 import br.com.chronos.entities.dependencia.Dependencia;
 import br.com.chronos.entities.hierarquia.Atividade;
-import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.services.frozen.criacao.GerenciadorCronograma;
 import br.com.chronos.services.frozen.dependencias.RegraLiberacao;
 import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
@@ -11,7 +10,6 @@ import br.com.concordia.apps.concordia.entities.empresa.Empresa;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.ProjetoObra;
 import br.com.concordia.apps.concordia.port.IEmpresaRepository;
-import br.com.concordia.apps.concordia.port.IObraRepository;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaInput;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaOutput;
 import br.com.concordia.apps.concordia.services.obra.dtos.DependenciaOutput.EtapaResumo;
@@ -39,24 +37,18 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CronogramaObraService {
 
-    private final IObraRepository obraRepository;
     private final IEmpresaRepository empresaRepository;
     private final IObraMapper mapper;
-    private final IDependenciaRepository dependenciaRepository;
     private final IRegraCalculoProgresso<AtividadeObra> regraProgresso;
     private final GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma;
 
     public CronogramaObraService(
-            IObraRepository obraRepository,
             IEmpresaRepository empresaRepository,
             IObraMapper mapper,
-            IDependenciaRepository dependenciaRepository,
             IRegraCalculoProgresso<AtividadeObra> regraProgresso,
             GerenciadorCronograma<ProjetoObra, AtividadeObra, ObraInput, EtapaInput> cronograma) {
-        this.obraRepository = obraRepository;
         this.empresaRepository = empresaRepository;
         this.mapper = mapper;
-        this.dependenciaRepository = dependenciaRepository;
         this.regraProgresso = regraProgresso;
         this.cronograma = cronograma;
     }
@@ -67,8 +59,7 @@ public class CronogramaObraService {
     }
 
     public List<ObraOutput> listar() {
-        List<ProjetoObra> obras = obraRepository.findAll();
-        return mapper.toOutputDto(obras);
+        return mapper.toOutputDto(cronograma.listarProjetos());
     }
 
     public ObraOutput buscarPorId(UUID id) {
@@ -95,10 +86,7 @@ public class CronogramaObraService {
 
     @Transactional
     public void deletar(UUID id) {
-        if (!obraRepository.existsById(id)) {
-            throw new EntityNotFoundException("Obra com ID %s não foi encontrada".formatted(id));
-        }
-        obraRepository.deleteById(id);
+        cronograma.removerProjeto(id);
     }
 
     @Transactional
@@ -194,9 +182,7 @@ public class CronogramaObraService {
     }
 
     private @NonNull ProjetoObra obterObra(UUID id) {
-        return obraRepository
-                .findById(id)
-                .orElseThrow(() -> new EntityNotFoundException("Obra com ID %s não foi encontrada".formatted(id)));
+        return cronograma.buscarProjeto(id);
     }
 
     private record ContextoEtapas(
@@ -239,7 +225,7 @@ public class CronogramaObraService {
     private ContextoEtapas contexto(ProjetoObra obra) {
         List<AtividadeObra> itens = obra.getItensSinapi();
         List<Dependencia> dependencias =
-                obra.getId() == null ? List.<Dependencia>of() : dependenciaRepository.findByProjetoId(obra.getId());
+                obra.getId() == null ? List.<Dependencia>of() : cronograma.listarDependencias(obra.getId());
         return new ContextoEtapas(
                 obra,
                 itens.stream().collect(Collectors.toMap(AtividadeObra::getId, Function.identity(), (a, b) -> a)),

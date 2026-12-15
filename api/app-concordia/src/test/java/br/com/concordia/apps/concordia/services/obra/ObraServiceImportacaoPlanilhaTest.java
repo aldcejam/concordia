@@ -47,7 +47,7 @@ class ObraServiceImportacaoPlanilhaTest {
             new GerenciadorCronograma<>(null, obras, null);
 
     private final ObraService service = new ObraService(
-            new CronogramaObraService(obras, new EmpresaRepositoryFake(), null, null, null, cronograma),
+            new CronogramaObraService(new EmpresaRepositoryFake(), null, null, cronograma),
             cronograma,
             null,
             null,

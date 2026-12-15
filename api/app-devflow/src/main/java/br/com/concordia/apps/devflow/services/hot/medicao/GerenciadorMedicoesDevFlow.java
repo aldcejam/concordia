@@ -17,21 +17,16 @@ import org.springframework.transaction.support.TransactionOperations;
 
 public class GerenciadorMedicoesDevFlow extends GerenciadorMedicoes<ProjetoDevFlow, AtividadeDevFlow> {
 
-    private final IProjetoSoftwareRepository repository;
-    private final TransactionOperations tx;
-
     public GerenciadorMedicoesDevFlow(
             IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso,
             GerenciadorDependencias etapas,
             IProjetoSoftwareRepository repository,
             TransactionOperations tx) {
-        super(regraProgresso, etapas, tx);
-        this.repository = repository;
-        this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
+        super(regraProgresso, etapas, repository, tx);
     }
 
     public ComprovanteMedicao marcarCriterios(UUID projetoId, UUID itemId, boolean atendidos) {
-        return tx.execute(status -> {
+        return executarEmTransacao(() -> {
             AtividadeDevFlow item = localizarItem(carregarProjeto(projetoId), itemId);
             boolean anterior = item.isCriteriosAtendidos();
             item.marcarCriterios(atendidos);
@@ -75,18 +70,5 @@ public class GerenciadorMedicoesDevFlow extends GerenciadorMedicoes<ProjetoDevFl
                 .findFirst()
                 .orElseThrow(() ->
                         new EntityNotFoundException("Item com ID %s não foi encontrado no projeto".formatted(itemId)));
-    }
-
-    @Override
-    protected ProjetoDevFlow carregarProjeto(UUID id) {
-        return repository
-                .findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Projeto de software com ID %s não foi encontrado".formatted(id)));
-    }
-
-    @Override
-    protected void salvarProjeto(ProjetoDevFlow projeto) {
-        repository.save(projeto);
     }
 }

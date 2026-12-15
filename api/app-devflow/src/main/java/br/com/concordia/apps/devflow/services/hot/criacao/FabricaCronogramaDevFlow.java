@@ -1,7 +1,7 @@
 package br.com.concordia.apps.devflow.services.hot.criacao;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
-import br.com.chronos.services.frozen.criacao.IFabricaCronograma;
+import br.com.chronos.services.hot.criacao.IFabricaCronograma;
 import br.com.concordia.apps.devflow.entities.hierarquia.AgrupamentoDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;

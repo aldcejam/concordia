@@ -23,22 +23,17 @@ public class GerenciadorMedicoesThesisFlow extends GerenciadorMedicoes<ProjetoTh
 
     private static final BigDecimal CEM = BigDecimal.valueOf(100);
 
-    private final IProjetoPesquisaRepository repository;
-    private final TransactionOperations tx;
-
     public GerenciadorMedicoesThesisFlow(
             IRegraCalculoProgresso<AtividadeThesisFlow> regraProgresso,
             GerenciadorDependencias dependencias,
             IProjetoPesquisaRepository repository,
             TransactionOperations tx) {
-        super(regraProgresso, dependencias, tx);
-        this.repository = repository;
-        this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
+        super(regraProgresso, dependencias, repository, tx);
     }
 
     public ComprovanteMedicao validarPaginas(
             UUID projetoId, UUID secaoId, BigDecimal paginasValidadas, @Nullable String observacao) {
-        return tx.execute(status -> {
+        return executarEmTransacao(() -> {
             AtividadeThesisFlow secao = localizarSecao(carregarProjeto(projetoId), secaoId);
             if (paginasValidadas == null) {
                 throw new IllegalArgumentException("Informe o total de páginas validadas pelo orientador.");
@@ -91,18 +86,5 @@ public class GerenciadorMedicoesThesisFlow extends GerenciadorMedicoes<ProjetoTh
                 .findFirst()
                 .orElseThrow(() -> new EntityNotFoundException(
                         "Seção com ID %s não foi encontrada no projeto".formatted(secaoId)));
-    }
-
-    @Override
-    protected ProjetoThesisFlow carregarProjeto(UUID id) {
-        return repository
-                .findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Projeto de pesquisa com ID %s não foi encontrado".formatted(id)));
-    }
-
-    @Override
-    protected void salvarProjeto(ProjetoThesisFlow projeto) {
-        repository.save(projeto);
     }
 }

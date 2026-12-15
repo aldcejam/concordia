@@ -10,6 +10,7 @@ import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
 import br.com.chronos.port.IRepositorioProjeto;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
+import br.com.chronos.services.hot.criacao.IFabricaCronograma;
 import br.com.chronos.services.hot.importacao.ImportadorCronograma;
 import br.com.chronos.services.hot.importacao.dtos.VinculoImportado;
 import jakarta.annotation.Nullable;
@@ -46,6 +47,21 @@ public class GerenciadorCronograma<P extends Projeto, A extends Atividade, DP, D
     public P criarProjeto(DP dados) {
         P projeto = fabrica.criarProjeto(dados);
         return repositorio.save(projeto);
+    }
+
+    public List<P> listarProjetos() {
+        return repositorio.findAll();
+    }
+
+    public P buscarProjeto(UUID projetoId) {
+        return carregar(projetoId);
+    }
+
+    public void removerProjeto(UUID projetoId) {
+        if (!repositorio.existsById(projetoId)) {
+            throw new EntityNotFoundException("Projeto com ID %s não foi encontrado".formatted(projetoId));
+        }
+        repositorio.deleteById(projetoId);
     }
 
     /**

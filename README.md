@@ -266,8 +266,8 @@ A [página de arquitetura](https://vmi3625988.tail51cab2.ts.net/arquitetura.html
 | **Composite** | `Projeto` → `Agrupamento` → `Atividade`: o progresso desce e o avanço sobe pela árvore. |
 | **Template Method** | `GerenciadorMedicoes`, `VerificadorAtrasosERecomendacao` e `ImportadorCronograma`: o fluxo é `final` e os hooks ficam com a aplicação. Na importação, `importar()` fixa a ordem cabeçalho → árvore → grafo de dependências (`criarProjeto`, `montarArvore` e o hook `montarDependencias`). |
 | **Strategy** | `IRegraCalculoProgresso` e `IRegraRecomendacaoAdiantamento`. |
-| **Factory Method** | `IFabricaCronograma`, usada pelo `GerenciadorCronograma`. |
-| **Ports & Adapters** | Repositórios e o cliente de IA como portas, com os adaptadores em `infra`. |
+| **Abstract Factory** | `IFabricaCronograma` (`services/hot/criacao`), usada pelo `GerenciadorCronograma`. |
+| **Ports & Adapters** | `IRepositorioProjeto`, `IDependenciaRepository` e o cliente de IA como portas, com os adaptadores em `infra`. |
 
 </details>
 
@@ -334,6 +334,7 @@ docker compose -f compose.deploy.yaml up -d --build
 | Casos de uso | [`docs/use-cases`](docs/use-cases/README.md) |
 | Vocabulário do domínio | [`docs/domain/ubiquitous-language.md`](docs/domain/ubiquitous-language.md) |
 | Arquitetura, C4 e ADRs | [`docs/technical/architecture`](docs/technical/architecture/README.md) · [`docs/technical/adr`](docs/technical/adr/README.md) |
+| Guia de instanciação do Chronos | [`docs/technical/architecture/guia-instanciacao-chronos.md`](docs/technical/architecture/guia-instanciacao-chronos.md) |
 | Fonte dos diagramas | [`docs/technical/architecture/diagramas`](docs/technical/architecture/diagramas) |
 | Slides do framework | [`docs/slides_framework.pdf`](docs/slides_framework.pdf) |
 | Convenções para quem contribui | [`AGENTS.md`](AGENTS.md) |

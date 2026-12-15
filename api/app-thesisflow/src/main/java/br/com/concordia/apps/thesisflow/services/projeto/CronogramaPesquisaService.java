@@ -7,7 +7,6 @@ import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AgrupamentoThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.ProjetoThesisFlow;
-import br.com.concordia.apps.thesisflow.port.IProjetoPesquisaRepository;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.BlocoPesquisaInput;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.BlocoPesquisaOutput;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.CapituloPesquisaInput;
@@ -27,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CronogramaPesquisaService {
 
-    private final IProjetoPesquisaRepository repository;
     private final GerenciadorCronograma<
                     ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
             cronograma;
@@ -35,12 +33,10 @@ public class CronogramaPesquisaService {
     private final GerenciadorDependencias etapas;
 
     public CronogramaPesquisaService(
-            IProjetoPesquisaRepository repository,
             GerenciadorCronograma<ProjetoThesisFlow, AtividadeThesisFlow, ProjetoPesquisaInput, CapituloPesquisaInput>
                     cronograma,
             IRegraCalculoProgresso<AtividadeThesisFlow> regraProgresso,
             GerenciadorDependencias etapas) {
-        this.repository = repository;
         this.cronograma = cronograma;
         this.regraProgresso = regraProgresso;
         this.etapas = etapas;
@@ -52,7 +48,7 @@ public class CronogramaPesquisaService {
     }
 
     public List<ProjetoPesquisaOutput> listar() {
-        return repository.findAll().stream().map(this::toOutput).toList();
+        return cronograma.listarProjetos().stream().map(this::toOutput).toList();
     }
 
     public ProjetoPesquisaOutput buscarPorId(UUID id) {
@@ -110,10 +106,7 @@ public class CronogramaPesquisaService {
     }
 
     private ProjetoThesisFlow obter(UUID id) {
-        return repository
-                .findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Projeto de pesquisa com ID %s não foi encontrado".formatted(id)));
+        return cronograma.buscarProjeto(id);
     }
 
     private static AtividadeThesisFlow obterSecao(ProjetoThesisFlow projeto, UUID secaoId) {

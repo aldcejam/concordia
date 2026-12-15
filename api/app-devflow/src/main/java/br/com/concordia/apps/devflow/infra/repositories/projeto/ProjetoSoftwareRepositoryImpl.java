@@ -30,4 +30,14 @@ public class ProjetoSoftwareRepositoryImpl implements IProjetoSoftwareRepository
     public List<ProjetoDevFlow> findAll() {
         return repository.findAll();
     }
+
+    @Override
+    public boolean existsById(UUID id) {
+        return repository.existsById(id);
+    }
+
+    @Override
+    public void deleteById(UUID id) {
+        repository.deleteById(id);
+    }
 }

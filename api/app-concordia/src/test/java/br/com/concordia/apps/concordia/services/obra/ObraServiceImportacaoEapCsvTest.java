@@ -45,7 +45,7 @@ class ObraServiceImportacaoEapCsvTest {
             new GerenciadorCronograma<>(null, obras, null);
 
     private final ObraService service = new ObraService(
-            new CronogramaObraService(obras, null, null, null, null, cronograma),
+            new CronogramaObraService(null, null, null, cronograma),
             cronograma,
             null,
             null,

@@ -14,5 +14,12 @@ public interface IProjetoSoftwareRepository extends IRepositorioProjeto<ProjetoD
     @Override
     Optional<ProjetoDevFlow> findById(UUID id);
 
+    @Override
     List<ProjetoDevFlow> findAll();
+
+    @Override
+    boolean existsById(UUID id);
+
+    @Override
+    void deleteById(UUID id);
 }

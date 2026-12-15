@@ -1,7 +1,7 @@
 package br.com.concordia.apps.concordia.services.hot.criacao;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
-import br.com.chronos.services.frozen.criacao.IFabricaCronograma;
+import br.com.chronos.services.hot.criacao.IFabricaCronograma;
 import br.com.concordia.apps.concordia.entities.empresa.Empresa;
 import br.com.concordia.apps.concordia.entities.hierarquia.AgrupamentoObra;
 import br.com.concordia.apps.concordia.entities.hierarquia.AtividadeObra;

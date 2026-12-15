@@ -6,7 +6,7 @@
 | **Status** | `Aceito` |
 | **Data** | `2026-04-19` |
 | **Decisores** | Equipe de Engenharia Concordia |
-| **Escopo** | Domínio de Obra (`GrafoDependencias`, `RegraLiberacao`, `GerenciadorCronograma`, `ObraService`, `ItemEap`) |
+| **Escopo** | Núcleo `chronos-framework` e Domínio de Obra (`GrafoDependencias`, `RegraLiberacao`, `GerenciadorCronograma`, `CronogramaObraService`, `Atividade` / `AtividadeObra`) |
 | **Substitui** | `N/A` |
 | **Substituído por** | `N/A` |
 
@@ -33,8 +33,8 @@ Em uma obra civil, a ordem de apresentação das etapas na trilha (`ItemEap.posi
 Escolhemos a **Opção 1**:
 
 1. **Validação de DAG em `GrafoDependencias`:** `GrafoDependencias` representa as arestas `predecessora -> sucessora` da obra em memória e executa busca em largura (`detectarCicloAoAdicionar`) a partir de `sucessora` até `predecessora` antes de inserir qualquer nova `Dependencia`, reconstruindo o menor caminho do ciclo (`4.1 → 2.1 → 3.1 → 4.1`) em caso de violação ([RN-OBR-004](../../domain/obra/rules.md#rn-obr-004--integridade-aciclica-e-unicidade-do-grafo-de-dependencias)). A checagem é feita pelo frozen spot `GerenciadorCronograma.cadastrarDependencia()` do ChronosFramework, junto com as recusas de autodependência, vínculo repetido e desfasamento fora de ±365 dias, e vale igualmente para Concordia, DevFlow e ThesisFlow.
-2. **Avaliação Dinâmica de Bloqueio (`RegraLiberacao`):** O status `bloqueada` e a satisfação de cada vínculo são calculados sob demanda em `ObraService.contexto(obra)` usando `RegraLiberacao.satisfeita()`, onde `FI` exige `percentualPredecessora >= 100`, `II` exige `> 0` e `FF` retorna `true` para liberação de início ([RN-OBR-002](../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia)).
-3. **Posicionamento Fracionário e Realinhamento de EAP ([RN-OBR-005](../../domain/obra/rules.md#rn-obr-005--posicionamento-fracionario-na-reordenacao-da-trilha)):** Na importação inicial, os itens recebem posições espaçadas em múltiplos de `1000.0`. Ao mover `itemAdiantado` para logo após `itemAtrasado`, calcula-se `novaPosicao = (posAtrasado + proximaPosicao) / 2.0` e invoca-se `ItemEap.moverParaLogoApos(itemAtrasado, novaPosicao)` para atualizar `posicao`, `pai` e `macroetapa`.
+2. **Avaliação Dinâmica de Bloqueio (`RegraLiberacao`):** O status `bloqueada` e a satisfação de cada vínculo são calculados sob demanda em `CronogramaObraService.contexto(obra)` usando `RegraLiberacao.estaSatisfeita()`, onde `FI` exige `percentualPredecessora >= 100`, `II` exige `> 0` e `FF` retorna `true` para liberação de início ([RN-OBR-002](../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia)).
+3. **Posicionamento Fracionário e Realinhamento de EAP ([RN-OBR-005](../../domain/obra/rules.md#rn-obr-005--posicionamento-fracionario-na-reordenacao-da-trilha)):** Na importação inicial, os itens recebem posições espaçadas em múltiplos de `1000.0`. Ao mover `escolhida` para logo após `atrasada` em `VerificadorAtrasosERecomendacao.aplicarAdiantamento()`, valida-se que a escolhida não é a própria atrasada, não está iniciada (`estaIniciada()`) e pertence às candidatas independentes do DAG; em seguida calcula-se `novaPosicao = (posAtrasada + proximaPosicao) / 2.0` e invoca-se `Atividade.moverParaLogoApos(atrasada, novaPosicao)` para atualizar `posicao`, `pai` e `macroetapa`.
 
 ## Consequências
 
@@ -55,5 +55,6 @@ Escolhemos a **Opção 1**:
   - `api/chronos-framework/src/main/java/br/com/chronos/entities/dependencia/valueobjects/GrafoDependencias.java`
   - `api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/RegraLiberacao.java`
   - `api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java`
-  - `api/src/main/java/br/com/concordia/obra/domain/obra/entities/ItemEap.java`
-  - `api/src/main/resources/db/migration/V3__dependencias_etapa.sql`
+  - `api/chronos-framework/src/main/java/br/com/chronos/entities/hierarquia/Atividade.java`
+  - `api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java`
+  - `api/api-runtime/src/main/resources/db/migration/V3__dependencias_etapa.sql`

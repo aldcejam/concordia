@@ -10,6 +10,7 @@ import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.infra.exceptions.ConflitoException;
 import br.com.chronos.port.IDependenciaRepository;
+import br.com.chronos.port.IRepositorioProjeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.frozen.dependencias.TipoDependencia;
 import br.com.chronos.services.hot.importacao.ImportadorCronograma;
@@ -28,6 +29,7 @@ import java.nio.file.Path;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.regex.Matcher;
@@ -117,17 +119,9 @@ class ChronosFrameworkTest {
         AtomicBoolean salvou = new AtomicBoolean(false);
         GerenciadorMedicoes<Projeto, Atividade> gerenciador =
                 new GerenciadorMedicoes<>(
-                        regraFake, new GerenciadorDependencias(Mockito.mock(IDependenciaRepository.class))) {
-                    @Override
-                    protected Projeto carregarProjeto(UUID id) {
-                        return projeto;
-                    }
-
-                    @Override
-                    protected void salvarProjeto(Projeto p) {
-                        salvou.set(true);
-                    }
-
+                        regraFake,
+                        new GerenciadorDependencias(Mockito.mock(IDependenciaRepository.class)),
+                        repositorioEmMemoria(projeto, salvou)) {
                     @Override
                     protected String mensagemBloqueio(Atividade r, List<String> pendentes) {
                         return "Bloqueada por " + String.join(", ", pendentes);
@@ -247,17 +241,8 @@ class ChronosFrameworkTest {
                 (atr, livres, ctx) -> new ResultadoRecomendacao("ok", List.of());
         AtomicBoolean salvou = new AtomicBoolean(false);
         VerificadorAtrasosERecomendacao<Projeto, Atividade, String> verificador =
-                new VerificadorAtrasosERecomendacao<>(regraRecomendacao, gerenciadorDependencias) {
-                    @Override
-                    protected Projeto carregarProjeto(UUID id) {
-                        return projeto;
-                    }
-
-                    @Override
-                    protected void salvarProjeto(Projeto p) {
-                        salvou.set(true);
-                    }
-
+                new VerificadorAtrasosERecomendacao<>(
+                        regraRecomendacao, gerenciadorDependencias, repositorioEmMemoria(projeto, salvou)) {
                     @Override
                     protected ContextoAtraso montarContexto(Projeto p, String input) {
                         return new ContextoAtraso(atrasada.getId(), input, 3);
@@ -332,6 +317,21 @@ class ChronosFrameworkTest {
                 }
             }
         }
+    }
+
+    private static IRepositorioProjeto<Projeto> repositorioEmMemoria(Projeto projeto, AtomicBoolean salvou) {
+        return new IRepositorioProjeto<>() {
+            @Override
+            public Optional<Projeto> findById(UUID id) {
+                return Optional.of(projeto);
+            }
+
+            @Override
+            public Projeto save(Projeto p) {
+                salvou.set(true);
+                return p;
+            }
+        };
     }
 
     private static Atividade novaAtividadeSimples(Projeto projeto, String codigo, String nome, Double posicao) {

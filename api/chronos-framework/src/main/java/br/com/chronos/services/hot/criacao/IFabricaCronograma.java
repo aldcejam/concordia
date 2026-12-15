@@ -1,4 +1,4 @@
-package br.com.chronos.services.frozen.criacao;
+package br.com.chronos.services.hot.criacao;
 
 import br.com.chronos.entities.hierarquia.Agrupamento;
 import br.com.chronos.entities.hierarquia.Atividade;
@@ -6,7 +6,8 @@ import br.com.chronos.entities.hierarquia.Projeto;
 import jakarta.annotation.Nullable;
 
 /**
- * Factory: ponto flexível para instanciar o projeto, o agrupamento e a atividade concretos da aplicação.
+ * Abstract Factory (Hot Spot): contrato para instanciar o projeto, o agrupamento e a atividade concretos de cada
+ * aplicação sobre o ChronosFramework.
  *
  * @param <DP> dados de entrada para criar o projeto (ex.: ObraInput)
  * @param <DA> dados de entrada para criar a atividade (ex.: EtapaInput)

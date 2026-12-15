@@ -3,6 +3,7 @@ package br.com.chronos.services.hot.reprogramacao;
 import br.com.chronos.entities.hierarquia.Atividade;
 import br.com.chronos.entities.hierarquia.Projeto;
 import br.com.chronos.infra.exceptions.ConflitoException;
+import br.com.chronos.port.IRepositorioProjeto;
 import br.com.chronos.services.frozen.dependencias.GerenciadorDependencias;
 import br.com.chronos.services.hot.reprogramacao.dtos.ContextoAtraso;
 import br.com.chronos.services.hot.reprogramacao.dtos.PlanoReprogramacao;
@@ -16,19 +17,24 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
 
     private final IRegraRecomendacaoAdiantamento<A> regraRecomendacao;
     private final GerenciadorDependencias dependencias;
+    private final IRepositorioProjeto<P> repositorio;
     private final TransactionOperations tx;
 
     protected VerificadorAtrasosERecomendacao(
-            IRegraRecomendacaoAdiantamento<A> regraRecomendacao, GerenciadorDependencias dependencias) {
-        this(regraRecomendacao, dependencias, TransactionOperations.withoutTransaction());
+            IRegraRecomendacaoAdiantamento<A> regraRecomendacao,
+            GerenciadorDependencias dependencias,
+            IRepositorioProjeto<P> repositorio) {
+        this(regraRecomendacao, dependencias, repositorio, TransactionOperations.withoutTransaction());
     }
 
     protected VerificadorAtrasosERecomendacao(
             IRegraRecomendacaoAdiantamento<A> regraRecomendacao,
             GerenciadorDependencias dependencias,
+            IRepositorioProjeto<P> repositorio,
             TransactionOperations tx) {
         this.regraRecomendacao = regraRecomendacao;
         this.dependencias = dependencias;
+        this.repositorio = repositorio;
         this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
     }
 
@@ -143,9 +149,15 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
                 : atividade.getCodigo();
     }
 
-    protected abstract P carregarProjeto(UUID id);
+    protected P carregarProjeto(UUID id) {
+        return repositorio
+                .findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Projeto com ID %s não foi encontrado".formatted(id)));
+    }
 
-    protected abstract void salvarProjeto(P projeto);
+    protected void salvarProjeto(P projeto) {
+        repositorio.save(projeto);
+    }
 
     protected abstract ContextoAtraso montarContexto(P projeto, I input);
 

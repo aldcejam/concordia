@@ -51,7 +51,7 @@ class GerenciadorMedicoesDevFlowTest {
         TransactionOperations tx = TransactionOperations.withoutTransaction();
         gerenciador = new GerenciadorMedicoesDevFlow(regra, gerenciadorDependencias, repository, tx);
         var cronograma = new GerenciadorCronograma<>(new FabricaCronogramaDevFlow(), repository, dependenciaRepository);
-        cronogramaService = new CronogramaSoftwareService(repository, cronograma, regra, gerenciadorDependencias);
+        cronogramaService = new CronogramaSoftwareService(cronograma, regra, gerenciadorDependencias);
         service = new ProjetoSoftwareService(
                 cronogramaService,
                 cronograma,

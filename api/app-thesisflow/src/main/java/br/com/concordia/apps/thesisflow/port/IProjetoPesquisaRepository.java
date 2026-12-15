@@ -14,5 +14,12 @@ public interface IProjetoPesquisaRepository extends IRepositorioProjeto<ProjetoT
     @Override
     Optional<ProjetoThesisFlow> findById(UUID id);
 
+    @Override
     List<ProjetoThesisFlow> findAll();
+
+    @Override
+    boolean existsById(UUID id);
+
+    @Override
+    void deleteById(UUID id);
 }

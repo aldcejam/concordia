@@ -1916,7 +1916,7 @@
       "+criarAtividade(projeto, dados): A",
       "+criarGrupo(...): Agrupamento"
      ],
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/IFabricaCronograma.java:9",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:9",
      "desc": "Hot spot de criação (Factory Method).",
      "razao": "O framework não conhece as classes concretas de cada aplicação.",
      "faz": [
@@ -2905,7 +2905,7 @@
      ],
      "desc": "Ponto de contato da aplicação com o núcleo.",
      "notes": [
-      "Realizada pelo controller de cada aplicação (ObraController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
+      "Realizada pelo controller de cada aplicação (CronogramaObraController, CronogramaSoftwareController, CronogramaPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -3026,7 +3026,7 @@
      "stereotype": "hot spot da aplicação",
      "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+      "Implementado por CronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
      ],
      "members": [
       "criarProjeto(dados)",
@@ -3043,7 +3043,7 @@
       "adicionarAtividade(projetoId, dados, paiId) «@Transactional»"
      ],
      "notes": [
-      "Implementado por ObraService (criar, criarEtapa), ProjetoSoftwareService (criar, criarEpico, criarItem) e ProjetoPesquisaService (criar, criarBloco, criarCapitulo), todos @Transactional, que chamam o GerenciadorCronograma da aplicação."
+      "Implementado por CronogramaObraService (criar, criarEtapa), CronogramaSoftwareService (criar, criarEpico, criarItem) e CronogramaPesquisaService (criar, criarBloco, criarCapitulo), todos @Transactional, que chamam o GerenciadorCronograma da aplicação."
      ]
     },
     {
@@ -3070,7 +3070,7 @@
      "name": "IFabricaCronograma<P,A>",
      "kind": "control",
      "stereotype": "hot spot · factory",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/IFabricaCronograma.java:9",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:9",
      "members": [
       "criarProjeto(dados)",
       "criarAtividade(projeto, dados)"
@@ -3239,7 +3239,7 @@
      "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por ObraController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+      "Implementado por CronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
      ]
     },
     {
@@ -3247,7 +3247,7 @@
      "name": "ServiceDaAplicacao",
      "kind": "control",
      "notes": [
-      "Implementado por ObraService (criar, criarEtapa), ProjetoSoftwareService (criar, criarEpico, criarItem) e ProjetoPesquisaService (criar, criarBloco, criarCapitulo), todos @Transactional, que chamam o GerenciadorCronograma da aplicação."
+      "Implementado por CronogramaObraService (criar, criarEtapa), CronogramaSoftwareService (criar, criarEpico, criarItem) e CronogramaPesquisaService (criar, criarBloco, criarCapitulo), todos @Transactional, que chamam o GerenciadorCronograma da aplicação."
      ]
     },
     {
@@ -3268,7 +3268,7 @@
      "id": "fab",
      "name": "IFabricaCronograma<P,A>",
      "kind": "control",
-     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/IFabricaCronograma.java:9",
+     "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:9",
      "desc": "Hot spot de criação (Factory Method).",
      "razao": "O framework não conhece as classes concretas de cada aplicação.",
      "faz": [
@@ -5571,7 +5571,7 @@
       "receberVinculo()"
      ],
      "notes": [
-      "Realizada pelo controller de cada aplicação (DependenciaEtapaController, ProjetoSoftwareController, ProjetoPesquisaController), que só fala com o service da própria aplicação."
+      "Realizada pelo controller de cada aplicação (CronogramaCronogramaObraController, CronogramaSoftwareController, CronogramaPesquisaController), que só fala com o service da própria aplicação."
      ]
     },
     {
@@ -5668,7 +5668,7 @@
      "stereotype": "hot spot da aplicação",
      "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "notes": [
-      "Implementado por DependenciaEtapaController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+      "Implementado por CronogramaCronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
      ],
      "members": [
       "criarDependencia(projetoId, input)"
@@ -5683,7 +5683,7 @@
       "criarDependencia(projetoId, input) «@Transactional»"
      ],
      "notes": [
-      "Implementado por ObraService.criarDependencia, ProjetoSoftwareService.criarDependencia e ProjetoPesquisaService.criarDependencia (@Transactional): carregam o projeto e as duas atividades e delegam ao GerenciadorCronograma, que aplica os padrões e faz todas as recusas. Nenhuma aplicação valida o vínculo por conta própria."
+      "Implementado por CronogramaObraService.criarDependencia, CronogramaSoftwareService.criarDependencia e CronogramaPesquisaService.criarDependencia (@Transactional): carregam o projeto e as duas atividades e delegam ao GerenciadorCronograma, que aplica os padrões e faz todas as recusas. Nenhuma aplicação valida o vínculo por conta própria."
      ]
     },
     {
@@ -5814,7 +5814,7 @@
      "desc": "Fronteira fornecida por cada aplicação: recebe o pedido do usuário e chama o service da própria aplicação.",
      "razao": "O núcleo não fala com o usuário; cada aplicação expõe a sua API.",
      "notes": [
-      "Implementado por DependenciaEtapaController (obra), ProjetoSoftwareController (devflow) e ProjetoPesquisaController (thesisflow)."
+      "Implementado por CronogramaCronogramaObraController (obra), CronogramaSoftwareController (devflow) e CronogramaPesquisaController (thesisflow)."
      ]
     },
     {
@@ -5822,7 +5822,7 @@
      "name": "ServiceDaAplicacao",
      "kind": "control",
      "notes": [
-      "Implementado por ObraService.criarDependencia, ProjetoSoftwareService.criarDependencia e ProjetoPesquisaService.criarDependencia (@Transactional): carregam o projeto e as duas atividades e delegam ao GerenciadorCronograma, que aplica os padrões e faz todas as recusas. Nenhuma aplicação valida o vínculo por conta própria."
+      "Implementado por CronogramaObraService.criarDependencia, CronogramaSoftwareService.criarDependencia e CronogramaPesquisaService.criarDependencia (@Transactional): carregam o projeto e as duas atividades e delegam ao GerenciadorCronograma, que aplica os padrões e faz todas as recusas. Nenhuma aplicação valida o vínculo por conta própria."
      ]
     },
     {
@@ -6755,7 +6755,7 @@
       "montarVisaoEtapa()"
      ],
      "notes": [
-      "Realizado no código por: ObraController → ObraService"
+      "Realizado no código por: CronogramaObraController → CronogramaObraService"
      ]
     },
     {
@@ -6880,9 +6880,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ObraController",
+     "name": "CronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaObraController.java:45",
      "members": [
       "GET /api/obras",
       "GET /api/obras/{id}/etapas"
@@ -6897,9 +6897,9 @@
     },
     {
      "id": "svc",
-     "name": "ObraService",
+     "name": "CronogramaObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/CronogramaObraService.java:55",
      "members": [
       "listar()",
       "listarEtapas(obraId)"
@@ -7098,9 +7098,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ObraController",
+     "name": "CronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaObraController.java:45",
      "desc": "API REST de obras e etapas.",
      "razao": "Ponto de entrada HTTP do Concordia para obra, etapas, medição e atraso.",
      "faz": [
@@ -7111,9 +7111,9 @@
     },
     {
      "id": "svc",
-     "name": "ObraService",
+     "name": "CronogramaObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/CronogramaObraService.java:55",
      "desc": "Serviço de aplicação de obras e etapas.",
      "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
      "faz": [
@@ -7717,6 +7717,11 @@
      ]
     },
     {
+     "id": "cronSvc",
+     "name": "CronogramaObraService",
+     "kind": "control"
+    },
+    {
      "id": "gm",
      "name": "GerenciadorMedicoesObra",
      "kind": "control",
@@ -7954,7 +7959,7 @@
     },
     {
      "from": "svc",
-     "to": "svc",
+     "to": "cronSvc",
      "text": "buscarEtapaPorId(obraId, etapaId)"
     },
     {
@@ -9084,6 +9089,11 @@
      ]
     },
     {
+     "id": "cronSvc",
+     "name": "CronogramaObraService",
+     "kind": "control"
+    },
+    {
      "id": "ver",
      "name": "VerificadorAtrasosObra",
      "kind": "control",
@@ -9217,7 +9227,7 @@
     },
     {
      "from": "svc",
-     "to": "svc",
+     "to": "cronSvc",
      "text": "listarEtapas(obraId)"
     },
     {
@@ -9271,7 +9281,7 @@
       "removerVinculo()"
      ],
      "notes": [
-      "Realizado no código por: DependenciaEtapaController → ObraService → GerenciadorCronograma (que recusa duplicata e ciclo com GrafoDependencias e limita o desfasamento a ±365 dias)"
+      "Realizado no código por: CronogramaCronogramaObraController → CronogramaObraService → GerenciadorCronograma (que recusa duplicata e ciclo com GrafoDependencias e limita o desfasamento a ±365 dias)"
      ]
     },
     {
@@ -9357,9 +9367,9 @@
     },
     {
      "id": "ctrl",
-     "name": "DependenciaEtapaController",
+     "name": "CronogramaCronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/DependenciaEtapaController.java:28",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaCronogramaObraController.java:28",
      "members": [
       "POST /api/obras/{id}/dependencias",
       "PATCH /api/obras/{id}/dependencias/{dependenciaId}",
@@ -9374,9 +9384,9 @@
     },
     {
      "id": "svc",
-     "name": "ObraService",
+     "name": "CronogramaObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/CronogramaObraService.java:55",
      "desc": "Serviço de aplicação de obras e etapas.",
      "razao": "Orquestra os casos de uso da obra; as dependências ele delega ao GerenciadorCronograma.",
      "faz": [
@@ -9582,9 +9592,9 @@
     },
     {
      "id": "ctrl",
-     "name": "DependenciaEtapaController",
+     "name": "CronogramaCronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/DependenciaEtapaController.java:28",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaCronogramaObraController.java:28",
      "desc": "API REST de dependências entre etapas.",
      "razao": "Vínculos têm ciclo de vida próprio dentro da obra.",
      "faz": [
@@ -9593,9 +9603,9 @@
     },
     {
      "id": "svc",
-     "name": "ObraService",
+     "name": "CronogramaObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/CronogramaObraService.java:55",
      "desc": "Serviço de aplicação de obras e etapas.",
      "razao": "Orquestra os casos de uso da obra; as dependências ele delega ao GerenciadorCronograma.",
      "faz": [
@@ -9974,7 +9984,7 @@
       "atualizarOrcamento()"
      ],
      "notes": [
-      "Realizado no código por: ObraController → ObraService → GerenciadorCronograma + FabricaCronogramaObra"
+      "Realizado no código por: CronogramaObraController → CronogramaObraService → GerenciadorCronograma + FabricaCronogramaObra"
      ]
     },
     {
@@ -10063,9 +10073,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ObraController",
+     "name": "CronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaObraController.java:45",
      "members": [
       "POST /api/obras",
       "PUT/PATCH /api/obras/{id}",
@@ -10083,9 +10093,9 @@
     },
     {
      "id": "svc",
-     "name": "ObraService",
+     "name": "CronogramaObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/CronogramaObraService.java:55",
      "members": [
       "criar(ObraInput)",
       "atualizar(id, input) | atualizarParcial(id, input)",
@@ -10296,9 +10306,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ObraController",
+     "name": "CronogramaObraController",
      "kind": "boundary",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java:45",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/CronogramaObraController.java:45",
      "desc": "API REST de obras e etapas.",
      "razao": "Ponto de entrada HTTP do Concordia para obra, etapas, medição e atraso.",
      "faz": [
@@ -10309,9 +10319,9 @@
     },
     {
      "id": "svc",
-     "name": "ObraService",
+     "name": "CronogramaObraService",
      "kind": "control",
-     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java:55",
+     "source": "api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/CronogramaObraService.java:55",
      "desc": "Serviço de aplicação de obras e etapas.",
      "razao": "Orquestra os casos de uso de obra e monta as visões das etapas.",
      "faz": [
@@ -11592,7 +11602,7 @@
       "criarItem()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → GerenciadorCronograma + FabricaCronogramaDevFlow"
+      "Realizado no código por: CronogramaSoftwareController → CronogramaSoftwareService → GerenciadorCronograma + FabricaCronogramaDevFlow"
      ]
     },
     {
@@ -11685,9 +11695,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoSoftwareController",
+     "name": "CronogramaSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/CronogramaSoftwareController.java:46",
      "members": [
       "POST /api/devflow/projetos",
       "POST /api/devflow/projetos/{id}/epicos",
@@ -11704,9 +11714,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoSoftwareService",
+     "name": "CronogramaSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/CronogramaSoftwareService.java:40",
      "members": [
       "criar(ProjetoSoftwareInput)",
       "criarEpico(projetoId, EpicoInput)",
@@ -11926,9 +11936,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoSoftwareController",
+     "name": "CronogramaSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/CronogramaSoftwareController.java:46",
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
      "faz": [
@@ -11939,9 +11949,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoSoftwareService",
+     "name": "CronogramaSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/CronogramaSoftwareService.java:40",
      "desc": "Serviço de aplicação do DevFlow.",
      "razao": "Orquestra os casos de uso de backlog e monta as visões.",
      "faz": [
@@ -13292,6 +13302,11 @@
      ]
     },
     {
+     "id": "cronSvc",
+     "name": "CronogramaSoftwareService",
+     "kind": "control"
+    },
+    {
      "id": "gm",
      "name": "GerenciadorMedicoesDevFlow",
      "kind": "control",
@@ -13562,7 +13577,7 @@
     },
     {
      "from": "svc",
-     "to": "svc",
+     "to": "cronSvc",
      "text": "buscarItemPorId(projetoId, itemId)"
     },
     {
@@ -13613,7 +13628,7 @@
       "gravarVinculo()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoSoftwareController → ProjetoSoftwareService → GerenciadorCronograma.cadastrarDependencia (que recusa duplicata e ciclo com GrafoDependencias)"
+      "Realizado no código por: CronogramaSoftwareController → CronogramaSoftwareService → GerenciadorCronograma.cadastrarDependencia (que recusa duplicata e ciclo com GrafoDependencias)"
      ]
     },
     {
@@ -13684,9 +13699,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoSoftwareController",
+     "name": "CronogramaSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/CronogramaSoftwareController.java:46",
      "members": [
       "POST /api/devflow/projetos/{id}/dependencias",
       "GET /api/devflow/projetos/{id}/dependencias"
@@ -13701,9 +13716,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoSoftwareService",
+     "name": "CronogramaSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/CronogramaSoftwareService.java:40",
      "members": [
       "criarDependencia(projetoId, DependenciaBacklogInput) «@Transactional»",
       "listarDependencias(projetoId)"
@@ -13857,9 +13872,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoSoftwareController",
+     "name": "CronogramaSoftwareController",
      "kind": "boundary",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/ProjetoSoftwareController.java:46",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/controllers/projeto/CronogramaSoftwareController.java:46",
      "desc": "API REST do DevFlow.",
      "razao": "Ponto de entrada HTTP de projetos, backlog, apontamentos e atraso.",
      "faz": [
@@ -13870,9 +13885,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoSoftwareService",
+     "name": "CronogramaSoftwareService",
      "kind": "control",
-     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/ProjetoSoftwareService.java:40",
+     "source": "api/app-devflow/src/main/java/br/com/concordia/apps/devflow/services/projeto/CronogramaSoftwareService.java:40",
      "desc": "Serviço de aplicação do DevFlow.",
      "razao": "Orquestra os casos de uso de backlog e monta as visões.",
      "faz": [
@@ -14511,6 +14526,11 @@
      ]
     },
     {
+     "id": "cronSvc",
+     "name": "CronogramaSoftwareService",
+     "kind": "control"
+    },
+    {
      "id": "ver",
      "name": "VerificadorAtrasosDevFlow",
      "kind": "control",
@@ -14842,7 +14862,7 @@
     },
     {
      "from": "svc",
-     "to": "svc",
+     "to": "cronSvc",
      "text": "listarItens(projetoId)"
     },
     {
@@ -14896,7 +14916,7 @@
       "listarSecoes()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → GerenciadorCronograma (+ FabricaCronogramaThesisFlow)"
+      "Realizado no código por: CronogramaPesquisaController → CronogramaPesquisaService → GerenciadorCronograma (+ FabricaCronogramaThesisFlow)"
      ]
     },
     {
@@ -14979,9 +14999,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoPesquisaController",
+     "name": "CronogramaPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/CronogramaPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -14998,9 +15018,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoPesquisaService",
+     "name": "CronogramaPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/CronogramaPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -15186,9 +15206,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoPesquisaController",
+     "name": "CronogramaPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/CronogramaPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -15199,9 +15219,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoPesquisaService",
+     "name": "CronogramaPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/CronogramaPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -16582,6 +16602,11 @@
      ]
     },
     {
+     "id": "cronSvc",
+     "name": "CronogramaPesquisaService",
+     "kind": "control"
+    },
+    {
      "id": "gm",
      "name": "GerenciadorMedicoesThesisFlow",
      "kind": "control",
@@ -16829,7 +16854,7 @@
     },
     {
      "from": "svc",
-     "to": "svc",
+     "to": "cronSvc",
      "text": "buscarCapituloPorId(projetoId, secaoId)"
     },
     {
@@ -16881,7 +16906,7 @@
     },
     {
      "from": "svc",
-     "to": "svc",
+     "to": "cronSvc",
      "text": "buscarCapituloPorId(projetoId, secaoId)"
     },
     {
@@ -16932,7 +16957,7 @@
       "gravarVinculo()"
      ],
      "notes": [
-      "Realizado no código por: ProjetoPesquisaController → ProjetoPesquisaService → GerenciadorCronograma.cadastrarDependencia (que recusa duplicata e ciclo com GrafoDependencias)"
+      "Realizado no código por: CronogramaPesquisaController → CronogramaPesquisaService → GerenciadorCronograma.cadastrarDependencia (que recusa duplicata e ciclo com GrafoDependencias)"
      ]
     },
     {
@@ -16995,9 +17020,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoPesquisaController",
+     "name": "CronogramaPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/CronogramaPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -17012,9 +17037,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoPesquisaService",
+     "name": "CronogramaPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/CronogramaPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -17162,9 +17187,9 @@
     },
     {
      "id": "ctrl",
-     "name": "ProjetoPesquisaController",
+     "name": "CronogramaPesquisaController",
      "kind": "boundary",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/ProjetoPesquisaController.java:51",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/controllers/projeto/CronogramaPesquisaController.java:51",
      "desc": "API REST do ThesisFlow.",
      "razao": "Ponto de entrada HTTP de projetos de pesquisa, seções, apontamentos e atraso.",
      "faz": [
@@ -17175,9 +17200,9 @@
     },
     {
      "id": "svc",
-     "name": "ProjetoPesquisaService",
+     "name": "CronogramaPesquisaService",
      "kind": "control",
-     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/ProjetoPesquisaService.java:39",
+     "source": "api/app-thesisflow/src/main/java/br/com/concordia/apps/thesisflow/services/projeto/CronogramaPesquisaService.java:39",
      "desc": "Serviço de aplicação do ThesisFlow.",
      "razao": "Orquestra os casos de uso da pesquisa e monta as visões.",
      "faz": [
@@ -17784,6 +17809,11 @@
      ]
     },
     {
+     "id": "cronSvc",
+     "name": "CronogramaPesquisaService",
+     "kind": "control"
+    },
+    {
      "id": "ver",
      "name": "VerificadorAtrasosThesisFlow",
      "kind": "control",
@@ -18099,7 +18129,7 @@
     },
     {
      "from": "svc",
-     "to": "svc",
+     "to": "cronSvc",
      "text": "listarCapitulos(projetoId)"
     },
     {

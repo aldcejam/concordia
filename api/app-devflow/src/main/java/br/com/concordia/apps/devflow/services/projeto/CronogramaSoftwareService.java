@@ -7,7 +7,6 @@ import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import br.com.concordia.apps.devflow.entities.hierarquia.AgrupamentoDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.AtividadeDevFlow;
 import br.com.concordia.apps.devflow.entities.hierarquia.ProjetoDevFlow;
-import br.com.concordia.apps.devflow.port.IProjetoSoftwareRepository;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogInput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.DependenciaBacklogOutput;
 import br.com.concordia.apps.devflow.services.projeto.dtos.EpicoInput;
@@ -27,18 +26,15 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CronogramaSoftwareService {
 
-    private final IProjetoSoftwareRepository repository;
     private final GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput>
             cronograma;
     private final IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso;
     private final GerenciadorDependencias etapas;
 
     public CronogramaSoftwareService(
-            IProjetoSoftwareRepository repository,
             GerenciadorCronograma<ProjetoDevFlow, AtividadeDevFlow, ProjetoSoftwareInput, UserStoryInput> cronograma,
             IRegraCalculoProgresso<AtividadeDevFlow> regraProgresso,
             GerenciadorDependencias etapas) {
-        this.repository = repository;
         this.cronograma = cronograma;
         this.regraProgresso = regraProgresso;
         this.etapas = etapas;
@@ -50,7 +46,7 @@ public class CronogramaSoftwareService {
     }
 
     public List<ProjetoSoftwareOutput> listar() {
-        return repository.findAll().stream().map(this::toOutput).toList();
+        return cronograma.listarProjetos().stream().map(this::toOutput).toList();
     }
 
     public ProjetoSoftwareOutput buscarPorId(UUID id) {
@@ -107,10 +103,7 @@ public class CronogramaSoftwareService {
     }
 
     private ProjetoDevFlow obter(UUID id) {
-        return repository
-                .findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Projeto de software com ID %s não foi encontrado".formatted(id)));
+        return cronograma.buscarProjeto(id);
     }
 
     private static AtividadeDevFlow obterItem(ProjetoDevFlow projeto, UUID itemId) {

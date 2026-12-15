@@ -18,7 +18,7 @@ Detalhes arquiteturais estão registrados em [`docs/technical/architecture/READM
 | --- | --- | --- |
 | Backend | Java 25, Spring Boot 4.1.1 (WebMVC, Data JPA, Validation, Security, Actuator), Apache POI 5.4.1, MapStruct 1.6.3, SpringDoc OpenAPI 3.1.0 | [`api/`](../api/) |
 | Frontend | React 18.3, TypeScript 5.7, Vite 6.0, Tailwind CSS 3.4, TanStack Query 5.62, React Router 6.28, Lucide React, Orval 8.2, Storybook 10.6 | [`web/`](../web/) |
-| Persistência | PostgreSQL 17 (`postgres:17-alpine`) e scripts SQL de evolução estrutural | [`api/src/main/resources/db/migration/`](../api/src/main/resources/db/migration/) |
+| Persistência | PostgreSQL 17 (`postgres:17-alpine`) e scripts SQL de evolução estrutural | [`api/api-runtime/src/main/resources/db/migration/`](../api/api-runtime/src/main/resources/db/migration/) |
 | Infraestrutura Local | Docker Compose (`postgres`, `api`, `web`) | [`compose.yaml`](../compose.yaml) |
 
 ### Comandos Oficiais do Repositório
@@ -56,7 +56,7 @@ Consulte o arquivo [`AGENTS.md`](../AGENTS.md) na raiz do repositório para as c
 | Encontrar fluxos implementados e documentados | [Catálogo de Casos de Uso](./use-cases/README.md) |
 | Consultar conceitos e termos do negócio | [Vocabulário do Domínio (Ubiquitous Language)](./domain/ubiquitous-language.md) |
 | Consultar regras compartilhadas de domínio | [Regras de Obras (`OBR`)](./domain/obra/rules.md) · [Regras de Empresas (`EMP`)](./domain/empresa/rules.md) |
-| Entender a organização modular, C4 e garantias técnicas | [Arquitetura do Sistema](./technical/architecture/README.md) |
+| Entender a organização modular, C4 e garantias técnicas | [Arquitetura do Sistema](./technical/architecture/README.md) · [Guia de Instanciação do ChronosFramework](./technical/architecture/guia-instanciacao-chronos.md) |
 | Consultar decisões arquiteturais aplicadas | [Índice de ADRs](./technical/adr/README.md) |
 | Consultar contratos de API e integrações | [Contrato REST Concordia API](./technical/api/concordia-rest-api.md) · [Contrato de Integração IA (OpenRouter/OpenAI)](./technical/api/openrouter-ia-integration.md) |
 | Executar procedimentos operacionais e diagnósticos | [Runbook de Ambiente Local e Banco de Dados](./operations/ambiente-local-e-banco-dados.md) · [Runbook de Importação Analítica via CLI](./operations/importacao-orcamento-analitico-cli.md) |

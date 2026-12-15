@@ -35,9 +35,9 @@ Escolhemos a **Opção 1**:
   - `entities` / `valueobjects` / `enums`: Entidades ricas (`Obra`, `ItemEap`, `EtapaObra`, `MedicaoEtapa`, `DependenciaEtapa`, `ItemOrcamento`, `Composicao`, `ItemComposicao`, `Insumo`, `Empresa`).
   - Interfaces de repositório de domínio (`ObraRepository`, `DependenciaEtapaRepository`, `EmpresaRepository`, `ComposicaoRepository`, `InsumoRepository`) desacopladas de `JpaRepository`.
   - `ports`: Interfaces de saída para serviços externos (`IaReprogramacaoClient`) e de leitura de arquivos (`IImportacaoObraParser`, porta única implementada pelos parsers de planilha e de CSV): o `LeitorArquivoImportacao` (contexto do Strategy) escolhe o parser pela extensão, o `ObraService` transforma o conteúdo no importador, e os controllers só repassam o arquivo.
-  - Serviços e algoritmos puros de domínio (`ObraService`, `GerenciadorCronograma`, `GrafoDependencias`, `RegraLiberacao`, `SugestaoAdiantamentoService`).
-- `br.com.concordia.obra.infra.<modulo>`:
-  - Controllers REST (`ObraController`, `DependenciaEtapaController`, `InsumoController`, `ComposicaoController`, `EmpresaController`) e DTOs de entrada/saída.
+  - Serviços estruturais e de execução (`CronogramaObraService`, `ObraService`, `GerenciadorCronograma`, `GrafoDependencias`, `RegraLiberacao`, `VerificadorAtrasosObra`).
+- `controllers/` e `infra/` em cada aplicação:
+  - Controllers REST (`CronogramaObraController`, `ObraController`, `EmpresaController`) e DTOs de entrada/saída.
   - `repositories`: Adaptadores `*RepositoryImpl` delegando às interfaces `SpringData*Repository`.
   - `planilha` / `csv`: Adaptadores de leitura de arquivos (`OrcamentoPlanilhaParser`, `ObraCsvParser`), que implementam as portas de leitura.
   - `ia`: Adaptador de saída HTTP (`OpenAiReprogramacaoClient`) e propriedades (`ConcordiaIaProperties`).

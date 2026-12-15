@@ -68,12 +68,7 @@ class ObraServiceDependenciasTest {
                 regraProgresso, new GerenciadorDependencias(dependenciaRepository), obraRepository);
 
         cronogramaService = new CronogramaObraService(
-                obraRepository,
-                empresaRepository,
-                Mockito.mock(IObraMapper.class),
-                dependenciaRepository,
-                regraProgresso,
-                cronograma);
+                empresaRepository, Mockito.mock(IObraMapper.class), regraProgresso, cronograma);
         obraService = new ObraService(cronogramaService, cronograma, gerenciadorMedicoes, null, null);
     }
 

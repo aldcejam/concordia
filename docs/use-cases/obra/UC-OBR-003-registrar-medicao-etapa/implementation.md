@@ -4,10 +4,10 @@
 
 | Camada / Papel | Caminho do Arquivo | Símbolo Principal | Responsabilidade no Fluxo |
 | --- | --- | --- | --- |
-| Entrada REST (Controller) | `api/src/main/java/br/com/concordia/obra/infra/obra/ObraController.java` | `ObraController.registrarMedicao()` | Recebe `POST /api/obras/{id}/etapas/{etapaId}/medicoes`, valida `@Valid MedicaoRequest` e delega ao serviço |
-| DTO de Entrada | `api/src/main/java/br/com/concordia/obra/infra/controllers/obra/http/MedicaoRequest.java` | `MedicaoRequest` | Valida limites de `percentualExecutado` (`0`..`100`), `quantidadeExecutada` (`>= 0`), tamanhos de `observacao` (1000) e `motivoAtraso` (500) e `diasAtraso` (`>= 0`) |
-| Aplicação / Orquestração | `api/src/main/java/br/com/concordia/obra/domain/obra/ObraService.java` | `ObraService.registrarMedicao()`, `ObraService.ContextoEtapas.predecessorasPendentes()` | Verifica bloqueio por predecessoras (`RN-OBR-002`), comanda o registro na entidade e persiste o agregado `Obra` |
-| Domínio | `api/src/main/java/br/com/concordia/obra/domain/obra/entities/EtapaObra.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/entities/MedicaoEtapa.java`, `api/src/main/java/br/com/concordia/obra/domain/obra/dependencia/RegraLiberacao.java` | `EtapaObra.registrarMedicao()`, `EtapaObra.percentualAtual()`, `MedicaoEtapa`, `RegraLiberacao.satisfeita()` | Cria instância de `MedicaoEtapa` com `OffsetDateTime.now()`, adiciona à coleção ordenada `medicoes` e expõe o percentual corrente |
+| Entrada REST (Controller) | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/ObraController.java` | `ObraController.registrarMedicao()` | Recebe `POST /api/obras/{id}/etapas/{etapaId}/medicoes`, valida `@Valid MedicaoRequest` e delega ao serviço |
+| DTO de Entrada | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/controllers/obra/dtos/MedicaoRequest.java` | `MedicaoRequest` | Valida limites de `percentualExecutado` (`0`..`100`), `quantidadeExecutada` (`>= 0`), tamanhos de `observacao` (1000) e `motivoAtraso` (500) e `diasAtraso` (`>= 0`) |
+| Aplicação / Template Method | `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java`, `api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java`, `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/medicao/GerenciadorMedicoesObra.java` | `ObraService.registrarMedicao()`, `GerenciadorMedicoes.registrarMedicao()` | Executa o template frozen de medição (carrega via `IRepositorioProjeto`, valida e calcula via `RegraFinanceiraObra`, verifica bloqueio por `GerenciadorDependencias`, propaga avanço, salva e detecta atraso) e retorna `CronogramaObraService.buscarEtapaPorId()` |
+| Domínio | `api/chronos-framework/src/main/java/br/com/chronos/entities/hierarquia/Atividade.java`, `api/chronos-framework/src/main/java/br/com/chronos/entities/Medicao.java`, `api/chronos-framework/src/main/java/br/com/chronos/services/frozen/dependencias/RegraLiberacao.java` | `Atividade.registrarMedicao()`, `Atividade.obterPercentualAtual()`, `Atividade.estaIniciada()`, `Medicao`, `RegraLiberacao.estaSatisfeita()` | Cria instância de `Medicao` com `OffsetDateTime.now()`, adiciona à coleção ordenada `medicoes` e expõe o percentual e quantidade correntes |
 | Componente UI (Design System) | `web/src/components/organisms/StageDetailsDrawer/StageDetailsDrawer.tsx` | `StageDetailsDrawer` | Gaveta lateral para ajuste de percentual via slider/botões rápidos e reporte de impedimento com callbacks `onSaveMeasurement` e `onReportImpediment` |
 | Cliente HTTP Gerado | `web/src/api/generated/obras/obras.ts` | `registrarMedicao()`, `useRegistrarMedicao()` | Funções e hooks gerados pelo Orval para `POST /api/obras/{id}/etapas/{etapaId}/medicoes` |
 
@@ -17,11 +17,10 @@
    - `POST /api/obras/{id}/etapas/{etapaId}/medicoes` recebe um JSON correspondente a `MedicaoRequest`.
    - Bean Validation garante `@NotNull`, `@DecimalMin("0")`, `@DecimalMax("100")` para `percentualExecutado` e `@NotNull`, `@DecimalMin("0")` para `quantidadeExecutada`.
 2. **Controle Transacional e Persistência:**
-   - `ObraService.registrarMedicao()` executa dentro de `@Transactional`.
-   - Carrega a `Obra` e localiza a `EtapaObra` em `obra.getEtapas()`.
-   - Se `request.percentualExecutado().signum() > 0`, calcula `contexto(obra).predecessorasPendentes(etapaId)`. Havendo qualquer predecessora obrigatória não satisfeita, lança `ConflitoException` antes de tocar na entidade.
-   - Chama `etapa.registrarMedicao(...)`, que instancia `MedicaoEtapa` (visibilidade package-private) e a insere em `EtapaObra.medicoes`.
-   - Invoca `obraRepository.save(obra)` (persistindo a nova `MedicaoEtapa` em `medicao_etapa` por `CascadeType.ALL`) e retorna `consultarEtapa(obraId, etapaId)`.
+   - `ObraService.registrarMedicao()` executa dentro de `@Transactional` e delega a `GerenciadorMedicoesObra.registrarMedicao(obraId, etapaId, input)` (método `final` de `GerenciadorMedicoes`).
+   - O template carrega `ProjetoObra` via `IRepositorioProjeto`, localiza `AtividadeObra`, valida e calcula o percentual via `RegraFinanceiraObra`, e quando `iniciaExecucao()` (`Atividade.indicaExecucao(percentual, quantidade)`) é verdadeiro, consulta `GerenciadorDependencias.validarPrecedencias(atividade)` e lança `ConflitoException` antes de tocar na entidade.
+   - Registra `Medicao` em `Atividade.registrarMedicao(...)`, propaga o avanço na árvore Composite (`propagarAvanco`), salva via `IRepositorioProjeto` e executa `detectarAtraso()`.
+   - Ao final, `ObraService.registrarMedicao()` retorna `CronogramaObraService.buscarEtapaPorId(obraId, etapaId)`.
 3. **Eventos e Processamento Assíncrono:**
    - Não há mensageria. O desbloqueio de etapas sucessoras não exige atualização física nas linhas das sucessoras porque o campo `bloqueada` e a satisfação de cada vínculo são calculados sob demanda a partir de `predecessora.percentualAtual()` em `RegraLiberacao.satisfeita()`.
 4. **Tratamento de Falhas e Retentativas:**

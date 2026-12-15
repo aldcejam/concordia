@@ -34,7 +34,7 @@
 
 | ID | Origem | Condição | Comportamento do Sistema | Estado Final e Garantias | Continuidade | Regras | Testes Existentes |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `UC-OBR-007-C02` | Passo 1 / Passo 5 | O identificador de empresa contratada informado não existe no banco de dados | O sistema interrompe a operação e retorna erro de recurso não encontrado (HTTP 404) | Obra não é criada nem alterada | Encerra | [RN-EMP-001](../../../domain/empresa/rules.md#rn-emp-001--cadastro-e-unicidade-de-cnpj-de-empresa) | Sem teste unitário dedicado exclusivamente para empresa inexistente em `ObraService.criar` |
+| `UC-OBR-007-C02` | Passo 1 / Passo 5 | O identificador de empresa contratada informado não existe no banco de dados | O sistema interrompe a operação e retorna erro de recurso não encontrado (HTTP 404) | Obra não é criada nem alterada | Encerra | [RN-EMP-001](../../../domain/empresa/rules.md#rn-emp-001--cadastro-e-unicidade-de-cnpj-de-empresa) | Sem teste unitário dedicado exclusivamente para empresa inexistente em `CronogramaObraService.criar` |
 | `UC-OBR-007-C03` | Passo 3 / Passo 5 | A obra, a etapa ou o `idItemPai` informado não existe na obra | O sistema retorna erro de recurso não encontrado (HTTP 404) | Nenhuma etapa é criada ou modificada | Encerra | — | Sem teste unitário dedicado exclusivamente para `idItemPai` inexistente |
 | `UC-OBR-007-C04` | Passo 1 / Passo 3 | Campos obrigatórios ausentes, fuso horário inválido ou valores numéricos negativos no payload | O sistema rejeita a requisição com erro de validação (HTTP 400) | Nenhuma alteração no banco | Encerra | — | Sem teste de integração de controller específico para `ObraRequest` / `EtapaRequest` inválidos |
 

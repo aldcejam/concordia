@@ -9,36 +9,18 @@ import br.com.concordia.apps.thesisflow.entities.hierarquia.AtividadeThesisFlow;
 import br.com.concordia.apps.thesisflow.entities.hierarquia.ProjetoThesisFlow;
 import br.com.concordia.apps.thesisflow.port.IProjetoPesquisaRepository;
 import br.com.concordia.apps.thesisflow.services.projeto.dtos.AtrasoPesquisaInput;
-import jakarta.persistence.EntityNotFoundException;
 import java.time.OffsetDateTime;
-import java.util.UUID;
 import org.springframework.transaction.support.TransactionOperations;
 
 public class VerificadorAtrasosThesisFlow
         extends VerificadorAtrasosERecomendacao<ProjetoThesisFlow, AtividadeThesisFlow, AtrasoPesquisaInput> {
-
-    private final IProjetoPesquisaRepository repository;
 
     public VerificadorAtrasosThesisFlow(
             IRegraRecomendacaoAdiantamento<AtividadeThesisFlow> regraRecomendacao,
             GerenciadorDependencias etapas,
             IProjetoPesquisaRepository repository,
             TransactionOperations tx) {
-        super(regraRecomendacao, etapas, tx);
-        this.repository = repository;
-    }
-
-    @Override
-    protected ProjetoThesisFlow carregarProjeto(UUID id) {
-        return repository
-                .findById(id)
-                .orElseThrow(() ->
-                        new EntityNotFoundException("Projeto de pesquisa com ID %s não foi encontrado".formatted(id)));
-    }
-
-    @Override
-    protected void salvarProjeto(ProjetoThesisFlow projeto) {
-        repository.save(projeto);
+        super(regraRecomendacao, etapas, repository, tx);
     }
 
     @Override

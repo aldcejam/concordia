@@ -1556,24 +1556,19 @@
         pkg: 'domain.obra',
         zone: 'services',
         x: 80, y: 1320,
-        desc: 'Orquestra o ciclo de vida de Obras, criação/consulta de Etapas, cálculo de pesos financeiros, verificação de bloqueio por predecessoras (RN02), registro de medições e reordenação fracionária da trilha (UC05) e a importação da EAP por planilha orçamentária (UC01) ou CSV (UC08), chamando importar() do ImportadorPlanilhaSinapi ou do ImportadorEapCsv (Template Method do ImportadorCronograma).',
+        desc: 'Orquestra os hot spots da obra: importação SINAPI/CSV (ImportadorPlanilhaSinapi e ImportadorEapCsv), medição físico-financeira (GerenciadorMedicoesObra) e análise/reprogramação de atrasos (VerificadorAtrasosObra). A parte estrutural (CRUD de obra, etapas e dependências) fica em CronogramaObraService.',
         attrs: [
-          { vis: '-', name: 'obraRepository', type: 'ObraRepository' },
-          { vis: '-', name: 'empresaRepository', type: 'EmpresaRepository' },
-          { vis: '-', name: 'dependenciaRepository', type: 'DependenciaEtapaRepository' },
-          { vis: '-', name: 'mapper', type: 'ObraMapper' }
+          { vis: '-', name: 'cronogramaObraService', type: 'CronogramaObraService' },
+          { vis: '-', name: 'cronograma', type: 'GerenciadorCronograma' },
+          { vis: '-', name: 'gerenciadorMedicoes', type: 'GerenciadorMedicoesObra' },
+          { vis: '-', name: 'verificadorAtrasos', type: 'VerificadorAtrasosObra' }
         ],
         methods: [
-          '+ criar(request: ObraInput) : ObraOutput',
-          '+ listarEtapas(obraId: UUID) : List<EtapaOutput>',
-          '+ registrarMedicao(obraId, etapaId, req) : EtapaOutput',
-          '+ reordenarEtapaLogoApos(obraId, atrasadaId, adiantadaId) : List<EtapaOutput>',
-          '+ resumir(arquivo: ArquivoImportacao) : ResumoImportacao',
           '+ importar(arquivo: ArquivoImportacao, dados: DadosObraImportacao) : ResultadoImportacao',
-          '+ listarDependencias(obraId: UUID) : List<DependenciaOutput>',
-          '+ criarDependencia(obraId: UUID, input: DependenciaInput) : DependenciaOutput',
-          '+ atualizarDependencia(obraId, dependenciaId, input) : DependenciaOutput',
-          '+ removerDependencia(obraId: UUID, dependenciaId: UUID) : void'
+          '+ registrarMedicao(obraId, etapaId, input) : EtapaOutput',
+          '+ analisarAtraso(obraId, input) : PlanoReprogramacao',
+          '+ reordenarEtapa(obraId, atrasadaId, adiantadaId) : List<EtapaOutput>',
+          '+ resumir(arquivo: ArquivoImportacao) : ResumoImportacao'
         ]
       },
       {
@@ -1581,16 +1576,19 @@
         name: 'GerenciadorCronograma',
         kind: 'service',
         stereotype: 'frozen spot',
-        table: 'UC06',
+        table: 'UC06 / UC07',
         pkg: 'chronos.services.frozen.criacao',
         zone: 'services',
         x: 740, y: 1320,
-        desc: 'Frozen spot do ChronosFramework que monta a árvore do cronograma e mantém as dependências de todas as aplicações. Ao cadastrar um vínculo aplica os padrões (FI, 0 dias, obrigatória) e recusa autodependência, vínculo repetido, ciclo (GrafoDependencias, BFS) e desfasamento fora de ±DESFASAMENTO_MAXIMO_DIAS (365). O ObraService só carrega a obra e as etapas e delega a ele.',
+        desc: 'Frozen spot do ChronosFramework que gerencia o ciclo de vida do projeto (criar, listar, buscar, remover), monta a árvore do cronograma via IFabricaCronograma e mantém as dependências de todas as aplicações. Ao cadastrar um vínculo aplica os padrões (FI, 0 dias, obrigatória) e recusa autodependência, vínculo repetido, ciclo (GrafoDependencias, BFS) e desfasamento fora de ±DESFASAMENTO_MAXIMO_DIAS (365). CronogramaObraService, CronogramaSoftwareService e CronogramaPesquisaService delegam a ele.',
         attrs: [
           { vis: '+', name: 'DESFASAMENTO_MAXIMO_DIAS', type: 'int = 365' },
+          { vis: '-', name: 'repositorio', type: 'IRepositorioProjeto' },
           { vis: '-', name: 'dependenciaRepository', type: 'IDependenciaRepository' }
         ],
         methods: [
+          '+ criarProjeto(dados) / listarProjetos() / buscarProjeto(id) / removerProjeto(id)',
+          '+ importar(importador: ImportadorCronograma) : P',
           '+ cadastrarDependencia(projeto, pred, suc, tipo?, desfasamentoDias?, obrigatoria?) : Dependencia',
           '+ listarDependencias(projetoId: UUID) : List<Dependencia>',
           '+ buscarDependencia(projetoId, dependenciaId) : Dependencia',

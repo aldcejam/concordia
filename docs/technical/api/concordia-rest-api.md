@@ -80,5 +80,5 @@ Todas as falhas tratadas por `GlobalExceptionHandler` retornam `ProblemDetail` (
 ## Rastreabilidade no Código
 
 - **Especificação OpenAPI:** `api/openapi.yaml`
-- **Handler Global de Exceções:** `api/src/main/java/br/com/concordia/obra/infra/common/interceptors/GlobalExceptionHandler.java`
+- **Handler Global de Exceções:** `api/api-runtime/src/main/java/br/com/concordia/shared/interceptors/GlobalExceptionHandler.java` e `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/interceptors/ConcordiaExceptionHandler.java`
 - **Cliente HTTP Frontend:** `web/src/api/generated/` e `web/src/services/apiProblem.ts`

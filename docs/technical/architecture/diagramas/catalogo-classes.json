@@ -128,12 +128,6 @@
    "guarda tipo, defasagem e obrigatoriedade"
   ]
  },
- "DependenciaEtapaController": {
-  "desc": "API REST das dependências entre etapas da obra; delega ao ObraService.",
-  "faz": [
-   "lista, cria, atualiza e remove vínculos"
-  ]
- },
  "DependenciaRepositoryImpl": {
   "desc": "Implementa a porta de dependências com Spring Data JPA.",
   "faz": [
@@ -206,10 +200,10 @@
   ]
  },
  "GerenciadorCronograma": {
-  "desc": "Monta e reorganiza a árvore do cronograma e mantém as dependências do projeto (fixo no framework).",
+  "desc": "Gerencia o ciclo de vida do projeto, a árvore do cronograma e as dependências (frozen spot do framework).",
   "faz": [
-   "cria projeto, grupos e atividades pela fábrica",
-   "move e remove nós",
+   "cria, lista, busca e remove projetos via IRepositorioProjeto e IFabricaCronograma",
+   "cria grupos e atividades pela fábrica e importa projetos com vínculos",
    "cadastra dependências com os padrões (FI, 0 dias, obrigatória), recusando autodependência, duplicata, ciclo (GrafoDependencias) e desfasamento fora de ±DESFASAMENTO_MAXIMO_DIAS (365)",
    "lista, busca, atualiza (só o que vier preenchido) e remove dependências"
   ]
@@ -222,11 +216,12 @@
   ]
  },
  "GerenciadorMedicoes": {
-  "desc": "Fluxo fixo de registro de medição (Template Method).",
+  "desc": "Fluxo fixo de registro de medição (Template Method) com persistência via IRepositorioProjeto.",
   "faz": [
-   "valida e calcula pela regra de progresso",
-   "bloqueia por precedência quando a medição inicia a execução",
-   "propaga o avanço e pergunta à aplicação se há atraso"
+   "carrega e salva o projeto via IRepositorioProjeto",
+   "valida e calcula pela regra de progresso (IRegraCalculoProgresso)",
+   "bloqueia por precedência quando iniciaExecucao() (Atividade.indicaExecucao) é verdadeiro",
+   "propaga o avanço na árvore e pergunta à aplicação se há atraso"
   ]
  },
  "GerenciadorMedicoesDevFlow": {
@@ -278,9 +273,9 @@
   ]
  },
  "IFabricaCronograma": {
-  "desc": "Contrato de criação das entidades concretas (hot spot, Factory).",
+  "desc": "Contrato de criação das entidades concretas (hot spot em services.hot.criacao, Abstract Factory).",
   "faz": [
-   "cria o projeto, o grupo e a atividade da aplicação"
+   "cria o projeto, o agrupamento e a atividade concretos da aplicação"
   ]
  },
  "IIaReprogramacaoClient": {
@@ -338,10 +333,10 @@
   ]
  },
  "IRepositorioProjeto": {
-  "desc": "Porta genérica de persistência do projeto.",
+  "desc": "Porta genérica de persistência do projeto consumida pelo núcleo (GerenciadorCronograma, GerenciadorMedicoes e VerificadorAtrasosERecomendacao).",
   "faz": [
-   "busca por id",
-   "salva"
+   "busca por id e lista projetos",
+   "salva, verifica existência e remove por id"
   ]
  },
  "IaConfig": {
@@ -387,11 +382,10 @@
   ]
  },
  "ObraController": {
-  "desc": "API REST de obras e etapas.",
+  "desc": "API REST dos hot spots da obra (importação, medição e reprogramação); delega ao ObraService.",
   "faz": [
-   "CRUD de obra e etapas",
-   "importação (pré-visualizar e importar)",
-   "medição, atraso e reordenação pelo ObraService"
+   "importação e pré-visualização de planilha SINAPI ou CSV",
+   "medição, análise de atraso e reordenação de etapas"
   ]
  },
  "ObraCsvParser": {
@@ -408,13 +402,11 @@
   ]
  },
  "ObraService": {
-  "desc": "Regras de negócio da obra, incluindo a importação.",
+  "desc": "Orquestra os hot spots da obra (importação, medição físico-financeira e reprogramação).",
   "faz": [
-   "CRUD de obra e etapas",
-   "lê o arquivo e escolhe o importador",
-   "resume e importa a obra",
+   "lê o arquivo e escolhe o importador (ImportadorPlanilhaSinapi / ImportadorEapCsv)",
    "registra medição, analisa atraso e reordena etapa pelo framework (GerenciadorMedicoesObra, VerificadorAtrasosObra)",
-   "lista, cria, atualiza e remove dependências entre etapas pelo GerenciadorCronograma"
+   "pré-visualiza a importação sem persistir"
   ]
  },
  "OpenAiReprogramacaoClient": {
@@ -463,12 +455,10 @@
   ]
  },
  "ProjetoSoftwareController": {
-  "desc": "API REST do DevFlow.",
+  "desc": "API REST dos hot spots do DevFlow (importação, apontamento, atraso e critérios); delega ao ProjetoSoftwareService.",
   "faz": [
-   "projetos, épicos e itens",
-   "apontamento e critérios",
-   "dependências, atraso e adiantamento",
-   "tudo pelo ProjetoSoftwareService"
+   "importa backlog JSON",
+   "aponta horas, analisa atraso, aplica adiantamento e atualiza critérios de aceite"
   ]
  },
  "ProjetoSoftwareRepositoryImpl": {
@@ -478,12 +468,10 @@
   ]
  },
  "ProjetoSoftwareService": {
-  "desc": "Serviço de aplicação do DevFlow: o controller só fala com ele.",
+  "desc": "Orquestra os hot spots do DevFlow (importação, apontamento de sprint e reprogramação).",
   "faz": [
-   "cadastra e importa o backlog",
-   "critérios de aceite",
-   "cria e lista dependências entre itens pelo GerenciadorCronograma",
-   "aponta horas, analisa atraso e aplica adiantamento pelo framework (GerenciadorMedicoesDevFlow, VerificadorAtrasosDevFlow)"
+   "importa o backlog via ImportadorBacklogJson e GerenciadorCronograma",
+   "aponta horas, analisa atraso, aplica adiantamento e atualiza critérios pelo framework (GerenciadorMedicoesDevFlow, VerificadorAtrasosDevFlow)"
   ]
  },
  "RecomendacaoCanteiroObra": {
@@ -566,11 +554,12 @@
   ]
  },
  "VerificadorAtrasosERecomendacao": {
-  "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method).",
+  "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method) com persistência via IRepositorioProjeto.",
   "faz": [
-   "acha a atrasada e as candidatas livres",
-   "pede as sugestões à regra da aplicação",
-   "valida e reposiciona a escolhida"
+   "carrega e salva o projeto via IRepositorioProjeto",
+   "acha a atividade atrasada e as candidatas livres (não iniciadas e independentes)",
+   "pede as sugestões à regra da aplicação (IRegraRecomendacaoAdiantamento)",
+   "recusa adiantamento da própria atrasada, de atividade iniciada ou dependente/bloqueada, executa hook validarAdiantamento e reposiciona a escolhida"
   ]
  },
  "VerificadorAtrasosObra": {
@@ -962,21 +951,17 @@
   ]
  },
  "ProjetoPesquisaController": {
-  "desc": "API REST do ThesisFlow.",
+  "desc": "API REST dos hot spots do ThesisFlow (importação, avanço, atraso e validação); delega ao ProjetoPesquisaService.",
   "faz": [
-   "projetos, blocos e seções",
-   "apontamentos e validação de páginas",
-   "dependências, atraso e adiantamento",
-   "tudo pelo ProjetoPesquisaService"
+   "importa sumário em JSON ou Markdown",
+   "aponta avanço, analisa atraso, aplica adiantamento e registra validação do orientador"
   ]
  },
  "ProjetoPesquisaService": {
-  "desc": "Serviço de aplicação do ThesisFlow.",
+  "desc": "Orquestra os hot spots do ThesisFlow (importação, medição/validação e reprogramação).",
   "faz": [
-   "cria e lista projetos, blocos e seções",
-   "importa o sumário em Markdown ou JSON",
-   "cria e lista dependências pelo GerenciadorCronograma",
-   "aponta avanço, valida páginas, analisa atraso e aplica adiantamento pelo framework (GerenciadorMedicoesThesisFlow, VerificadorAtrasosThesisFlow)"
+   "importa o sumário em JSON ou Markdown via ImportadorEstruturaTcc e GerenciadorCronograma",
+   "aponta avanço, analisa atraso, aplica adiantamento e valida páginas pelo framework (GerenciadorMedicoesThesisFlow, VerificadorAtrasosThesisFlow)"
   ]
  },
  "ProjetoThesisFlow": {
@@ -1075,6 +1060,49 @@
   "faz": [
    "estima os dias pelo prazo da seção",
    "só adianta frente teórica sem texto"
+  ]
+ },
+ "CronogramaObraController": {
+  "desc": "API REST estrutural de obras, etapas e dependências; delega ao CronogramaObraService.",
+  "faz": [
+   "CRUD de obra e etapas da EAP",
+   "lista, cria, atualiza e remove dependências entre etapas"
+  ]
+ },
+ "CronogramaObraService": {
+  "desc": "Operações estruturais da obra apoiadas no frozen spot GerenciadorCronograma.",
+  "faz": [
+   "cria, lista, consulta, atualiza e remove obras e etapas pelo GerenciadorCronograma",
+   "lista, cria, atualiza e remove dependências entre etapas pelo GerenciadorCronograma",
+   "calcula pesos e contexto de bloqueio das etapas"
+  ]
+ },
+ "CronogramaSoftwareController": {
+  "desc": "API REST estrutural do DevFlow (projetos, épicos, itens e dependências); delega ao CronogramaSoftwareService.",
+  "faz": [
+   "cria e lista projetos, épicos e itens do backlog",
+   "cria e lista dependências entre itens"
+  ]
+ },
+ "CronogramaSoftwareService": {
+  "desc": "Operações estruturais do DevFlow apoiadas no frozen spot GerenciadorCronograma.",
+  "faz": [
+   "cria e lista projetos, épicos e itens pelo GerenciadorCronograma",
+   "cria e lista dependências entre itens pelo GerenciadorCronograma"
+  ]
+ },
+ "CronogramaPesquisaController": {
+  "desc": "API REST estrutural do ThesisFlow (projetos, blocos, capítulos e dependências); delega ao CronogramaPesquisaService.",
+  "faz": [
+   "cria e lista projetos de pesquisa, blocos e capítulos",
+   "cria e lista dependências entre seções"
+  ]
+ },
+ "CronogramaPesquisaService": {
+  "desc": "Operações estruturais do ThesisFlow apoiadas no frozen spot GerenciadorCronograma.",
+  "faz": [
+   "cria e lista projetos, blocos e capítulos pelo GerenciadorCronograma",
+   "cria e lista dependências entre seções pelo GerenciadorCronograma"
   ]
  }
 }
