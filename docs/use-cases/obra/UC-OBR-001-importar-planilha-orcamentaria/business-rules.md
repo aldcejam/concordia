@@ -4,7 +4,7 @@
 
 - **Classificação:** `Política de Produto`
 - **Consumidores (Casos de Uso):** [UC-OBR-001](./README.md)
-- **Referências:** `api/src/main/java/br/com/concordia/obra/infra/obra/planilha/OrcamentoPlanilhaParser.java` (`OrcamentoPlanilhaParser.ler()`, `OrcamentoPlanilhaParser.lerAnalitica()`, `OrcamentoPlanilhaParser.lerSintetica()`, `OrcamentoPlanilhaParser.SINONIMOS`), `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java` (`ObraService.lerPlanilha()`), `api/src/test/java/br/com/concordia/obra/infra/obra/planilha/OrcamentoPlanilhaParserTest.java`
+- **Referências:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/parsers/obra/planilha/OrcamentoPlanilhaParser.java` (`OrcamentoPlanilhaParser.ler()`, `OrcamentoPlanilhaParser.lerAnalitica()`, `OrcamentoPlanilhaParser.lerSintetica()`, `OrcamentoPlanilhaParser.SINONIMOS`), `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/obra/ObraService.java` (`ObraService.lerPlanilha()`), `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/infra/parsers/obra/planilha/OrcamentoPlanilhaParserTest.java`
 
 ### Enunciado
 Quando um arquivo Excel (`.xlsx` ou `.xls`, até 20 MB) é submetido, o sistema lê a primeira aba da planilha e determina automaticamente o layout:

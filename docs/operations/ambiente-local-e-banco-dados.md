@@ -28,7 +28,7 @@
    ```bash
    curl -i http://localhost:8080/api/obras
    ```
-3. Conferir os arquivos de configuração do backend em `api/src/main/resources/application.yaml` e `api/src/main/resources/application-dev.yml`:
+3. Conferir os arquivos de configuração do backend em `api/api-runtime/src/main/resources/application.yaml` e `api/api-runtime/src/main/resources/application-dev.yml`:
    - `DB_URL` (padrão `jdbc:postgresql://localhost:5432/concordia`)
    - `DB_USERNAME` (padrão `postgres`)
    - `DB_PASSWORD` (padrão `postgres`)

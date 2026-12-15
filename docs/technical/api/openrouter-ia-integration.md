@@ -11,7 +11,7 @@
 
 ### `POST {baseUrl}/chat/completions`
 
-- **URL base padrão:** `https://openrouter.ai/api/v1` (configurável via `OPENROUTER_BASE_URL`, `CONCORDIA_IA_BASE_URL` ou `OPENAI_BASE_URL` em `api/src/main/resources/application.yaml`).
+- **URL base padrão:** `https://openrouter.ai/api/v1` (configurável via `OPENROUTER_BASE_URL`, `CONCORDIA_IA_BASE_URL` ou `OPENAI_BASE_URL` em `api/api-runtime/src/main/resources/application.yaml`).
 - **Modelo padrão:** `openai/gpt-4o-mini` (configurável via `OPENROUTER_MODEL`, `CONCORDIA_IA_MODEL` ou `OPENAI_MODEL`).
 - **Temperatura padrão:** `0.2` (configurável via `CONCORDIA_IA_TEMPERATURE` ou `OPENAI_TEMPERATURE`).
 
@@ -50,19 +50,19 @@
 
 ## Tratamento de Erros e Resiliência
 
-| Condição / Falha Externa | Comportamento de `OpenAiReprogramacaoClient` / `SugestaoAdiantamentoService` |
+| Condição / Falha Externa | Comportamento de `OpenAiReprogramacaoClient` / `RecomendacaoCanteiroObra` |
 | --- | --- |
 | `concordia.ia.api-key` ausente ou em branco (`!properties.isConfigured()`) | Não realiza chamada HTTP; retorna `RespostaIa.indisponivel(...)` (`disponivel=false`) acionando o fallback determinístico local ([RN-OBR-003](../../domain/obra/rules.md#rn-obr-003--elegibilidade-e-priorizacao-de-etapas-para-adiantamento)). |
 | Lista de etapas candidatas vazia | Retorna imediatamente `RespostaIa` sem chamar a API externa. |
 | Exceção de rede, timeout ou erro HTTP no `RestClient` | Registra `log.warn` e retorna `RespostaIa.indisponivel("Não foi possível consultar a IA no momento.")`, acionando o fallback local. |
 | Modelo retorna JSON cercado por ` ```json ... ``` ` | `OpenAiReprogramacaoClient.sanitizarJson()` remove as cercas Markdown antes de desserializar com `JsonMapper`. |
 | Modelo retorna JSON malformado ou `choices` vazio | Captura exceção de parse e retorna `RespostaIa.indisponivel(...)`, acionando o fallback local. |
-| Modelo sugere `etapaId` que não é UUID ou não pertence ao conjunto elegível | `converterItemParaSugestao()` ignora UUIDs malformados e `SugestaoAdiantamentoService.correlacionarSugestoesComEtapas()` descarta IDs fora do mapa de etapas disponíveis. |
+| Modelo sugere `etapaId` que não é UUID ou não pertence ao conjunto elegível | `converterItemParaSugestao()` ignora UUIDs malformados e `RecomendacaoCanteiroObra.correlacionarSugestoes()` descarta IDs fora do conjunto de candidatas que o núcleo (`GerenciadorDependencias.buscarCandidatasIndependentes`) entregou. |
 
 ## Rastreabilidade no Código
 
-- **Porta de Domínio:** `api/src/main/java/br/com/concordia/obra/domain/obra/ports/IaReprogramacaoClient.java`
-- **Adaptador de Infraestrutura:** `api/src/main/java/br/com/concordia/obra/infra/ia/client/OpenAiReprogramacaoClient.java`
-- **Configuração e Propriedades:** `api/src/main/java/br/com/concordia/obra/infra/ia/config/IaConfig.java`, `api/src/main/java/br/com/concordia/obra/infra/ia/config/ConcordiaIaProperties.java` e `api/src/main/resources/application.yaml`
-- **Serviço Consumidor:** `api/src/main/java/br/com/concordia/obra/domain/obra/SugestaoAdiantamentoService.java`
-- **Testes Automatizados:** `api/src/test/java/br/com/concordia/obra/infra/ia/client/OpenAiReprogramacaoClientTest.java` e `api/src/test/java/br/com/concordia/obra/domain/obra/SugestaoAdiantamentoServiceTest.java`
+- **Porta de Domínio:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/port/IIaReprogramacaoClient.java`
+- **Adaptador de Infraestrutura:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/clients/ia/OpenAiReprogramacaoClient.java`
+- **Configuração e Propriedades:** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/configs/ia/IaConfig.java`, `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/infra/configs/ia/ConcordiaIaProperties.java` e `api/api-runtime/src/main/resources/application.yaml`
+- **Consumidor (hot spot de recomendação):** `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/reprogramacao/RecomendacaoCanteiroObra.java`, chamado pelo template `VerificadorAtrasosERecomendacao` via `api/app-concordia/src/main/java/br/com/concordia/apps/concordia/services/hot/reprogramacao/VerificadorAtrasosObra.java`
+- **Testes Automatizados:** `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/infra/clients/ia/OpenAiReprogramacaoClientTest.java` e `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/SugestaoAdiantamentoServiceTest.java`
