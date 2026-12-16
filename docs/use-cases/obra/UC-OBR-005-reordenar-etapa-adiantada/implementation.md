@@ -21,7 +21,7 @@
 
 ## 3. Guardrails e Restrições Técnicas (O que NÃO fazer)
 
-- **Atualização Conjunta de Posição e Macroetapa:** Nunca altere apenas `ItemEap.posicao` sem chamar `ItemEap.moverParaLogoApos(itemAtrasado, novaPosicao)`. Como a `TimelinePage` agrupa as etapas por macroetapa e subetapa, manter a `macroetapa` antiga impediria que uma etapa adiantada de outro grupo aparecesse visualmente ao lado da etapa atrasada.
+- **Atualização Conjunta de Posição e Macroetapa:** Nunca altere apenas a `posicao` sem chamar `AtividadeObra.moverParaLogoApos(atrasada, novaPosicao)`, que também troca o pai na árvore e copia a `macroetapa` da atrasada. Como a `TimelinePage` agrupa as etapas por macroetapa e subetapa, manter a `macroetapa` antiga impediria que uma etapa adiantada de outro grupo aparecesse visualmente ao lado da etapa atrasada.
 
 ## 4. Diagramas
 
@@ -31,15 +31,18 @@ sequenceDiagram
     participant Page as TimelinePage / SugestaoAtrasoModal
     participant API as ObraController
     participant Svc as ObraService
-    participant Item as ItemEap
+    participant Ver as VerificadorAtrasosObra (template do núcleo)
+    participant Item as AtividadeObra
     participant DB as PostgreSQL
 
     Gestor->>Page: Clica em "Adiantar esta Etapa"
     Page->>API: POST /api/obras/{id}/reordenar-etapa
-    API->>Svc: reordenarEtapaLogoApos(obraId, etapaAtrasadaId, etapaAdiantadaId)
-    Svc->>Svc: Calcula novaPosicao = (posAtrasado + proximaPosicao) / 2.0
-    Svc->>Item: moverParaLogoApos(itemAtrasado, novaPosicao)
-    Svc->>DB: UPDATE item_eap (posicao, id_item_pai, macroetapa)
+    API->>Svc: reordenarEtapa(obraId, etapaAtrasadaId, etapaAdiantadaId)
+    Svc->>Ver: aplicarAdiantamento(obraId, atrasadaId, escolhidaId)
+    Ver->>Ver: Travas do núcleo + validarAdiantamento (hook)
+    Ver->>Ver: Calcula novaPosicao = (posAtrasada + proximaPosicao) / 2.0
+    Ver->>Item: moverParaLogoApos(atrasada, novaPosicao)
+    Ver->>DB: UPDATE cronograma (posicao, id_pai) e atividade_obra (macroetapa)
     Svc-->>API: listarEtapas(obraId)
     API-->>Page: 200 OK (List<EtapaResponse>)
     Page-->>Gestor: Fecha modal, atualiza trilha e exibe selo "Adiantada via IA"

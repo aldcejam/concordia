@@ -20,7 +20,7 @@
    - Importação: `POST /api/obras/importacoes` (`multipart/form-data` com parte `arquivo` e query params `descricao`, `uf`, `fusoHorario` com padrão `America/Sao_Paulo` e `idEmpresa` opcional).
 2. **Controle Transacional e Persistência:**
    - `ObraService.resumir()` executa exclusivamente em memória, sem abrir transação nem acessar o banco.
-   - `ObraService.importar()` é anotado com `@Transactional`. Ele reconstrói e valida a árvore a partir do arquivo enviado, consulta `EmpresaRepository.findById()` se `idEmpresa` for informado, instancia `Obra` com `StatusObra.EM_PLANEJAMENTO`, percorre recursivamente as raízes em pré-ordem atribuindo posições múltiplas de `1000.0` (`ImportadorPlanilhaSinapi.persistir()`) e executa `obraRepository.save(obra)`. Graças ao `CascadeType.ALL` em `Obra.etapas` e `Obra.eap`, todos os registros de `EtapaObra` e `ItemEap` são gravados na mesma transação.
+   - `ObraService.importar()` é anotado com `@Transactional`. Ele obtém a empresa (`CronogramaObraService.obterEmpresa()`) se `idEmpresa` for informado, escolhe o importador pela extensão, valida a árvore (`importador.validar()`) e chama `GerenciadorCronograma.importar(importador)`. O Template Method `ImportadorCronograma.importar()` cria a `ProjetoObra` (status inicial `StatusProjeto.EM_PLANEJAMENTO`) e monta a árvore de `AgrupamentoObra` e `AtividadeObra` em pré-ordem, com posições espaçadas de `1000.0` (`ImportadorObra`); o núcleo grava o projeto e, por `CascadeType.ALL` em `Projeto.cronogramas`, toda a árvore na mesma transação.
 3. **Eventos e Processamento Assíncrono:**
    - O processamento ocorre de forma integralmente síncrona na requisição HTTP. No frontend, após o sucesso da mutação de importação, `ImportarObraPage` invalida a query `getListarQueryKey()` do TanStack Query para atualizar a listagem de obras.
 4. **Tratamento de Falhas e Retentativas:**
@@ -32,7 +32,7 @@
 
 - **Isolamento de Apache POI na Infraestrutura:** Nunca vaze tipos do Apache POI (`Workbook`, `Sheet`, `Row`, `Cell`) para o pacote `br.com.concordia.obra.domain`. `OrcamentoPlanilhaParser` deve sempre converter a planilha em `PlanilhaOrcamento` (`SecaoPlanilha`, `ItemPlanilha`, `ErroImportacao`) antes de invocar `ObraService`.
 - **Acumulação de Erros de Parsing:** Em `OrcamentoPlanilhaParser` e `ImportadorPlanilhaSinapi.montarResumo()` (gancho do Template Method em `ImportadorObra`), nunca interrompa a leitura no primeiro erro de linha/célula lançando exceção imediata; acumule todos os problemas em `List<ErroImportacao>` para que o usuário receba o relatório completo de uma só vez.
-- **Unicidade de `(id_obra, codigo_eap)` no Banco:** A migração `V2__dados_orcamentarios_item_eap.sql` define o índice único parcial `uk_item_eap_id_obra_codigo_eap` sobre `item_eap (id_obra, codigo_eap) WHERE codigo_eap IS NOT NULL`. Nunca remova a validação de `codigosUsados` em `ImportadorPlanilhaSinapi.montarResumo()` (gancho do Template Method em `ImportadorObra`), pois ela impede violação de constraint SQL durante o `save` transacional.
+- **Unicidade de `(id_projeto, codigo)` no Banco:** O índice único parcial criado na `V2__dados_orcamentarios_item_eap.sql` e levado à árvore genérica nas V4, V7 e V8 chama-se hoje `uk_cronograma_id_projeto_codigo`, sobre `cronograma (id_projeto, codigo)` quando o código não é nulo. Nunca remova a validação de `codigosUsados` em `ImportadorPlanilhaSinapi.montarResumo()` (gancho do Template Method em `ImportadorObra`), pois ela impede violação de constraint SQL durante o `save` transacional.
 - **Adaptação de Erros do Cliente Orval:** No frontend, os clientes gerados pelo Orval resolvem a Promise mesmo para status HTTP 4xx/5xx. Sempre envolva as chamadas `preVisualizarPlanilha` e `importarPlanilha` com `ensureOk()` (`web/src/services/apiProblem.ts`) para que o TanStack Query capture `ApiProblemError` e exiba o `ImportErrorReport`.
 
 ## 4. Diagramas
@@ -61,8 +61,8 @@ sequenceDiagram
     Service->>Parser: ler(InputStream)
     Parser-->>Service: PlanilhaOrcamento
     alt Planilha válida e descrição preenchida
-        Service->>DB: INSERT obra, etapa_obra, item_eap (transacional)
-        DB-->>Service: Obra persistida
+        Service->>DB: INSERT projeto/projeto_obra, cronograma, agrupamento_obra, atividade_obra (transacional, via GerenciadorCronograma.importar)
+        DB-->>Service: ProjetoObra persistida
         Service-->>API: ResultadoImportacao
         API-->>UI: 201 Created (ImportacaoPlanilhaResponse)
         UI-->>Gestor: Exibe tela de sucesso e links para trilha/dependências

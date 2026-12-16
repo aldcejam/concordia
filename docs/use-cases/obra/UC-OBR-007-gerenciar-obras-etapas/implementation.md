@@ -56,4 +56,4 @@ sequenceDiagram
 | --- | --- | --- | --- |
 | `UC-OBR-007-C01`, `RN-OBR-001` | Unitário (Backend) | `api/app-concordia/src/test/java/br/com/concordia/apps/concordia/services/obra/ObraServiceDependenciasTest.java` | `calculaPesoPercentualDaEtapa` |
 
-Não há suíte de testes unitários ou de integração dedicada exclusivamente às operações de `PUT`, `PATCH` e `DELETE` de `Obra` ou `criarEtapa`/`atualizarOrcamentoEtapa`.
+Não há suíte de testes unitários ou de integração dedicada exclusivamente às operações de `PUT`, `PATCH` e `DELETE` de `ProjetoObra` ou `criarEtapa`/`atualizarOrcamentoEtapa`.

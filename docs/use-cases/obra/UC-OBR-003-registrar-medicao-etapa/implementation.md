@@ -22,15 +22,15 @@
    - Registra `Medicao` em `Atividade.registrarMedicao(...)`, propaga o avanço na árvore Composite (`propagarAvanco`), salva via `AcessoProjeto` e executa `detectarAtraso()`.
    - Ao final, `ObraService.registrarMedicao()` retorna `CronogramaObraService.buscarEtapaPorId(obraId, etapaId)`.
 3. **Eventos e Processamento Assíncrono:**
-   - Não há mensageria. O desbloqueio de etapas sucessoras não exige atualização física nas linhas das sucessoras porque o campo `bloqueada` e a satisfação de cada vínculo são calculados sob demanda a partir de `predecessora.percentualAtual()` em `RegraLiberacao.satisfeita()`.
+   - Não há mensageria. O desbloqueio de etapas sucessoras não exige atualização física nas linhas das sucessoras porque o campo `bloqueada` e a satisfação de cada vínculo são calculados sob demanda a partir de `predecessora.obterPercentualAtual()` em `RegraLiberacao.estaSatisfeita()`.
 4. **Tratamento de Falhas e Retentativas:**
-   - `ConflitoException` é convertida por `GlobalExceptionHandler.handleConflito()` em `ProblemDetail` HTTP `409 Conflict`.
+   - `ConflitoException` é convertida por `GlobalExceptionHandler.handleConflito()` (`api/api-runtime/src/main/java/br/com/concordia/shared/interceptors/GlobalExceptionHandler.java`) em `ProblemDetail` HTTP `409 Conflict`.
    - `EntityNotFoundException` é convertida em HTTP `404 Not Found`.
 
 ## 3. Guardrails e Restrições Técnicas (O que NÃO fazer)
 
-- **Construtor Protegido de `MedicaoEtapa`:** Nunca instancie `MedicaoEtapa` diretamente fora do pacote de entidades; utilize exclusivamente `EtapaObra.registrarMedicao(...)` para garantir o vínculo bidirecional e o preenchimento de `registradaEm`.
-- **Ordem do Histórico de Medições:** `EtapaObra.medicoes` utiliza `@OrderBy("registradaEm ASC")` e `EtapaObra.percentualAtual()` lê sempre o último elemento (`medicoes.get(medicoes.size() - 1)`). Nunca reordene a lista em memória em ordem decrescente nem remova medições antigas ao registrar uma nova.
+- **Medição Só pela Atividade:** Nunca instancie `Medicao` diretamente; utilize exclusivamente `Atividade.registrarMedicao(...)` (chamado pelo template `GerenciadorMedicoes`) para garantir o vínculo bidirecional, o preenchimento de `registradaEm` e a propagação do avanço na árvore.
+- **Ordem do Histórico de Medições:** `Atividade.medicoes` utiliza `@OrderBy("registradaEm ASC")` e `Atividade.obterPercentualAtual()` lê sempre o último elemento (`medicoes.get(medicoes.size() - 1)`). Nunca reordene a lista em memória em ordem decrescente nem remova medições antigas ao registrar uma nova.
 - **Verificação de Bloqueio Obrigatória:** Nunca permita persistir `percentualExecutado > 0` sem antes validar `contexto(obra).predecessorasPendentes(etapaId)` (`RN-OBR-002`).
 
 ## 4. Diagramas
@@ -40,23 +40,28 @@ sequenceDiagram
     actor Usuario as Engenheiro / Fiscal
     participant Controller as ObraController
     participant Service as ObraService
+    participant Ger as GerenciadorMedicoesObra (template do núcleo)
     participant Regra as RegraLiberacao
-    participant Etapa as EtapaObra
+    participant Etapa as AtividadeObra
     participant DB as PostgreSQL
 
     Usuario->>Controller: POST /api/obras/{id}/etapas/{etapaId}/medicoes
     Controller->>Service: registrarMedicao(obraId, etapaId, MedicaoInput)
-    Service->>DB: SELECT obra, item_eap, etapa_obra, dependencia_etapa
-    alt percentualExecutado > 0
-        Service->>Regra: satisfeita(tipo, percentualPredecessora) para vínculos obrigatórios
+    Service->>Ger: registrarMedicao(obraId, etapaId, input)
+    Ger->>DB: SELECT projeto/projeto_obra, cronograma/atividade_obra, dependencia (via AcessoProjeto)
+    alt Atividade.indicaExecucao(percentual, quantidade)
+        Ger->>Regra: estaSatisfeita(tipo, percentualPredecessora) para vínculos obrigatórios
     end
     alt Possui predecessora obrigatória pendente
-        Service-->>Controller: ConflitoException ("Etapa bloqueada: aguarda ...")
+        Ger-->>Service: ConflitoException (mensagemBloqueio da obra)
+        Service-->>Controller: ConflitoException
         Controller-->>Usuario: 409 Conflict (ProblemDetail)
-    else Etapa liberada (ou percentualExecutado == 0)
-        Service->>Etapa: registrarMedicao(percentual, quantidade, obs, motivoAtraso, diasAtraso)
-        Etapa-->>Service: MedicaoEtapa criada
-        Service->>DB: INSERT medicao_etapa
+    else Etapa liberada (ou medição sem execução)
+        Ger->>Etapa: registrarMedicao(percentual, quantidade, obs, motivoAtraso, diasAtraso)
+        Etapa-->>Ger: Medicao criada
+        Ger->>Etapa: propagarAvanco(regraProgresso)
+        Ger->>DB: INSERT medicao
+        Ger-->>Service: ComprovanteMedicao
         Service-->>Controller: EtapaOutput atualizado
         Controller-->>Usuario: 200 OK (EtapaResponse)
     end

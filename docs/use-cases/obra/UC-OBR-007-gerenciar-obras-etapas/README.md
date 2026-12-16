@@ -7,7 +7,7 @@
 - **Resultado entregue:** O gestor ou script de automação cria, consulta, lista, atualiza (integral ou parcialmente) e exclui obras, além de criar etapas individualmente na EAP de uma obra e atualizar os dados orçamentários de etapas existentes.
 - **Início:** Envio de requisição aos endpoints de cadastro de obras (`/api/obras`) ou de gestão individual de etapas (`/api/obras/{id}/etapas`).
 - **Término:** O registro da obra ou da etapa é criado, retornado, atualizado ou excluído conforme solicitado.
-- **Escopo incluído:** CRUD completo de `Obra` (com descrição, UF, fuso horário e empresa contratada opcional), criação individual de `EtapaObra` vinculada a um `ItemEap` (com nó pai opcional e dados de orçamento) e atualização dos dados orçamentários de uma etapa (`PATCH /api/obras/{id}/etapas/{etapaId}/orcamento`).
+- **Escopo incluído:** CRUD completo de `ProjetoObra` (com descrição, UF, fuso horário e empresa contratada opcional), criação individual de `AtividadeObra` na árvore do cronograma (com agrupamento pai opcional e dados de orçamento) e atualização dos dados orçamentários de uma etapa (`PATCH /api/obras/{id}/etapas/{etapaId}/orcamento`).
 - **Fora do escopo (Limites):** Importação em lote de planilhas Excel (tratada em [UC-OBR-001](../UC-OBR-001-importar-planilha-orcamentaria/README.md)), importação de EAP via arquivo CSV (tratada em [UC-OBR-008](../UC-OBR-008-importar-eap-csv/README.md)) e registro de medições físicas (tratado em [UC-OBR-003](../UC-OBR-003-registrar-medicao-etapa/README.md)).
 
 ## 2. Ator, Gatilho e Precondições
@@ -19,7 +19,7 @@
 
 ## 3. Resultados e Garantias de Estado
 
-- **Efeitos de sucesso:** A obra é persistida em estado inicial `EM_PLANEJAMENTO`, atualizada ou removida; na criação de etapa, tanto a `EtapaObra` quanto seu respectivo `ItemEap` com metadados orçamentários são gravados e retornados com o peso percentual recalculado na obra.
+- **Efeitos de sucesso:** A obra é persistida em estado inicial `EM_PLANEJAMENTO`, atualizada ou removida; na criação de etapa, a `AtividadeObra` com metadados orçamentários é gravada e retornados com o peso percentual recalculado na obra.
 - **Garantias em caso de falha:** Se a obra, a empresa contratada, o item pai da EAP ou a etapa alvo não forem encontrados, ou se os parâmetros obrigatórios forem inválidos, a transação é abortada sem alterações parciais.
 
 ## UC-OBR-007-C01 — Fluxo Principal
@@ -49,4 +49,4 @@
 
 ## 7. Limitações Conhecidas
 
-- O endpoint `PATCH /api/obras/{id}/etapas/{etapaId}/orcamento` reutiliza o DTO `EtapaRequest` completo (`@Valid EtapaRequest`), exigindo que os campos obrigatórios de `EtapaRequest` (`nome`, `descricao`, `inicio`, `prazoEsperadoDias`) sejam enviados no payload mesmo que a operação atualize apenas os dados orçamentários do `ItemEap`.
+- O endpoint `PATCH /api/obras/{id}/etapas/{etapaId}/orcamento` reutiliza o DTO `EtapaRequest` completo (`@Valid EtapaRequest`), exigindo que os campos obrigatórios de `EtapaRequest` (`nome`, `descricao`, `inicio`, `prazoEsperadoDias`) sejam enviados no payload mesmo que a operação atualize apenas os dados orçamentários da `AtividadeObra`.

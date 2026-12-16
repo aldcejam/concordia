@@ -15,7 +15,7 @@
 
 1. **Entrada e Contrato:**
    - `GET /api/obras` retorna `List<ObraResponse>`.
-   - `GET /api/obras/{id}/etapas` retorna `List<EtapaResponse>`, contendo metadados de `ItemEap`, `EtapaObra`, histórico `medicoes`, `pesoPercentual`, flag `bloqueada` e listas `predecessoras` e `sucessoras` (`VinculoEtapaResponse`).
+   - `GET /api/obras/{id}/etapas` retorna `List<EtapaResponse>`, contendo os dados de `AtividadeObra` (posição e código na árvore, metadados de execução e orçamento), histórico `medicoes`, `pesoPercentual`, flag `bloqueada` e listas `predecessoras` e `sucessoras` (`VinculoEtapaResponse`).
 2. **Controle Transacional e Persistência:**
    - `CronogramaObraService.listar()` e `CronogramaObraService.listarEtapas(UUID obraId)` executam sob `@Transactional(readOnly = true)` (a nível de classe).
    - Em `CronogramaObraService.contexto(ProjetoObra)`, o serviço busca de uma só vez todas as dependências da obra via `GerenciadorCronograma.listarDependencias(obra.getId())`, indexando-as em mapas `porSucessora` e `porPredecessora` para evitar consultas `N+1` ao montar cada `EtapaOutput`.

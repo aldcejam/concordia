@@ -19,7 +19,7 @@
 
 ## 3. Resultados e Garantias de Estado
 
-- **Efeitos de sucesso:** O vínculo `DependenciaEtapa` é persistido, atualizado ou excluído na tabela `dependencia_etapa`; cada etapa sucessora passa a ter seu campo `bloqueada` e suas listas `predecessoras`/`sucessoras` atualizados imediatamente de acordo com [RN-OBR-002](../../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia).
+- **Efeitos de sucesso:** O vínculo `Dependencia` é persistido, atualizado ou excluído na tabela `dependencia`; cada etapa sucessora passa a ter seu campo `bloqueada` e suas listas `predecessoras`/`sucessoras` atualizados imediatamente de acordo com [RN-OBR-002](../../../domain/obra/rules.md#rn-obr-002--regras-de-liberacao-e-bloqueio-de-etapas-por-dependencia).
 - **Garantias em caso de falha:** Qualquer tentativa de criar autodependência, vínculo duplicado, desfasamento fora do intervalo `[-365, 365]` ou ciclo na EAP é rejeitada antes da gravação, mantendo o grafo da obra íntegro e acíclico.
 
 ## UC-OBR-006-C01 — Fluxo Principal
@@ -51,4 +51,4 @@
 
 ## 7. Limitações Conhecidas
 
-- O campo `desfasamentoDias` (`-365` a `365`) é armazenado e exibido na interface, mas ainda não altera o cálculo de `RegraLiberacao.satisfeita()`, que avalia exclusivamente o `percentualAtual` da predecessora (`>= 100%` para `FI`, `> 0%` para `II` e `true` para `FF`).
+- O campo `desfasamentoDias` (`-365` a `365`) é armazenado e exibido na interface, mas ainda não altera o cálculo de `RegraLiberacao.estaSatisfeita()`, que avalia exclusivamente o percentual atual da predecessora (`obterPercentualAtual()`) (`>= 100%` para `FI`, `> 0%` para `II` e `true` para `FF`).

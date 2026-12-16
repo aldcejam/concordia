@@ -49,4 +49,4 @@
 ## 7. Limitações Conhecidas
 
 - O componente `StageDetailsDrawer` (`web/src/components/organisms/StageDetailsDrawer/StageDetailsDrawer.tsx`) possui toda a interface de medição (slider, botões rápidos `+5%`, `+10%`, `100% Concluir` e formulário de impedimento), mas ainda não está conectado à página `TimelinePage.tsx` para invocar `POST /api/obras/{id}/etapas/{etapaId}/medicoes`. Atualmente, o endpoint REST de medição está disponível e funcional no backend (`ObraController.registrarMedicao`), enquanto o componente de UI opera de forma isolada no Storybook e nos testes de componente.
-- O sistema permite registrar uma nova medição com percentual inferior ao da medição anterior (não há bloqueio de regressão de percentual em `EtapaObra.registrarMedicao()`), prevalecendo sempre o último registro inserido em `EtapaObra.medicoes`.
+- O sistema permite registrar uma nova medição com percentual inferior ao da medição anterior (não há bloqueio de regressão de percentual em `Atividade.registrarMedicao()`), prevalecendo sempre o último registro inserido em `Atividade.medicoes`.
