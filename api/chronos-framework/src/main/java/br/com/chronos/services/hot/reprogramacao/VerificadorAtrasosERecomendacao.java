@@ -19,24 +19,25 @@ import org.springframework.transaction.support.TransactionOperations;
  * independentes (frozen) e pede a recomendação à regra da aplicação (Strategy); {@link #aplicarAdiantamento} aplica as
  * travas do núcleo antes do veto opcional da aplicação ({@link #validarAdiantamento}).
  */
-public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A extends Atividade, I> {
+public abstract class VerificadorAtrasosERecomendacao<
+        TipoProjeto extends Projeto, TipoAtividade extends Atividade, TipoEntradaAtraso> {
 
-    private final IRegraRecomendacaoAdiantamento<A> regraRecomendacao;
+    private final IRegraRecomendacaoAdiantamento<TipoAtividade> regraRecomendacao;
     private final GerenciadorDependencias dependencias;
-    private final AcessoProjeto<P, A> acesso;
+    private final AcessoProjeto<TipoProjeto, TipoAtividade> acesso;
     private final TransactionOperations tx;
 
     protected VerificadorAtrasosERecomendacao(
-            IRegraRecomendacaoAdiantamento<A> regraRecomendacao,
+            IRegraRecomendacaoAdiantamento<TipoAtividade> regraRecomendacao,
             GerenciadorDependencias dependencias,
-            IRepositorioProjeto<P> repositorio) {
+            IRepositorioProjeto<TipoProjeto> repositorio) {
         this(regraRecomendacao, dependencias, repositorio, TransactionOperations.withoutTransaction());
     }
 
     protected VerificadorAtrasosERecomendacao(
-            IRegraRecomendacaoAdiantamento<A> regraRecomendacao,
+            IRegraRecomendacaoAdiantamento<TipoAtividade> regraRecomendacao,
             GerenciadorDependencias dependencias,
-            IRepositorioProjeto<P> repositorio,
+            IRepositorioProjeto<TipoProjeto> repositorio,
             TransactionOperations tx) {
         this.regraRecomendacao = regraRecomendacao;
         this.dependencias = dependencias;
@@ -46,17 +47,17 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
         this.tx = tx == null ? TransactionOperations.withoutTransaction() : tx;
     }
 
-    public final PlanoReprogramacao analisarAtraso(UUID projetoId, I input) {
+    public final PlanoReprogramacao analisarAtraso(UUID projetoId, TipoEntradaAtraso input) {
         return tx.execute(status -> {
-            P projeto = carregarProjeto(projetoId);
-            List<A> atividades = acesso.atividades(projeto);
+            TipoProjeto projeto = carregarProjeto(projetoId);
+            List<TipoAtividade> atividades = acesso.atividades(projeto);
             if (atividades.isEmpty()) {
                 throw new IllegalArgumentException("O projeto não possui atividades cadastradas para análise.");
             }
 
             ContextoAtraso ctx = montarContexto(projeto, input);
-            A atrasada = identificarAtividadeAtrasada(atividades, ctx.atividadeAtrasadaId());
-            List<A> livres = acesso.tipar(dependencias.buscarCandidatasIndependentes(atrasada));
+            TipoAtividade atrasada = identificarAtividadeAtrasada(atividades, ctx.atividadeAtrasadaId());
+            List<TipoAtividade> livres = acesso.tipar(dependencias.buscarCandidatasIndependentes(atrasada));
 
             String codigoAtrasada = atrasada.getCodigo() != null ? atrasada.getCodigo() : "";
             if (livres.isEmpty()) {
@@ -84,14 +85,14 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
 
     public final void aplicarAdiantamento(UUID projetoId, UUID atrasadaId, UUID escolhidaId) {
         tx.executeWithoutResult(status -> {
-            P projeto = carregarProjeto(projetoId);
+            TipoProjeto projeto = carregarProjeto(projetoId);
             List<Atividade> atividades = projeto.listarAtividades();
 
-            A atrasada = acesso.buscarAtividade(projeto, atrasadaId)
+            TipoAtividade atrasada = acesso.buscarAtividade(projeto, atrasadaId)
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade atrasada com ID %s não encontrada".formatted(atrasadaId)));
 
-            A escolhida = acesso.buscarAtividade(projeto, escolhidaId)
+            TipoAtividade escolhida = acesso.buscarAtividade(projeto, escolhidaId)
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade adiantada com ID %s não encontrada".formatted(escolhidaId)));
 
@@ -117,7 +118,7 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
         });
     }
 
-    private A identificarAtividadeAtrasada(List<A> atividades, UUID atividadeId) {
+    private TipoAtividade identificarAtividadeAtrasada(List<TipoAtividade> atividades, UUID atividadeId) {
         if (atividadeId == null) {
             return atividades.get(0);
         }
@@ -148,11 +149,11 @@ public abstract class VerificadorAtrasosERecomendacao<P extends Projeto, A exten
                 : atividade.getCodigo();
     }
 
-    protected final P carregarProjeto(UUID id) {
+    protected final TipoProjeto carregarProjeto(UUID id) {
         return acesso.carregar(id);
     }
 
-    protected abstract ContextoAtraso montarContexto(P projeto, I input);
+    protected abstract ContextoAtraso montarContexto(TipoProjeto projeto, TipoEntradaAtraso input);
 
-    protected void validarAdiantamento(A atrasada, A escolhida) {}
+    protected void validarAdiantamento(TipoAtividade atrasada, TipoAtividade escolhida) {}
 }

@@ -19,7 +19,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
-/** PV1 do DevFlow: história ou tarefa do backlog, medida em horas e ponderada por story points. */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -101,7 +100,6 @@ public class AtividadeDevFlow extends Atividade {
         this.criteriosAtendidos = atendidos;
     }
 
-    /** Valor de negócio entregue por story point: o critério de prioridade do PV3. */
     public BigDecimal valorPorPonto() {
         return BigDecimal.valueOf(valorNegocio).divide(BigDecimal.valueOf(storyPoints), 2, RoundingMode.HALF_UP);
     }

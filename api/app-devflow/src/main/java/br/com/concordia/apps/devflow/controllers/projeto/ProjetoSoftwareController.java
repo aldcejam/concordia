@@ -27,7 +27,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints de importação de backlog, apontamento de sprint e reprogramação do DevFlow. */
 @RestController
 @RequestMapping("/api/devflow/projetos")
 @Tag(name = "DevFlow", description = "Importação de backlog, execução de sprints e reprogramação")

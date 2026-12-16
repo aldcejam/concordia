@@ -12,7 +12,6 @@ import jakarta.validation.constraints.Positive;
 import java.math.BigDecimal;
 import java.util.List;
 
-/** Backlog em JSON, no formato exportado do Jira/GitHub Projects simplificado. */
 public record BacklogImportacaoRequest(
         @NotBlank String nome,
         @NotNull @Positive Integer velocityPontos,

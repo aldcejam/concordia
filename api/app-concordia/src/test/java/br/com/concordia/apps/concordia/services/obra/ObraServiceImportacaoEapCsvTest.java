@@ -36,13 +36,11 @@ import java.util.Optional;
 import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
-/** Importação pela rota única com um arquivo .csv: o ObraService escolhe o parser CSV e o ImportadorEapCsv. */
 class ObraServiceImportacaoEapCsvTest {
     private static final DadosObraImportacao DADOS =
             new DadosObraImportacao("Obra do CSV", UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
 
     private final List<ProjetoObra> salvas = new ArrayList<>();
-    /** linhas que o parser falso devolve: o LeitorArquivoImportacao o escolhe pela extensão .csv */
     private List<LinhaImportacao> lidas = List.of();
 
     private final ObraRepositoryFake obras = new ObraRepositoryFake();

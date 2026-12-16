@@ -21,7 +21,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Operações estruturais do cronograma do ThesisFlow: projetos de pesquisa, blocos, capítulos e dependências. */
 @Service
 @Transactional(readOnly = true)
 public class CronogramaPesquisaService {

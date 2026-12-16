@@ -10,7 +10,6 @@ import java.io.ByteArrayInputStream;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/** O contexto do Strategy escolhe o parser pela extensão do arquivo, sem saber quais formatos existem. */
 class LeitorArquivoImportacaoTest {
     private static final PlanilhaOrcamento PLANILHA =
             new PlanilhaOrcamento("Analítica", "Obra", null, List.of(), List.of(), List.of());

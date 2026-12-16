@@ -5,12 +5,12 @@ import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
 
-public interface IRepositorioProjeto<P extends Projeto> {
-    Optional<P> findById(UUID id);
+public interface IRepositorioProjeto<TipoProjeto extends Projeto> {
+    Optional<TipoProjeto> findById(UUID id);
 
-    P save(P projeto);
+    TipoProjeto save(TipoProjeto projeto);
 
-    default List<P> findAll() {
+    default List<TipoProjeto> findAll() {
         return List.of();
     }
 

@@ -80,7 +80,6 @@ class RegraFinanceiraObraTest {
         RegraFinanceiraObra regra = new RegraFinanceiraObra();
         e1.propagarAvanco(regra);
 
-        // (100 * 75 + 20 * 25) / 100 = 80.0000
         assertThat(sub.getProgressoConsolidado()).isEqualByComparingTo("80.0000");
         assertThat(macro.getProgressoConsolidado()).isEqualByComparingTo("80.0000");
         assertThat(obra.calcularProgressoGlobal(regra)).isEqualByComparingTo("80.0000");

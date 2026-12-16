@@ -14,10 +14,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-/**
- * Importa a estrutura de um TCC (blocos, seções e dependências). As subclasses só dizem de onde a estrutura
- * vem, em {@link #lerEstrutura()}; os passos da importação seguem o Template Method do framework.
- */
 public abstract class ImportadorEstruturaTcc extends ImportadorCronograma<ProjetoThesisFlow> {
 
     private static final double INTERVALO_POSICAO = 1000.0;
@@ -92,10 +88,6 @@ public abstract class ImportadorEstruturaTcc extends ImportadorCronograma<Projet
         }
     }
 
-    /**
-     * Resolve os códigos de "dependeDe" e declara cada vínculo (Fim → Início, obrigatório); código inexistente é erro
-     * de leitura da estrutura. Duplicata e ciclo são recusados pelo GerenciadorCronograma ao gravar.
-     */
     @Override
     protected void montarDependencias(ProjetoThesisFlow projeto) {
         for (BlocoTccImportado b : listaOuVazia(estrutura.blocos())) {
@@ -129,7 +121,7 @@ public abstract class ImportadorEstruturaTcc extends ImportadorCronograma<Projet
         }
     }
 
-    private static <T> List<T> listaOuVazia(List<T> lista) {
+    private static <TipoItem> List<TipoItem> listaOuVazia(List<TipoItem> lista) {
         return lista == null ? List.of() : lista;
     }
 

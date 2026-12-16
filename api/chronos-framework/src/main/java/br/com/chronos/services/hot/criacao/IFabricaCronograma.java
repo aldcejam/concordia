@@ -9,14 +9,24 @@ import jakarta.annotation.Nullable;
  * Abstract Factory (Hot Spot): contrato para instanciar o projeto, o agrupamento e a atividade concretos de cada
  * aplicação sobre o ChronosFramework.
  *
- * @param <G> agrupamento concreto da aplicação (ex.: AgrupamentoObra), devolvido já tipado ao chamador
- * @param <DP> dados de entrada para criar o projeto (ex.: ObraInput)
- * @param <DA> dados de entrada para criar a atividade (ex.: EtapaInput)
+ * @param <TipoAgrupamento> agrupamento concreto da aplicação (ex.: AgrupamentoObra), devolvido já tipado ao chamador
+ * @param <TipoDadosProjeto> dados de entrada para criar o projeto (ex.: ObraInput)
+ * @param <TipoDadosAtividade> dados de entrada para criar a atividade (ex.: EtapaInput)
  */
-public interface IFabricaCronograma<P extends Projeto, G extends Agrupamento, A extends Atividade, DP, DA> {
-    P criarProjeto(DP dados);
+public interface IFabricaCronograma<
+        TipoProjeto extends Projeto,
+        TipoAgrupamento extends Agrupamento,
+        TipoAtividade extends Atividade,
+        TipoDadosProjeto,
+        TipoDadosAtividade> {
+    TipoProjeto criarProjeto(TipoDadosProjeto dados);
 
-    A criarAtividade(P projeto, DA dados);
+    TipoAtividade criarAtividade(TipoProjeto projeto, TipoDadosAtividade dados);
 
-    G criarGrupo(P projeto, String nome, @Nullable String codigo, @Nullable Agrupamento pai, @Nullable Double posicao);
+    TipoAgrupamento criarGrupo(
+            TipoProjeto projeto,
+            String nome,
+            @Nullable String codigo,
+            @Nullable Agrupamento pai,
+            @Nullable Double posicao);
 }

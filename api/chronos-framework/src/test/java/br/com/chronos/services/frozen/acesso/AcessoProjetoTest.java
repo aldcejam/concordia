@@ -79,7 +79,7 @@ class AcessoProjetoTest {
                 .hasMessageContaining(outro.toString());
     }
 
-    private abstract static class TemplateDeTeste<P extends Projeto, A extends Atividade> {}
+    private abstract static class TemplateDeTeste<TipoProjeto extends Projeto, TipoAtividade extends Atividade> {}
 
     private static final class InstanciaDoTemplate extends TemplateDeTeste<Projeto, AtividadeDaAplicacao> {}
 

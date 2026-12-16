@@ -8,7 +8,6 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import org.springframework.test.util.ReflectionTestUtils;
 
-/** Monta um backlog pequeno em memória, com ids atribuídos como se viesse do banco. */
 final class DevFlowTestData {
 
     final ProjetoDevFlow projeto;

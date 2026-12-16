@@ -30,18 +30,25 @@ import java.util.stream.Collectors;
  * importação e cadastra dependências. Tem um só comportamento: os três colaboradores são obrigatórios, então toda
  * aplicação passa pelas mesmas regras de vínculo (sem duplicata, sem ciclo, desfasamento limitado).
  *
- * @param <G> agrupamento concreto da aplicação: {@link #criarGrupo} o devolve já tipado
+ * @param <TipoAgrupamento> agrupamento concreto da aplicação: {@link #criarGrupo} o devolve já tipado
  */
-public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A extends Atividade, DP, DA> {
+public class GerenciadorCronograma<
+        TipoProjeto extends Projeto,
+        TipoAgrupamento extends Agrupamento,
+        TipoAtividade extends Atividade,
+        TipoDadosProjeto,
+        TipoDadosAtividade> {
     public static final int DESFASAMENTO_MAXIMO_DIAS = 365;
 
-    private final IFabricaCronograma<P, G, A, DP, DA> fabrica;
-    private final IRepositorioProjeto<P> repositorio;
+    private final IFabricaCronograma<TipoProjeto, TipoAgrupamento, TipoAtividade, TipoDadosProjeto, TipoDadosAtividade>
+            fabrica;
+    private final IRepositorioProjeto<TipoProjeto> repositorio;
     private final IDependenciaRepository dependenciaRepository;
 
     public GerenciadorCronograma(
-            IFabricaCronograma<P, G, A, DP, DA> fabrica,
-            IRepositorioProjeto<P> repositorio,
+            IFabricaCronograma<TipoProjeto, TipoAgrupamento, TipoAtividade, TipoDadosProjeto, TipoDadosAtividade>
+                    fabrica,
+            IRepositorioProjeto<TipoProjeto> repositorio,
             IDependenciaRepository dependenciaRepository) {
         this.fabrica = Objects.requireNonNull(fabrica, "O GerenciadorCronograma exige a fábrica da aplicação.");
         this.repositorio =
@@ -50,16 +57,16 @@ public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A e
                 dependenciaRepository, "O GerenciadorCronograma exige o repositório de dependências.");
     }
 
-    public P criarProjeto(DP dados) {
-        P projeto = fabrica.criarProjeto(dados);
+    public TipoProjeto criarProjeto(TipoDadosProjeto dados) {
+        TipoProjeto projeto = fabrica.criarProjeto(dados);
         return repositorio.save(projeto);
     }
 
-    public List<P> listarProjetos() {
+    public List<TipoProjeto> listarProjetos() {
         return repositorio.findAll();
     }
 
-    public P buscarProjeto(UUID projetoId) {
+    public TipoProjeto buscarProjeto(UUID projetoId) {
         return carregar(projetoId);
     }
 
@@ -74,8 +81,8 @@ public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A e
      * Fluxo fixo da importação: o importador (hot spot) monta o projeto, o núcleo o grava e cadastra cada vínculo
      * declarado pela mesma regra do cadastro manual (recusa duplicata e ciclo).
      */
-    public P importar(ImportadorCronograma<P> importador) {
-        P projeto = repositorio.save(importador.importar());
+    public TipoProjeto importar(ImportadorCronograma<TipoProjeto> importador) {
+        TipoProjeto projeto = repositorio.save(importador.importar());
         for (VinculoImportado vinculo : importador.getVinculos()) {
             cadastrarDependencia(
                     projeto,
@@ -88,22 +95,22 @@ public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A e
         return projeto;
     }
 
-    public A adicionarAtividade(UUID projetoId, DA dados, @Nullable UUID paiId) {
-        P projeto = carregar(projetoId);
+    public TipoAtividade adicionarAtividade(UUID projetoId, TipoDadosAtividade dados, @Nullable UUID paiId) {
+        TipoProjeto projeto = carregar(projetoId);
         Agrupamento pai = localizarGrupoPai(projeto, paiId);
-        A atividade = fabrica.criarAtividade(projeto, dados);
+        TipoAtividade atividade = fabrica.criarAtividade(projeto, dados);
         return anexar(projeto, atividade, pai);
     }
 
-    public G criarGrupo(
+    public TipoAgrupamento criarGrupo(
             UUID projetoId, String nome, @Nullable String codigo, @Nullable UUID paiId, @Nullable Double posicao) {
-        P projeto = carregar(projetoId);
+        TipoProjeto projeto = carregar(projetoId);
         Agrupamento pai = localizarGrupoPai(projeto, paiId);
-        G grupo = fabrica.criarGrupo(projeto, nome, codigo, pai, posicao);
+        TipoAgrupamento grupo = fabrica.criarGrupo(projeto, nome, codigo, pai, posicao);
         return anexar(projeto, grupo, pai);
     }
 
-    public void removerCronograma(P projeto, Cronograma cronograma) {
+    public void removerCronograma(TipoProjeto projeto, Cronograma cronograma) {
         if (cronograma.getPai() != null) {
             cronograma.getPai().remover(cronograma);
         }
@@ -116,7 +123,7 @@ public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A e
      * começa no mesmo dia.
      */
     public Dependencia cadastrarDependencia(
-            P projeto,
+            TipoProjeto projeto,
             Atividade predecessora,
             Atividade sucessora,
             @Nullable TipoDependencia tipo,
@@ -168,7 +175,7 @@ public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A e
         dependenciaRepository.delete(buscarDependencia(projetoId, dependenciaId));
     }
 
-    private void validarContraExistentes(P projeto, Atividade predecessora, Atividade sucessora) {
+    private void validarContraExistentes(TipoProjeto projeto, Atividade predecessora, Atividade sucessora) {
         List<Dependencia> existentes = dependenciaRepository.findByProjetoId(projeto.getId());
         boolean duplicada = existentes.stream()
                 .anyMatch(d -> d.getPredecessora().getId().equals(predecessora.getId())
@@ -206,14 +213,14 @@ public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A e
         return atividade.getCodigo() == null ? atividade.getNome() : atividade.getCodigo();
     }
 
-    private P carregar(UUID projetoId) {
+    private TipoProjeto carregar(UUID projetoId) {
         return repositorio
                 .findById(projetoId)
                 .orElseThrow(
                         () -> new EntityNotFoundException("Projeto com ID %s não foi encontrado".formatted(projetoId)));
     }
 
-    private @Nullable Agrupamento localizarGrupoPai(P projeto, @Nullable UUID paiId) {
+    private @Nullable Agrupamento localizarGrupoPai(TipoProjeto projeto, @Nullable UUID paiId) {
         if (paiId == null) {
             return null;
         }
@@ -234,14 +241,15 @@ public class GerenciadorCronograma<P extends Projeto, G extends Agrupamento, A e
      * original deixaria o chamador com id nulo e com alterações que nunca seriam gravadas.
      */
     @SuppressWarnings("unchecked")
-    private <C extends Cronograma> C anexar(P projeto, C cronograma, @Nullable Agrupamento pai) {
+    private <TipoCronograma extends Cronograma> TipoCronograma anexar(
+            TipoProjeto projeto, TipoCronograma cronograma, @Nullable Agrupamento pai) {
         Set<Cronograma> antes = Collections.newSetFromMap(new IdentityHashMap<>());
         antes.addAll(projeto.getCronogramas());
         projeto.adicionarCronograma(cronograma, pai);
-        P salvo = repositorio.save(projeto);
+        TipoProjeto salvo = repositorio.save(projeto);
         return salvo.getCronogramas().stream()
                 .filter(c -> !antes.contains(c) && c.getClass() == cronograma.getClass())
-                .map(c -> (C) c)
+                .map(c -> (TipoCronograma) c)
                 .findFirst()
                 .orElse(cronograma);
     }

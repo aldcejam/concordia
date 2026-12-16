@@ -15,7 +15,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-/** Importa um backlog JSON: projeto, épicos com seus itens e as dependências entre itens (Template Method). */
 public class ImportadorBacklogJson extends ImportadorCronograma<ProjetoDevFlow> {
 
     private static final double INTERVALO_POSICAO = 1000.0;
@@ -73,10 +72,6 @@ public class ImportadorBacklogJson extends ImportadorCronograma<ProjetoDevFlow> 
         }
     }
 
-    /**
-     * Resolve as chaves de "dependeDe" e declara cada vínculo (Fim → Início, obrigatório); chave inexistente é erro de
-     * leitura do arquivo. Duplicata e ciclo são recusados pelo GerenciadorCronograma ao gravar.
-     */
     @Override
     protected void montarDependencias(ProjetoDevFlow projeto) {
         for (EpicoImportado e : backlog.epicos() == null ? List.<EpicoImportado>of() : backlog.epicos()) {

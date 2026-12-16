@@ -16,10 +16,10 @@ class RecomendacaoSprintAgilTest {
     void priorizaValorPorPontoERespeitaAVelocity() {
         DevFlowTestData dados = new DevFlowTestData(10);
         AtividadeDevFlow atrasado = dados.item("API-1", 8, 50, 30, 2000);
-        AtividadeDevFlow baixoRetorno = dados.item("UI-1", 8, 16, 20, 3000); // 2 por ponto
-        AtividadeDevFlow altoRetorno = dados.item("UI-2", 3, 30, 10, 4000); // 10 por ponto
-        AtividadeDevFlow medio = dados.item("UI-3", 5, 25, 12, 5000); // 5 por ponto
-        AtividadeDevFlow estoura = dados.item("UI-4", 5, 20, 12, 6000); // 4 por ponto, não cabe depois de 3+5
+        AtividadeDevFlow baixoRetorno = dados.item("UI-1", 8, 16, 20, 3000);
+        AtividadeDevFlow altoRetorno = dados.item("UI-2", 3, 30, 10, 4000);
+        AtividadeDevFlow medio = dados.item("UI-3", 5, 25, 12, 5000);
+        AtividadeDevFlow estoura = dados.item("UI-4", 5, 20, 12, 6000);
 
         ResultadoRecomendacao resultado = new RecomendacaoSprintAgil()
                 .recomendar(

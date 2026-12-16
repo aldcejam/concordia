@@ -6,7 +6,6 @@ import java.io.InputStream;
 import java.util.List;
 import java.util.function.Function;
 
-/** Parser de teste: aceita as extensões dadas e devolve o conteúdo que a função produzir. */
 record ParserFake(List<String> extensoes, Function<InputStream, ConteudoImportacao> leitura)
         implements IImportacaoObraParser {
     @Override

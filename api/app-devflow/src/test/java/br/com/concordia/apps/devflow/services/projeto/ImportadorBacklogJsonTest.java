@@ -101,7 +101,6 @@ class ImportadorBacklogJsonTest {
         assertThat(gravadas).hasSize(1);
     }
 
-    /** Simula o JPA: o save do projeto atribui id ao projeto e a cada cronograma. */
     private static final class ProjetoRepositoryFake implements IRepositorioProjeto<ProjetoDevFlow> {
         @Override
         public Optional<ProjetoDevFlow> findById(UUID id) {

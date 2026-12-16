@@ -22,24 +22,24 @@ import org.springframework.transaction.support.TransactionOperations;
  * a execução, registrar, propagar, gravar, detectar atraso) e chama a regra de progresso (Strategy) e os hot spots
  * abaixo. O critério de início de execução é do núcleo ({@link Atividade#indicaExecucao}) e não pode ser trocado.
  */
-public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade> {
+public abstract class GerenciadorMedicoes<TipoProjeto extends Projeto, TipoAtividade extends Atividade> {
 
-    private final IRegraCalculoProgresso<A> regraProgresso;
+    private final IRegraCalculoProgresso<TipoAtividade> regraProgresso;
     private final GerenciadorDependencias dependencias;
-    private final AcessoProjeto<P, A> acesso;
+    private final AcessoProjeto<TipoProjeto, TipoAtividade> acesso;
     private final TransactionOperations tx;
 
     protected GerenciadorMedicoes(
-            IRegraCalculoProgresso<A> regraProgresso,
+            IRegraCalculoProgresso<TipoAtividade> regraProgresso,
             GerenciadorDependencias dependencias,
-            IRepositorioProjeto<P> repositorio) {
+            IRepositorioProjeto<TipoProjeto> repositorio) {
         this(regraProgresso, dependencias, repositorio, TransactionOperations.withoutTransaction());
     }
 
     protected GerenciadorMedicoes(
-            IRegraCalculoProgresso<A> regraProgresso,
+            IRegraCalculoProgresso<TipoAtividade> regraProgresso,
             GerenciadorDependencias dependencias,
-            IRepositorioProjeto<P> repositorio,
+            IRepositorioProjeto<TipoProjeto> repositorio,
             TransactionOperations tx) {
         this.regraProgresso = regraProgresso;
         this.dependencias = dependencias;
@@ -50,8 +50,8 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
 
     public final ComprovanteMedicao registrarMedicao(UUID projetoId, UUID atividadeId, MedicaoInput input) {
         return executarEmTransacao(() -> {
-            P projeto = carregarProjeto(projetoId);
-            A atividade = acesso.buscarAtividade(projeto, atividadeId)
+            TipoProjeto projeto = carregarProjeto(projetoId);
+            TipoAtividade atividade = acesso.buscarAtividade(projeto, atividadeId)
                     .orElseThrow(() -> new EntityNotFoundException(
                             "Atividade com ID %s não foi encontrada no projeto".formatted(atividadeId)));
 
@@ -88,18 +88,18 @@ public abstract class GerenciadorMedicoes<P extends Projeto, A extends Atividade
         });
     }
 
-    protected final <R> R executarEmTransacao(Supplier<R> acao) {
+    protected final <TipoResultado> TipoResultado executarEmTransacao(Supplier<TipoResultado> acao) {
         return tx.execute(status -> acao.get());
     }
 
     /** Para operações próprias da aplicação que antes leem o projeto, como marcar critérios ou validar páginas. */
-    protected final P carregarProjeto(UUID id) {
+    protected final TipoProjeto carregarProjeto(UUID id) {
         return acesso.carregar(id);
     }
 
-    protected abstract String mensagemBloqueio(A atividade, List<String> predecessorasPendentes);
+    protected abstract String mensagemBloqueio(TipoAtividade atividade, List<String> predecessorasPendentes);
 
-    protected abstract boolean detectarAtraso(A atividade, OffsetDateTime referencia);
+    protected abstract boolean detectarAtraso(TipoAtividade atividade, OffsetDateTime referencia);
 
-    protected void aoDetectarAtraso(A atividade, Medicao medicao) {}
+    protected void aoDetectarAtraso(TipoAtividade atividade, Medicao medicao) {}
 }

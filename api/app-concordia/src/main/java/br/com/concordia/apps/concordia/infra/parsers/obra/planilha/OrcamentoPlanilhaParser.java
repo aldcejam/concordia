@@ -28,22 +28,6 @@ import org.apache.poi.ss.usermodel.WorkbookFactory;
 import org.apache.poi.ss.util.CellReference;
 import org.springframework.stereotype.Component;
 
-/**
- * Lê planilhas orçamentárias Excel ({@code .xlsx}/{@code .xls}) e extrai a EAP com valores.
- *
- * <p>Dois layouts são reconhecidos:
- *
- * <ul>
- *   <li><b>Analítica</b> (exportação de orçamentos SINAPI): cada item de serviço é um bloco iniciado pelo cabeçalho
- *       "código EAP | Código | Banco | Descrição…", seguido da linha "Composição" e encerrado pela linha de
- *       totais "Quant. =&gt; … Preço Total =&gt;".
- *   <li><b>Sintética</b>: uma linha de cabeçalho com colunas reconhecidas por sinônimos (ex.: "Val. Unit.",
- *       "Valor Unitário", "Preço Unitário") e uma linha por item; linhas sem unidade e quantidade são agrupamentos.
- * </ul>
- *
- * <p>Problemas de leitura não interrompem o parsing: são acumulados em {@link PlanilhaOrcamento#erros()} para
- * compor o relatório apresentado ao usuário.
- */
 @Component
 public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     static final String FORMATO_ANALITICO = "Planilha analítica (composições SINAPI)";
@@ -71,7 +55,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         }
     }
 
-    /** Sinônimos de cabeçalho já normalizados (sem acento, minúsculos, pontuação vira espaço). */
     private static final Map<Coluna, Set<String>> SINONIMOS = new EnumMap<>(Map.of(
             Coluna.ITEM, Set.of("item", "eap", "codigo eap", "cod eap", "n", "no", "numero"),
             Coluna.CODIGO, Set.of("codigo", "cod", "codigo sinapi", "cod sinapi", "codigo composicao", "ref"),
@@ -152,8 +135,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
     private static PlanilhaOrcamento invalida(String mensagem) {
         return new PlanilhaOrcamento(null, null, null, List.of(), List.of(), List.of(ErroImportacao.geral(mensagem)));
     }
-
-    // ---------------------------------------------------------------- planilha analítica
 
     private PlanilhaOrcamento lerAnalitica(List<Linha> linhas) {
         List<ErroImportacao> erros = new ArrayList<>();
@@ -249,7 +230,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
                 totalArredondado));
     }
 
-    /** Lê "Obra" e "B.D.I." das primeiras linhas: o valor fica na célula logo abaixo do rótulo. */
     private static Map<String, String> lerCabecalhoAnalitico(List<Linha> linhas) {
         Map<String, String> cabecalho = new HashMap<>();
         for (int i = 0; i + 1 < linhas.size() && i < 10; i++) {
@@ -269,8 +249,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         }
         return cabecalho;
     }
-
-    // ---------------------------------------------------------------- planilha sintética
 
     private PlanilhaOrcamento lerSintetica(List<Linha> linhas) {
         List<ErroImportacao> erros = new ArrayList<>();
@@ -315,7 +293,7 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         for (OrcamentoPlanilhaParser.Linha linha : linhas.subList(indiceCabecalho + 1, linhas.size())) {
             String codigo = linha.valor(colunas.get(Coluna.ITEM));
             if (!CODIGO_EAP.matcher(codigo).matches()) {
-                continue; // linhas vazias, subtotais e rodapés
+                continue;
             }
             String descricao = linha.valor(colunas.get(Coluna.DESCRICAO));
             if (descricao.isEmpty()) {
@@ -413,7 +391,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         return letra == null ? "" : linha.valor(letra);
     }
 
-    /** Procura "BDI" antes do cabeçalho: aceita "BDI: 25%", o valor à direita ou logo abaixo do rótulo. */
     private static BigDecimal procurarBdi(List<Linha> linhas) {
         for (int i = 0; i < linhas.size(); i++) {
             for (Map.Entry<String, String> celula : linhas.get(i).celulas().entrySet()) {
@@ -461,8 +438,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         }
         return null;
     }
-
-    // ---------------------------------------------------------------- utilitários
 
     private static List<Linha> lerLinhas(Sheet sheet) {
         List<Linha> linhas = new ArrayList<>();
@@ -523,7 +498,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         return valor;
     }
 
-    /** Aceita "1.234,56" (pt-BR), "1234.56", "R$ 10,00" e "20,74%". */
     static BigDecimal decimalOuNulo(String texto) {
         if (texto == null) {
             return null;
@@ -551,7 +525,6 @@ public class OrcamentoPlanilhaParser implements IImportacaoObraParser {
         if (valor == null) {
             return null;
         }
-        // Células formatadas como porcentagem chegam como fração (0.2074).
         return valor.compareTo(BigDecimal.ONE) < 0 && !texto.contains("%") ? valor.movePointRight(2) : valor;
     }
 

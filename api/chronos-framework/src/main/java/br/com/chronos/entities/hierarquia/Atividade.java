@@ -136,14 +136,14 @@ public abstract class Atividade extends Cronograma {
     }
 
     @Override
-    public <A extends Atividade> BigDecimal calcularProgresso(IRegraCalculoProgresso<A> regra) {
+    public <TipoAtividade extends Atividade> BigDecimal calcularProgresso(IRegraCalculoProgresso<TipoAtividade> regra) {
         return obterPercentualAtual();
     }
 
     @Override
     @SuppressWarnings("unchecked")
-    public <A extends Atividade> BigDecimal calcularPeso(IRegraCalculoProgresso<A> regra) {
-        BigDecimal peso = regra.calcularPeso((A) this, getProjeto());
+    public <TipoAtividade extends Atividade> BigDecimal calcularPeso(IRegraCalculoProgresso<TipoAtividade> regra) {
+        BigDecimal peso = regra.calcularPeso((TipoAtividade) this, getProjeto());
         return peso == null ? BigDecimal.ZERO : peso;
     }
 }

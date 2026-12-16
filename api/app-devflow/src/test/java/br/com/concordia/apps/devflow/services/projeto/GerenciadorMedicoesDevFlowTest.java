@@ -29,7 +29,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.transaction.support.TransactionOperations;
 
-/** O fluxo frozen de medição rodando com o PV2 do DevFlow: horas viram percentual, que alimenta o bloqueio. */
 class GerenciadorMedicoesDevFlowTest {
 
     private DevFlowTestData dados;

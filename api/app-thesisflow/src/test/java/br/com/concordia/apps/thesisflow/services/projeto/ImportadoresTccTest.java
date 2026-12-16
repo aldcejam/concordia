@@ -257,7 +257,6 @@ class ImportadoresTccTest {
                 dependeDe);
     }
 
-    /** Simula o JPA: o save do projeto atribui id ao projeto e a cada cronograma. */
     private static final class ProjetoRepositoryFake implements IRepositorioProjeto<ProjetoThesisFlow> {
         @Override
         public Optional<ProjetoThesisFlow> findById(UUID id) {

@@ -28,7 +28,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints de importação de estrutura, apontamento/validação de avanço e reprogramação do ThesisFlow. */
 @RestController
 @RequestMapping("/api/thesisflow/projetos")
 @Tag(name = "ThesisFlow", description = "Importação de TCC, apontamento de avanço, validação e reprogramação")

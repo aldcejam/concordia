@@ -30,7 +30,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Endpoints estruturais do cronograma do DevFlow: projetos, épicos, itens do backlog e dependências. */
 @RestController
 @RequestMapping("/api/devflow/projetos")
 @Tag(name = "DevFlow — Cronograma", description = "Estrutura de projetos, épicos, itens do backlog e dependências")

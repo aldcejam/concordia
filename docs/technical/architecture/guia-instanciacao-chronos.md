@@ -12,8 +12,8 @@ Ele não é executável isoladamente. Ao instanciá-lo, uma aplicação herda gr
 
 - **Hierarquia Composite persistente** (`Projeto`, `Cronograma`, `Agrupamento`, `Atividade`, `Medicao`) com consolidação recursiva ponderada de progresso e controle de profundidade máxima;
 - **Grafo Acíclico Dirigido (DAG) de precedências** (`Dependencia`, `GrafoDependencias`, `TipoDependencia` `FI`/`II`/`FF`, `RegraLiberacao`, `GerenciadorDependencias`) com detecção automática de ciclos, bloqueio de atividades e busca de candidatas independentes não iniciadas;
-- **Gestão estrutural do cronograma** (`GerenciadorCronograma<P, G, A, DP, DA>`): criação, listagem, consulta e remoção de projetos, anexação de grupos e atividades na árvore JPA (devolvidos já no tipo da aplicação), importação transacional com validação de vínculos e CRUD completo de dependências. Fábrica, repositório de projetos e repositório de dependências são obrigatórios: não existe modo sem as regras de vínculo;
-- **Acesso tipado ao projeto** (`AcessoProjeto<P, A>`, em `services/frozen/acesso/`): usado por composição pelos templates de medição e de reprogramação para carregar e gravar pela porta e devolver as atividades no tipo concreto da aplicação, com conversão checada;
+- **Gestão estrutural do cronograma** (`GerenciadorCronograma<TipoProjeto, TipoAgrupamento, TipoAtividade, TipoDadosProjeto, TipoDadosAtividade>`): criação, listagem, consulta e remoção de projetos, anexação de grupos e atividades na árvore JPA (devolvidos já no tipo da aplicação), importação transacional com validação de vínculos e CRUD completo de dependências. Fábrica, repositório de projetos e repositório de dependências são obrigatórios: não existe modo sem as regras de vínculo;
+- **Acesso tipado ao projeto** (`AcessoProjeto<TipoProjeto, TipoAtividade>`, em `services/frozen/acesso/`): usado por composição pelos templates de medição e de reprogramação para carregar e gravar pela porta e devolver as atividades no tipo concreto da aplicação, com conversão checada;
 - **Fluxos com Inversão de Controle (Template Methods `final`)**:
   - `ImportadorCronograma.importar()` — montagem ordenada de projeto, árvore e vínculos;
   - `GerenciadorMedicoes.registrarMedicao(...)` — validação de domínio, cálculo de percentual, checagem de bloqueio por predecessoras quando a medição inicia a execução (`Atividade.indicaExecucao`, critério do núcleo que a aplicação não troca), registro, propagação na árvore, persistência via `AcessoProjeto` e detecção de atraso;
@@ -42,10 +42,10 @@ Estenda as três classes abstratas do núcleo (mapeadas com `@Entity` e `@Table`
 
 | Pilar | Contrato no `chronos-framework` | Técnica | O que a aplicação implementa |
 | --- | --- | --- | --- |
-| **1. Criação** (`services/hot/criacao/`) | `IFabricaCronograma<P, G, A, DP, DA>` | Composição (*Abstract Factory*) | Como instanciar `P`, `G` (o agrupamento da aplicação) e `A` a partir dos DTOs de entrada `DP` e `DA`. O `GerenciadorCronograma` devolve `G` e `A` já tipados, sem conversão no service. |
-| **2. Importação** (`services/hot/importacao/`) | `ImportadorCronograma<P>` | Herança (*Template Method*) | `criarProjeto()`, `montarArvore(P)` e, opcionalmente, o hook `montarDependencias(P)` chamando `vincular(pred, suc)`. |
-| **3. Medição** (`services/hot/medicao/`) | `IRegraCalculoProgresso<A>` + `GerenciadorMedicoes<P, A>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `validarMedicao`, `calcularPercentual` e `calcularPeso`. No Gerenciador: `mensagemBloqueio` e `detectarAtraso` (com o hook opcional `aoDetectarAtraso`). O tipo `A` declarado em `extends GerenciadorMedicoes<P, A>` é lido pelo núcleo, então a subclasse precisa fixar tipos concretos. |
-| **4. Reprogramação** (`services/hot/reprogramacao/`) | `IRegraRecomendacaoAdiantamento<A>` + `VerificadorAtrasosERecomendacao<P, A, I>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `recomendar(atrasada, livres, contexto)`. No Verificador: `montarContexto(P, I)` e, opcionalmente, o hook `validarAdiantamento(atrasada, escolhida)`. Como na medição, `carregarProjeto` é `final` e a subclasse fixa tipos concretos. |
+| **1. Criação** (`services/hot/criacao/`) | `IFabricaCronograma<TipoProjeto, TipoAgrupamento, TipoAtividade, TipoDadosProjeto, TipoDadosAtividade>` | Composição (*Abstract Factory*) | Como instanciar `TipoProjeto`, `TipoAgrupamento` (o agrupamento da aplicação) e `TipoAtividade` a partir dos DTOs de entrada `TipoDadosProjeto` e `TipoDadosAtividade`. O `GerenciadorCronograma` devolve `TipoAgrupamento` e `TipoAtividade` já tipados, sem conversão no service. |
+| **2. Importação** (`services/hot/importacao/`) | `ImportadorCronograma<TipoProjeto>` | Herança (*Template Method*) | `criarProjeto()`, `montarArvore(TipoProjeto)` e, opcionalmente, o hook `montarDependencias(TipoProjeto)` chamando `vincular(pred, suc)`. |
+| **3. Medição** (`services/hot/medicao/`) | `IRegraCalculoProgresso<TipoAtividade>` + `GerenciadorMedicoes<TipoProjeto, TipoAtividade>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `validarMedicao`, `calcularPercentual` e `calcularPeso`. No Gerenciador: `mensagemBloqueio` e `detectarAtraso` (com o hook opcional `aoDetectarAtraso`). O tipo `TipoAtividade` declarado em `extends GerenciadorMedicoes<TipoProjeto, TipoAtividade>` é lido pelo núcleo, então a subclasse precisa fixar tipos concretos. |
+| **4. Reprogramação** (`services/hot/reprogramacao/`) | `IRegraRecomendacaoAdiantamento<TipoAtividade>` + `VerificadorAtrasosERecomendacao<TipoProjeto, TipoAtividade, TipoEntradaAtraso>` | Composição (*Strategy*) + Herança (*Template Method*) | Na Strategy: `recomendar(atrasada, livres, contexto)`. No Verificador: `montarContexto(TipoProjeto, TipoEntradaAtraso)` e, opcionalmente, o hook `validarAdiantamento(atrasada, escolhida)`. Como na medição, `carregarProjeto` é `final` e a subclasse fixa tipos concretos. |
 
 ### Passo 4 — Configurar a Composição e o Isolamento de Runtime (`infra/configs/`)
 
@@ -85,9 +85,9 @@ O diagrama abaixo ilustra o Princípio de Hollywood (*"Don't call us, we call yo
 sequenceDiagram
     participant App as "<Dominio>Service"
     participant Tpl as "GerenciadorMedicoes (Frozen Template)"
-    participant Acesso as "AcessoProjeto<P, A> (Frozen)"
-    participant Repo as "IRepositorioProjeto<P> (Port)"
-    participant Regra as "IRegraCalculoProgresso<A> (Hot Spot)"
+    participant Acesso as "AcessoProjeto<TipoProjeto, TipoAtividade> (Frozen)"
+    participant Repo as "IRepositorioProjeto<TipoProjeto> (Port)"
+    participant Regra as "IRegraCalculoProgresso<TipoAtividade> (Hot Spot)"
     participant Deps as "GerenciadorDependencias (Frozen)"
     participant Ativ as "Atividade / Agrupamento (Composite)"
 

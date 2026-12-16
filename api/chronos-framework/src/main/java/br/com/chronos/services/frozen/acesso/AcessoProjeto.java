@@ -11,18 +11,18 @@ import java.util.Optional;
 import java.util.UUID;
 import org.springframework.core.GenericTypeResolver;
 
-public final class AcessoProjeto<P extends Projeto, A extends Atividade> {
+public final class AcessoProjeto<TipoProjeto extends Projeto, TipoAtividade extends Atividade> {
 
-    private final IRepositorioProjeto<P> repositorio;
-    private final Class<A> tipoAtividade;
+    private final IRepositorioProjeto<TipoProjeto> repositorio;
+    private final Class<TipoAtividade> tipoAtividade;
 
-    public AcessoProjeto(IRepositorioProjeto<P> repositorio, Class<A> tipoAtividade) {
+    public AcessoProjeto(IRepositorioProjeto<TipoProjeto> repositorio, Class<TipoAtividade> tipoAtividade) {
         this.repositorio = Objects.requireNonNull(repositorio, "O acesso ao projeto exige o repositório da aplicação.");
         this.tipoAtividade = Objects.requireNonNull(tipoAtividade, "O acesso ao projeto exige o tipo de atividade.");
     }
 
     @SuppressWarnings("unchecked")
-    public static <T extends Atividade> Class<T> tipoAtividadeDeclarado(
+    public static <TipoAtividadeDeclarada extends Atividade> Class<TipoAtividadeDeclarada> tipoAtividadeDeclarado(
             Class<?> subclasse, Class<?> template, int indice) {
         Class<?>[] argumentos = GenericTypeResolver.resolveTypeArguments(subclasse, template);
         if (argumentos == null
@@ -31,40 +31,40 @@ public final class AcessoProjeto<P extends Projeto, A extends Atividade> {
             throw new IllegalStateException("%s precisa estender %s com o tipo concreto de atividade da aplicação."
                     .formatted(subclasse.getName(), template.getSimpleName()));
         }
-        return (Class<T>) argumentos[indice];
+        return (Class<TipoAtividadeDeclarada>) argumentos[indice];
     }
 
-    public Class<A> getTipoAtividade() {
+    public Class<TipoAtividade> getTipoAtividade() {
         return tipoAtividade;
     }
 
-    public P carregar(UUID projetoId) {
+    public TipoProjeto carregar(UUID projetoId) {
         return repositorio
                 .findById(projetoId)
                 .orElseThrow(
                         () -> new EntityNotFoundException("Projeto com ID %s não foi encontrado".formatted(projetoId)));
     }
 
-    public P salvar(P projeto) {
+    public TipoProjeto salvar(TipoProjeto projeto) {
         return repositorio.save(projeto);
     }
 
-    public List<A> atividades(P projeto) {
+    public List<TipoAtividade> atividades(TipoProjeto projeto) {
         return tipar(projeto.listarAtividades());
     }
 
-    public Optional<A> buscarAtividade(P projeto, UUID atividadeId) {
+    public Optional<TipoAtividade> buscarAtividade(TipoProjeto projeto, UUID atividadeId) {
         return projeto.listarAtividades().stream()
                 .filter(a -> a.getId() != null && a.getId().equals(atividadeId))
                 .findFirst()
                 .map(this::tipar);
     }
 
-    public List<A> tipar(Collection<? extends Atividade> atividades) {
+    public List<TipoAtividade> tipar(Collection<? extends Atividade> atividades) {
         return atividades.stream().map(this::tipar).toList();
     }
 
-    private A tipar(Atividade atividade) {
+    private TipoAtividade tipar(Atividade atividade) {
         if (!tipoAtividade.isInstance(atividade)) {
             throw new IllegalStateException("A atividade %s é %s, mas esta aplicação trabalha com %s."
                     .formatted(atividade.getId(), atividade.getClass().getName(), tipoAtividade.getSimpleName()));

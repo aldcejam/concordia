@@ -14,12 +14,6 @@ import java.util.ArrayList;
 import java.util.List;
 import org.springframework.stereotype.Component;
 
-/**
- * Lê a planilha de importação de obra em CSV separado por ponto e vírgula (padrão do Excel em pt-BR).
- *
- * <p>Cabeçalho esperado: {@code item;codigo;descricao;unidade;quantidade}. Linhas sem código são agrupamentos
- * da EAP (ex.: "1;;SERVIÇOS PRELIMINARES;;").
- */
 @Component
 public class ObraCsvParser implements IImportacaoObraParser {
     private static final char SEPARADOR = ';';
@@ -96,7 +90,6 @@ public class ObraCsvParser implements IImportacaoObraParser {
         return valor == null || valor.isBlank() ? null : valor.trim();
     }
 
-    /** Aceita "1.234,56" (pt-BR) e "1234.56". */
     private static BigDecimal decimal(int numeroLinha, String valor) {
         if (valor == null) {
             return null;
@@ -114,7 +107,6 @@ public class ObraCsvParser implements IImportacaoObraParser {
         return texto.startsWith("﻿") ? texto.substring(1) : texto;
     }
 
-    /** Divide a linha pelo separador, respeitando campos entre aspas ("" escapa uma aspa). */
     private static List<String> dividir(String linha) {
         List<String> campos = new ArrayList<>();
         StringBuilder atual = new StringBuilder();

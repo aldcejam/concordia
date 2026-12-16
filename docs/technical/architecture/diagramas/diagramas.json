@@ -1887,7 +1887,7 @@
    "classes": [
     {
      "id": "gerCron",
-     "name": "GerenciadorCronograma<P,G,A>",
+     "name": "GerenciadorCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "stereotype": "control",
      "tone": "frozen",
      "methods": [
@@ -1916,7 +1916,7 @@
     },
     {
      "id": "fabrica",
-     "name": "IFabricaCronograma<P,G,A>",
+     "name": "IFabricaCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "stereotype": "interface",
      "tone": "frozen",
      "methods": [
@@ -1970,7 +1970,7 @@
     },
     {
      "id": "gerMed",
-     "name": "GerenciadorMedicoes<A>",
+     "name": "GerenciadorMedicoes<TipoAtividade>",
      "stereotype": "control",
      "abstract": true,
      "tone": "frozen",
@@ -1992,7 +1992,7 @@
     },
     {
      "id": "regraProg",
-     "name": "IRegraCalculoProgresso<A>",
+     "name": "IRegraCalculoProgresso<TipoAtividade>",
      "stereotype": "interface",
      "tone": "frozen",
      "methods": [
@@ -2078,7 +2078,7 @@
     },
     {
      "id": "verif",
-     "name": "VerificadorAtrasosERecomendacao<A>",
+     "name": "VerificadorAtrasosERecomendacao<TipoAtividade>",
      "stereotype": "control",
      "abstract": true,
      "tone": "frozen",
@@ -2100,7 +2100,7 @@
     },
     {
      "id": "regraRec",
-     "name": "IRegraRecomendacaoAdiantamento<A>",
+     "name": "IRegraRecomendacaoAdiantamento<TipoAtividade>",
      "stereotype": "interface",
      "tone": "frozen",
      "methods": [
@@ -2200,16 +2200,16 @@
     },
     {
      "id": "acesso",
-     "name": "AcessoProjeto<P,A>",
+     "name": "AcessoProjeto<TipoProjeto,TipoAtividade>",
      "stereotype": "control",
      "tone": "frozen",
      "methods": [
       "+carregar(projetoId): P",
       "+salvar(projeto): P",
-      "+atividades(projeto): List<A>",
-      "+buscarAtividade(projeto, atividadeId): Optional<A>",
-      "+tipar(atividades): List<A>",
-      "+tipoAtividadeDeclarado(subclasse, template, indice): Class<A> «static»"
+      "+atividades(projeto): List<TipoAtividade>",
+      "+buscarAtividade(projeto, atividadeId): Optional<TipoAtividade>",
+      "+tipar(atividades): List<TipoAtividade>",
+      "+tipoAtividadeDeclarado(subclasse, template, indice): Class<TipoAtividade> «static»"
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
      "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
@@ -2258,11 +2258,11 @@
     },
     {
      "id": "repoProjeto",
-     "name": "IRepositorioProjeto<P>",
+     "name": "IRepositorioProjeto<TipoProjeto>",
      "stereotype": "interface",
      "tone": "frozen",
      "methods": [
-      "+findById(id): Optional<P>",
+      "+findById(id): Optional<TipoProjeto>",
       "+save(p): P"
      ],
      "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IRepositorioProjeto.java:8",
@@ -2324,7 +2324,7 @@
     },
     {
      "id": "importador",
-     "name": "ImportadorCronograma<P>",
+     "name": "ImportadorCronograma<TipoProjeto>",
      "stereotype": "abstract",
      "tone": "frozen",
      "methods": [
@@ -3087,7 +3087,7 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,G,A>",
+     "name": "GerenciadorCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "members": [
@@ -3106,7 +3106,7 @@
     },
     {
      "id": "fab",
-     "name": "IFabricaCronograma<P,G,A>",
+     "name": "IFabricaCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "kind": "control",
      "stereotype": "hot spot · factory",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:16",
@@ -3124,7 +3124,7 @@
     },
     {
      "id": "repo",
-     "name": "IRepositorioProjeto<P>",
+     "name": "IRepositorioProjeto<TipoProjeto>",
      "kind": "control",
      "stereotype": "porta",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IRepositorioProjeto.java:8",
@@ -3291,7 +3291,7 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,G,A>",
+     "name": "GerenciadorCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",
@@ -3305,7 +3305,7 @@
     },
     {
      "id": "fab",
-     "name": "IFabricaCronograma<P,G,A>",
+     "name": "IFabricaCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/criacao/IFabricaCronograma.java:16",
      "desc": "Hot spot de criação (Factory Method).",
@@ -3318,7 +3318,7 @@
     },
     {
      "id": "repo",
-     "name": "IRepositorioProjeto<P>",
+     "name": "IRepositorioProjeto<TipoProjeto>",
      "kind": "persistence",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/port/IRepositorioProjeto.java:8",
      "desc": "Porta de persistência do projeto.",
@@ -3674,7 +3674,7 @@
     },
     {
      "id": "gm",
-     "name": "GerenciadorMedicoes<A>",
+     "name": "GerenciadorMedicoes<TipoAtividade>",
      "kind": "control",
      "stereotype": "template method",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:25",
@@ -3695,7 +3695,7 @@
     },
     {
      "id": "acesso",
-     "name": "AcessoProjeto<P,A>",
+     "name": "AcessoProjeto<TipoProjeto,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
      "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
@@ -3714,7 +3714,7 @@
     },
     {
      "id": "regra",
-     "name": "IRegraCalculoProgresso<A>",
+     "name": "IRegraCalculoProgresso<TipoAtividade>",
      "kind": "control",
      "stereotype": "hot spot · strategy",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/IRegraCalculoProgresso.java:10",
@@ -3939,7 +3939,7 @@
     },
     {
      "id": "gm",
-     "name": "GerenciadorMedicoes<A>",
+     "name": "GerenciadorMedicoes<TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/GerenciadorMedicoes.java:25",
      "desc": "Fluxo fixo de registro de medição (Template Method).",
@@ -3952,7 +3952,7 @@
     },
     {
      "id": "acesso",
-     "name": "AcessoProjeto<P,A>",
+     "name": "AcessoProjeto<TipoProjeto,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
      "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
@@ -3965,7 +3965,7 @@
     },
     {
      "id": "regra",
-     "name": "IRegraCalculoProgresso<A>",
+     "name": "IRegraCalculoProgresso<TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/medicao/IRegraCalculoProgresso.java:10",
      "desc": "Hot spot de cálculo de progresso (Strategy, PV2).",
@@ -4385,7 +4385,7 @@
     },
     {
      "id": "ver",
-     "name": "VerificadorAtrasosERecomendacao<A>",
+     "name": "VerificadorAtrasosERecomendacao<TipoAtividade>",
      "kind": "control",
      "stereotype": "template method",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
@@ -4405,7 +4405,7 @@
     },
     {
      "id": "acesso",
-     "name": "AcessoProjeto<P,A>",
+     "name": "AcessoProjeto<TipoProjeto,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
      "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
@@ -4474,7 +4474,7 @@
     },
     {
      "id": "rec",
-     "name": "IRegraRecomendacaoAdiantamento<A>",
+     "name": "IRegraRecomendacaoAdiantamento<TipoAtividade>",
      "kind": "control",
      "stereotype": "hot spot · strategy",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/IRegraRecomendacaoAdiantamento.java:11",
@@ -4642,7 +4642,7 @@
     },
     {
      "id": "ver",
-     "name": "VerificadorAtrasosERecomendacao<A>",
+     "name": "VerificadorAtrasosERecomendacao<TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
      "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method, PV3).",
@@ -4655,7 +4655,7 @@
     },
     {
      "id": "acesso",
-     "name": "AcessoProjeto<P,A>",
+     "name": "AcessoProjeto<TipoProjeto,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
      "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
@@ -4706,7 +4706,7 @@
     },
     {
      "id": "rec",
-     "name": "IRegraRecomendacaoAdiantamento<A>",
+     "name": "IRegraRecomendacaoAdiantamento<TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/IRegraRecomendacaoAdiantamento.java:11",
      "desc": "Hot spot de priorização de adiantamento (Strategy, PV3).",
@@ -5043,7 +5043,7 @@
     },
     {
      "id": "ver",
-     "name": "VerificadorAtrasosERecomendacao<A>",
+     "name": "VerificadorAtrasosERecomendacao<TipoAtividade>",
      "kind": "control",
      "stereotype": "template method",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
@@ -5063,7 +5063,7 @@
     },
     {
      "id": "acesso",
-     "name": "AcessoProjeto<P,A>",
+     "name": "AcessoProjeto<TipoProjeto,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
      "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
@@ -5192,7 +5192,7 @@
     },
     {
      "id": "ver",
-     "name": "VerificadorAtrasosERecomendacao<A>",
+     "name": "VerificadorAtrasosERecomendacao<TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/reprogramacao/VerificadorAtrasosERecomendacao.java:22",
      "desc": "Fluxo fixo de análise de atraso e adiantamento (Template Method, PV3).",
@@ -5205,7 +5205,7 @@
     },
     {
      "id": "acesso",
-     "name": "AcessoProjeto<P,A>",
+     "name": "AcessoProjeto<TipoProjeto,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/acesso/AcessoProjeto.java:19",
      "desc": "Acesso tipado ao projeto (frozen), usado por composição pelos templates de medição e de reprogramação.",
@@ -5496,7 +5496,7 @@
     },
     {
      "id": "imp",
-     "name": "ImportadorCronograma<P>",
+     "name": "ImportadorCronograma<TipoProjeto>",
      "kind": "control",
      "stereotype": "hot spot · template method",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronograma.java:9",
@@ -5591,7 +5591,7 @@
     },
     {
      "id": "imp",
-     "name": "ImportadorCronograma<P>",
+     "name": "ImportadorCronograma<TipoProjeto>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/hot/importacao/ImportadorCronograma.java:9",
      "desc": "Hot spot de importação (Template Method).",
@@ -5837,7 +5837,7 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,G,A>",
+     "name": "GerenciadorCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "members": [
@@ -5976,7 +5976,7 @@
     },
     {
      "id": "gc",
-     "name": "GerenciadorCronograma<P,G,A>",
+     "name": "GerenciadorCronograma<TipoProjeto,TipoAgrupamento,TipoAtividade>",
      "kind": "control",
      "source": "api/chronos-framework/src/main/java/br/com/chronos/services/frozen/criacao/GerenciadorCronograma.java:35",
      "desc": "Fachada que monta a árvore do cronograma e mantém as dependências.",

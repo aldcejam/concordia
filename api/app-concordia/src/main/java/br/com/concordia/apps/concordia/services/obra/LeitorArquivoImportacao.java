@@ -11,10 +11,6 @@ import java.util.Locale;
 import java.util.Optional;
 import org.springframework.stereotype.Component;
 
-/**
- * Contexto do Strategy de leitura: recebe todos os {@link IImportacaoObraParser} registrados e usa o que aceita a
- * extensão do arquivo. Para um formato novo basta um adaptador novo (e o seu importador); nada aqui muda.
- */
 @Component
 public class LeitorArquivoImportacao {
     private final List<IImportacaoObraParser> parsers;

@@ -12,7 +12,6 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-/** Restrições que o ObraService aplica ao arquivo com {@code @Valid}; o formato fica com o LeitorArquivoImportacao. */
 class ArquivoImportacaoTest {
     private static jakarta.validation.ValidatorFactory fabrica;
     private static Validator validator;

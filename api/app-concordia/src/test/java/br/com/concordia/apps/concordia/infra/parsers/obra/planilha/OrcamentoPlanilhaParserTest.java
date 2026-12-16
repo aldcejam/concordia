@@ -158,7 +158,6 @@ class OrcamentoPlanilhaParserTest {
         assertThat(OrcamentoPlanilhaParser.decimalOuNulo("]")).isNull();
     }
 
-    /** Monta um .xlsx em memória; textos numéricos viram células numéricas, como no Excel. */
     private static ByteArrayInputStream xlsx(String[][] linhas) {
         try (XSSFWorkbook workbook = new XSSFWorkbook();
                 ByteArrayOutputStream saida = new ByteArrayOutputStream()) {

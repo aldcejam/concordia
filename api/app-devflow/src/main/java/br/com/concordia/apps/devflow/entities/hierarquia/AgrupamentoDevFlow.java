@@ -11,7 +11,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 
-/** Grupo concreto do DevFlow: um épico que agrupa histórias e tarefas e consolida o avanço delas. */
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)

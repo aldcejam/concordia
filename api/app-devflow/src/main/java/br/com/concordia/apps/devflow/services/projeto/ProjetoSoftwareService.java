@@ -20,7 +20,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Operações de execução de sprint e importação do DevFlow sobre os templates do ChronosFramework. */
 @Service
 @Transactional(readOnly = true)
 public class ProjetoSoftwareService {
@@ -45,10 +44,6 @@ public class ProjetoSoftwareService {
         this.verificadorAtrasos = verificadorAtrasos;
     }
 
-    /**
-     * Importa um backlog: o ImportadorBacklogJson (hot spot) lê o arquivo e o GerenciadorCronograma grava o projeto e
-     * cadastra os vínculos pela regra do cadastro manual. Um ciclo no arquivo desfaz a transação inteira.
-     */
     @Transactional
     public ImportacaoBacklogOutput importarBacklog(BacklogImportado backlog) {
         ImportadorBacklogJson importador = new ImportadorBacklogJson(backlog);
@@ -61,10 +56,6 @@ public class ProjetoSoftwareService {
                 importador.getVinculos().size());
     }
 
-    /**
-     * Aponta horas no item pelo template do framework e devolve o item já atualizado. A transação do template (REQUIRED)
-     * participa desta, então a leitura final vê o estado em memória da mesma sessão.
-     */
     @Transactional
     public UserStoryOutput apontarHoras(UUID projetoId, UUID itemId, MedicaoInput input) {
         gerenciadorMedicoes.registrarMedicao(projetoId, itemId, input);
@@ -76,7 +67,6 @@ public class ProjetoSoftwareService {
         return verificadorAtrasos.analisarAtraso(projetoId, input);
     }
 
-    /** Puxa o item adiantado para logo após o atrasado e devolve o backlog na nova ordem. */
     @Transactional
     public List<UserStoryOutput> aplicarAdiantamento(UUID projetoId, UUID itemAtrasadoId, UUID itemAdiantadoId) {
         verificadorAtrasos.aplicarAdiantamento(projetoId, itemAtrasadoId, itemAdiantadoId);

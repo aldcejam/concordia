@@ -58,7 +58,7 @@ public abstract class Agrupamento extends Cronograma {
     }
 
     @Override
-    public <A extends Atividade> BigDecimal calcularPeso(IRegraCalculoProgresso<A> regra) {
+    public <TipoAtividade extends Atividade> BigDecimal calcularPeso(IRegraCalculoProgresso<TipoAtividade> regra) {
         return filhos.stream()
                 .map(f -> f.calcularPeso(regra))
                 .filter(java.util.Objects::nonNull)
@@ -66,7 +66,7 @@ public abstract class Agrupamento extends Cronograma {
     }
 
     @Override
-    public <A extends Atividade> BigDecimal calcularProgresso(IRegraCalculoProgresso<A> regra) {
+    public <TipoAtividade extends Atividade> BigDecimal calcularProgresso(IRegraCalculoProgresso<TipoAtividade> regra) {
         if (filhos.isEmpty()) {
             return BigDecimal.ZERO;
         }
@@ -89,7 +89,7 @@ public abstract class Agrupamento extends Cronograma {
     }
 
     @Override
-    public <A extends Atividade> void propagarAvanco(IRegraCalculoProgresso<A> regra) {
+    public <TipoAtividade extends Atividade> void propagarAvanco(IRegraCalculoProgresso<TipoAtividade> regra) {
         this.progressoConsolidado = calcularProgresso(regra);
         super.propagarAvanco(regra);
     }

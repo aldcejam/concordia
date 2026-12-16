@@ -21,7 +21,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Operações estruturais do cronograma do DevFlow: projetos, épicos, itens do backlog e dependências. */
 @Service
 @Transactional(readOnly = true)
 public class CronogramaSoftwareService {

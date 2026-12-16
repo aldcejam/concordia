@@ -33,7 +33,6 @@ import org.jspecify.annotations.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Operações estruturais do cronograma de obras: cadastro e consulta da obra, etapas da EAP e dependências. */
 @Service
 @Transactional(readOnly = true)
 public class CronogramaObraService {

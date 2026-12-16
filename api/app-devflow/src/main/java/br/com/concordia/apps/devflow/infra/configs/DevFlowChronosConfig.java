@@ -21,10 +21,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Singleton (escopo Spring): instanciação do ChronosFramework para o DevFlow (sprints ágeis). Os nomes dos beans
- * levam o sufixo DevFlow para conviver com os do Concordia; o Spring distingue os hot spots pelo tipo genérico.
- */
 @Configuration
 public class DevFlowChronosConfig {
 

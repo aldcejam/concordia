@@ -43,7 +43,6 @@ class ObraServiceImportacaoPlanilhaTest {
             new DadosObraImportacao(null, UnidadeFederativa.RN, ZoneId.of("America/Fortaleza"), null);
 
     private final List<ProjetoObra> salvas = new ArrayList<>();
-    /** planilha que o parser falso devolve: o LeitorArquivoImportacao o escolhe pela extensão */
     private PlanilhaOrcamento lida;
 
     private final ObraRepositoryFake obras = new ObraRepositoryFake();

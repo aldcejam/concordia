@@ -221,8 +221,8 @@ public class SumarioMarkdownParser {
                         : List.of());
     }
 
-    private static <E extends Enum<E>> E enumOuNulo(
-            int numero, String codigo, String chave, String valor, Class<E> tipo) {
+    private static <TipoEnum extends Enum<TipoEnum>> TipoEnum enumOuNulo(
+            int numero, String codigo, String chave, String valor, Class<TipoEnum> tipo) {
         if (valor == null || valor.isEmpty()) {
             return null;
         }

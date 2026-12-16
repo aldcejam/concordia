@@ -131,7 +131,6 @@ public class OpenAiReprogramacaoClient implements IIaReprogramacaoClient {
             return java.util.Optional.of(
                     new SugestaoIaResultado(etapaId, item.justificativa().trim()));
         } catch (IllegalArgumentException ignored) {
-            // Ignora itens com UUID inválido gerado pelo modelo
             return java.util.Optional.empty();
         }
     }

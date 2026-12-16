@@ -1,5 +1,6 @@
 package br.com.chronos.entities.hierarquia;
 
+import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
@@ -18,8 +19,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import org.hibernate.annotations.UuidGenerator;
-
-import br.com.chronos.services.hot.medicao.IRegraCalculoProgresso;
 
 @Entity
 @Getter
@@ -72,11 +71,13 @@ public abstract class Cronograma {
         return pai == null ? 1 : pai.getNivel() + 1;
     }
 
-    public abstract <A extends Atividade> BigDecimal calcularProgresso(IRegraCalculoProgresso<A> regra);
+    public abstract <TipoAtividade extends Atividade> BigDecimal calcularProgresso(
+            IRegraCalculoProgresso<TipoAtividade> regra);
 
-    public abstract <A extends Atividade> BigDecimal calcularPeso(IRegraCalculoProgresso<A> regra);
+    public abstract <TipoAtividade extends Atividade> BigDecimal calcularPeso(
+            IRegraCalculoProgresso<TipoAtividade> regra);
 
-    public <A extends Atividade> void propagarAvanco(IRegraCalculoProgresso<A> regra) {
+    public <TipoAtividade extends Atividade> void propagarAvanco(IRegraCalculoProgresso<TipoAtividade> regra) {
         if (pai != null) {
             pai.propagarAvanco(regra);
         }

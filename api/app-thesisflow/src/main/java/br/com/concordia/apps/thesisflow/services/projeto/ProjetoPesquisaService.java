@@ -23,7 +23,6 @@ import java.util.UUID;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-/** Operações de importação, escrita/validação de páginas e reprogramação de pesquisa do ThesisFlow. */
 @Service
 @Transactional(readOnly = true)
 public class ProjetoPesquisaService {
@@ -91,10 +90,6 @@ public class ProjetoPesquisaService {
         return cronogramaPesquisaService.buscarCapituloPorId(projetoId, capituloId);
     }
 
-    /**
-     * O importador (hot spot) lê a estrutura e o GerenciadorCronograma grava o projeto e cadastra os vínculos. Roda
-     * dentro da transação de importarJson/importarMarkdown: um ciclo na estrutura desfaz a gravação do projeto.
-     */
     private ImportacaoTccOutput importar(ImportadorEstruturaTcc importador) {
         ProjetoThesisFlow salvo = cronograma.importar(importador);
         return new ImportacaoTccOutput(

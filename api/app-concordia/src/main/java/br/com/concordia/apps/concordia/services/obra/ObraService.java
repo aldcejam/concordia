@@ -29,7 +29,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.validation.annotation.Validated;
 
-/** Operações de importação, medição físico-financeira e reprogramação de obras civis. */
 @Service
 @Validated
 public class ObraService {

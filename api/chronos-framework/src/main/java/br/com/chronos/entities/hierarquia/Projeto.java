@@ -93,7 +93,8 @@ public abstract class Projeto {
                 .toList();
     }
 
-    public <A extends Atividade> BigDecimal calcularProgressoGlobal(@NonNull IRegraCalculoProgresso<A> regra) {
+    public <TipoAtividade extends Atividade> BigDecimal calcularProgressoGlobal(
+            @NonNull IRegraCalculoProgresso<TipoAtividade> regra) {
         List<Cronograma> raizes =
                 cronogramas.stream().filter(c -> c.getPai() == null).toList();
         if (raizes.isEmpty()) {

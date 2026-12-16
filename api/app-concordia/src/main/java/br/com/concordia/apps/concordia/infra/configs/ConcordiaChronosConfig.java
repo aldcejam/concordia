@@ -23,10 +23,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
 
-/**
- * Singleton (escopo Spring): instanciação do ChronosFramework para o Concordia (obras civis): hot spots e gerenciadores
- * tipados para ProjetoObra/AtividadeObra. Os beans frozen compartilhados ficam em ChronosFrameworkConfig.
- */
 @Configuration
 public class ConcordiaChronosConfig {
 
